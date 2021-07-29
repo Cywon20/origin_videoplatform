@@ -1,29 +1,18 @@
-/*!
-
- =========================================================
- * Vue Light Bootstrap Dashboard - v2.0.0 (Bootstrap 4)
- =========================================================
-
- * Product Page: http://www.creative-tim.com/product/light-bootstrap-dashboard
- * Copyright 2019 Creative Tim (http://www.creative-tim.com)
- * Licensed under MIT (https://github.com/creativetimofficial/light-bootstrap-dashboard/blob/master/LICENSE.md)
-
- =========================================================
-
- * The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
- */
 import Vue from 'vue'
-import VueRouter from 'vue-router'
 import App from './App.vue'
+import VueRouter from 'vue-router'
 
-// LightBootstrap plugin
-import LightBootstrap from './light-bootstrap-main'
+// ElementUI
+import ElementUI from 'element-ui'
+import 'element-ui/lib/theme-chalk/index.css'
 
 // ant design
 import Antd from 'ant-design-vue'
 import 'ant-design-vue/dist/antd.css'
 Vue.use(Antd)
+
+// LightBootstrap plugin
+import LightBootstrap from './light-bootstrap-main'
 
 // router setup
 import routes from './routes/routes'
@@ -35,20 +24,46 @@ Vue.use(LightBootstrap)
 
 // configure router
 const router = new VueRouter({
-  routes, // short for routes: routes
-  linkActiveClass: 'nav-item active',
-  scrollBehavior: (to) => {
-    if (to.hash) {
-      return { selector: to.hash }
-    } else {
-      return { x: 0, y: 0 }
-    }
-  }
+	routes, // short for routes: routes
+	linkActiveClass: 'nav-item active',
+	scrollBehavior: (to) => {
+		if (to.hash) {
+			return { selector: to.hash }
+		} else {
+			return { x: 0, y: 0 }
+		}
+	}
 })
 
-/* eslint-disable no-new */
+
+import locale from 'element-ui/lib/locale/lang/en'
+import axios from 'axios'
+import '../theme/index.css'
+import Viewer from 'v-viewer'
+import 'viewerjs/dist/viewer.css'
+import echarts from 'echarts'
+import clipboard from 'clipboard'
+//import 'video.js/dist/video-js.css'
+//import videojs from 'video.js'
+//import 'videojs-contrib-hls'
+
+Vue.prototype.clipboard = clipboard;
+axios.defaults.headers.post['Content-Type'] = 'application/x-www-form-urlencoded';
+Vue.prototype.$http = axios
+Vue.prototype.$echarts = echarts
+Vue.use(ElementUI, { locale })
+Vue.use(Viewer, {
+	defaultOptions: {
+		transition: false,
+		zoomable: false,
+		rotatable: false,
+		scalable: false,
+		keyboard: false,
+	}
+})
+
 new Vue({
-  el: '#app',
-  render: h => h(App),
-  router
+	el: '#app',
+	render: h => h(App),
+	router
 })
