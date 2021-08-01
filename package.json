@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
+    "serve": "node color && vue-cli-service serve",
+    "build": "node color && vue-cli-service build",
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
@@ -31,6 +31,9 @@
   "devDependencies": {
     "@vue/cli-plugin-babel": "~4.5.0",
     "@vue/cli-service": "~4.5.0",
+    "antd-theme-generator": "^1.2.6",
+    "less": "^2.7.3",
+    "less-loader": "^6.2.0",
     "node-sass": "^4.11.0",
     "sass-loader": "^7.1.0",
     "vue-template-compiler": "^2.6.11"

@@ -1,163 +1,424 @@
 <template>
   <div class="content">
     <!-- menuselected==3 Compare Videos -->
+    <viewer
+      ref="myviewer"
+      :images="imgsrcs"
+    >
+      <img
+        v-for='(imgsrc,index) in imgsrcs'
+        :src='imgsrc'
+        :alt="imgnames[index]"
+        style="width:153.6px;height:86.4px;margin-left:20px"
+        @onerror="frameimgerror"
+      >
+    </viewer>
     <el-row>
-        <el-col :span="6">
-            <p  class="Compare">Compare Videos</p>
-            <p v-show="menuselected==4" class="Compare">Calculate VMAF</p>
-            <p v-show="menuselected==5" class="Compare">Video Statistics</p>
-            <p v-show="menuselected==6" class="Compare">Streaming Test</p>
-        </el-col>
-        <el-col :span="3">
-            <el-button  type="text" icon="el-icon-upload" v-on:click="dialogFormVisible = true;">choose file</el-button>
-        </el-col>
-        <el-col :span="3">
-            <el-button  v-if="zoomflag=='zoomin'" type="text" icon="el-icon-zoom-in" v-on:click="zoominvideo">zoom in videos</el-button>
-        </el-col>
-        <el-col :span="3">
-            <el-button  v-if="zoomflag=='zoomout'" type="text" icon="el-icon-zoom-out" v-on:click="zoominvideo">zoom out videos</el-button>
-        </el-col>
+      <el-col :span="6">
+        <p class="Compare">Compare Videos</p>
+        <p
+          v-show="menuselected==4"
+          class="Compare"
+        >Calculate VMAF</p>
+        <p
+          v-show="menuselected==5"
+          class="Compare"
+        >Video Statistics</p>
+        <p
+          v-show="menuselected==6"
+          class="Compare"
+        >Streaming Test</p>
+      </el-col>
+      <el-col :span="3">
+        <el-button
+          type="text"
+          icon="el-icon-upload"
+          v-on:click="dialogFormVisible = true;"
+        >choose file</el-button>
+      </el-col>
+      <el-col :span="3">
+        <el-button
+          v-if="zoomflag=='zoomin'"
+          type="text"
+          icon="el-icon-zoom-in"
+          v-on:click="zoominvideo"
+        >zoom in videos</el-button>
+      </el-col>
+      <el-col :span="3">
+        <el-button
+          v-if="zoomflag=='zoomout'"
+          type="text"
+          icon="el-icon-zoom-out"
+          v-on:click="zoominvideo"
+        >zoom out videos</el-button>
+      </el-col>
     </el-row>
     </br>
-    <div class="tabdiv" >
-        <div ref="videodiv" style="margin-left:20px;width:1000px;height:260px;">
-            <div ref="videodiv1" style="width:404px;height:227px;float:left">
-                <p class="videoname">Video_01 ID:</p>
-                <p class="videoID">{{checkednames[0]}}</p>
-                <div><br/></div>
-                <video id="videoa" ref="videoa" class="video-js vjs-default-skin"  controls preload="auto" height="227" width="404" data-setup='{}'>
-                </video>
-            </div>
-            <div ref="v2vdiv" style="width:129px;height:227px;float:left"></div>
-            <div ref="videodiv2" style="width:404px;height:227px;float:left">
-                <p class="videoname">Video_02 ID:</p>
-                <p class="videoID">{{checkednames[1]}}</p>
-                <div><br/></div>
-                <video id="videob" ref="videob" class="video-js vjs-default-skin" preload="auto" height="227" width="404" data-setup='{}'>
-                </video>                                    
-            </div>
+    <div class="tabdiv">
+      <div
+        ref="videodiv"
+        style="margin-left:20px;width:1000px;height:260px;"
+      >
+        <div
+          ref="videodiv1"
+          style="width:404px;height:227px;float:left"
+        >
+          <p class="videoname">Video_01 ID:</p>
+          <p class="videoID">{{checkednames[0]}}</p>
+          <div><br /></div>
+          <video
+            id="videoa"
+            ref="videoa"
+            class="video-js vjs-default-skin"
+            controls
+            preload="auto"
+            height="227"
+            width="404"
+            data-setup='{}'
+          >
+          </video>
         </div>
+        <div
+          ref="v2vdiv"
+          style="width:129px;height:227px;float:left"
+        ></div>
+        <div
+          ref="videodiv2"
+          style="width:404px;height:227px;float:left"
+        >
+          <p class="videoname">Video_02 ID:</p>
+          <p class="videoID">{{checkednames[1]}}</p>
+          <div><br /></div>
+          <video
+            id="videob"
+            ref="videob"
+            class="video-js vjs-default-skin"
+            preload="auto"
+            height="227"
+            width="404"
+            data-setup='{}'
+          >
+          </video>
+        </div>
+      </div>
 
-        <div style="width:1000px;height:40px;"></div>
+      <div style="width:1000px;height:40px;"></div>
 
-        <el-tabs v-model="chosencanvas">
-            <el-tab-pane label="VMAF" name="first">
-                <!-- <span style="float:right;margin-top:2px;font-size:22px"> /25</span> -->
-                <el-tooltip  effect="dark" content="select fps" placement="top">
-                    <el-input-number v-show="selectnumber==true" v-model="fps" @change="changefps" :min="1" :max="30" size="mini" style="float:right" label="fps"></el-input-number>
-                </el-tooltip>
-                <span v-show="selectnumber==true"  style="float:right;margin-top:2px;font-size:22px"> / </span>
-                <el-tooltip class="item" effect="dark" content="select subsample" placement="top">
-                    <el-input-number v-show="selectnumber==true" v-model="nsubsample" @change="changesubsample" :min="1" :max="25" size="mini" style="float:right" label="nsubsample"></el-input-number>
-                </el-tooltip>
-                <div ref="vmafdiv">
-                    <canvas ref="vmafline" v-loading="loadcanvas" element-loading-text="loading" element-loading-spinner="el-icon-loading" v-on:dblclick="clickcanvas($event,0)"></canvas>
-                </div>
-                <br/><br/>
-                <el-button-group v-if="selectedbutton==true"  style="margin-left:208px">
-                    <el-button type="primary" icon="el-icon-arrow-left" v-on:click="previous(0)" plain>previous page</el-button>
-                    <el-button type="primary" v-on:click="next(0)"  plain>next page<i class="el-icon-arrow-right el-icon--right" ></i></el-button>
-                </el-button-group>
-                <el-button-group v-if="selectedbutton==true"  style="margin-left:41px">
-                    <el-button type="primary" icon="el-icon-arrow-left" v-on:click="previouspoint(0)" plain>previous frame</el-button>
-                    <el-button type="primary" v-on:click="nextpoint(0)"  plain>next frame<i class="el-icon-arrow-right el-icon--right" ></i></el-button>
-                </el-button-group>
-                <br/><br/>
-            </el-tab-pane>
-            <el-tab-pane label="PSNR" name="second">
-                <div ref="psnrdiv">
-                    <canvas ref="psnrline"  v-loading="loadcanvas" element-loading-text="loading" element-loading-spinner="el-icon-loading"  v-on:dblclick="clickcanvas($event,1)"></canvas>
-                </div>
-            </el-tab-pane>
-            <el-tab-pane label="SSIM" name="third">
-                <div ref="ssimdiv">
-                    <canvas ref="ssimline"  v-loading="loadcanvas" element-loading-text="loading" element-loading-spinner="el-icon-loading"  v-on:dblclick="clickcanvas($event,2)"></canvas>
-                </div>
-            </el-tab-pane>
-            <el-tab-pane label="MS-SSIM" name="fourth">
-                <div ref="msssimdiv">
-                    <canvas ref="msssimline"  v-loading="loadcanvas" element-loading-text="loading" element-loading-spinner="el-icon-loading" v-on:dblclick="clickcanvas($event,3)"></canvas>
-                </div>
-            </el-tab-pane>
-        </el-tabs>
-        <div>
-            <canvas v-show="chosencanvas=='first'" ref="partoflinevmaf" v-on:dblclick="clickselected($event)"></canvas>
-        </div>
-        <div>
-            <canvas v-show="chosencanvas=='second'" ref="partoflinepsnr" v-on:dblclick="clickselected($event)"></canvas>
-        </div>
-        <div>
-            <canvas v-show="chosencanvas=='third'" ref="partoflinessim" v-on:dblclick="clickselected($event)"></canvas>
-        </div>
-        </div>
+      <el-tabs v-model="chosencanvas">
+        <el-tab-pane
+          label="VMAF"
+          name="first"
+        >
+          <!-- <span style="float:right;margin-top:2px;font-size:22px"> /25</span> -->
+          <el-tooltip
+            effect="dark"
+            content="select fps"
+            placement="top"
+          >
+            <el-input-number
+              v-show="selectnumber==true"
+              v-model="fps"
+              @change="changefps"
+              :min="1"
+              :max="30"
+              size="mini"
+              style="float:right"
+              label="fps"
+            ></el-input-number>
+          </el-tooltip>
+          <span
+            v-show="selectnumber==true"
+            style="float:right;margin-top:2px;font-size:22px"
+          > / </span>
+          <el-tooltip
+            class="item"
+            effect="dark"
+            content="select subsample"
+            placement="top"
+          >
+            <el-input-number
+              v-show="selectnumber==true"
+              v-model="nsubsample"
+              @change="changesubsample"
+              :min="1"
+              :max="25"
+              size="mini"
+              style="float:right"
+              label="nsubsample"
+            ></el-input-number>
+          </el-tooltip>
+          <div ref="vmafdiv">
+            <canvas
+              ref="vmafline"
+              v-loading="loadcanvas"
+              element-loading-text="loading"
+              element-loading-spinner="el-icon-loading"
+              v-on:dblclick="clickcanvas($event,0)"
+            ></canvas>
+          </div>
+          <br /><br />
+          <el-button-group
+            v-if="selectedbutton==true"
+            style="margin-left:208px"
+          >
+            <el-button
+              type="primary"
+              icon="el-icon-arrow-left"
+              v-on:click="previous(0)"
+              plain
+            >previous page</el-button>
+            <el-button
+              type="primary"
+              v-on:click="next(0)"
+              plain
+            >next page<i class="el-icon-arrow-right el-icon--right"></i></el-button>
+          </el-button-group>
+          <el-button-group
+            v-if="selectedbutton==true"
+            style="margin-left:41px"
+          >
+            <el-button
+              type="primary"
+              icon="el-icon-arrow-left"
+              v-on:click="previouspoint(0)"
+              plain
+            >previous frame</el-button>
+            <el-button
+              type="primary"
+              v-on:click="nextpoint(0)"
+              plain
+            >next frame<i class="el-icon-arrow-right el-icon--right"></i></el-button>
+          </el-button-group>
+          <br /><br />
+        </el-tab-pane>
+        <el-tab-pane
+          label="PSNR"
+          name="second"
+        >
+          <div ref="psnrdiv">
+            <canvas
+              ref="psnrline"
+              v-loading="loadcanvas"
+              element-loading-text="loading"
+              element-loading-spinner="el-icon-loading"
+              v-on:dblclick="clickcanvas($event,1)"
+            ></canvas>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane
+          label="SSIM"
+          name="third"
+        >
+          <div ref="ssimdiv">
+            <canvas
+              ref="ssimline"
+              v-loading="loadcanvas"
+              element-loading-text="loading"
+              element-loading-spinner="el-icon-loading"
+              v-on:dblclick="clickcanvas($event,2)"
+            ></canvas>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane
+          label="MS-SSIM"
+          name="fourth"
+        >
+          <div ref="msssimdiv">
+            <canvas
+              ref="msssimline"
+              v-loading="loadcanvas"
+              element-loading-text="loading"
+              element-loading-spinner="el-icon-loading"
+              v-on:dblclick="clickcanvas($event,3)"
+            ></canvas>
+          </div>
+        </el-tab-pane>
+      </el-tabs>
+      <div>
+        <canvas
+          v-show="chosencanvas=='first'"
+          ref="partoflinevmaf"
+          v-on:dblclick="clickselected($event)"
+        ></canvas>
+      </div>
+      <div>
+        <canvas
+          v-show="chosencanvas=='second'"
+          ref="partoflinepsnr"
+          v-on:dblclick="clickselected($event)"
+        ></canvas>
+      </div>
+      <div>
+        <canvas
+          v-show="chosencanvas=='third'"
+          ref="partoflinessim"
+          v-on:dblclick="clickselected($event)"
+        ></canvas>
+      </div>
+    </div>
 
-<!-- end of menuselected==3 Compare Videos -->
+    <!-- end of menuselected==3 Compare Videos -->
 
     <!-- 3点了"choose file"后出现的 -->
-    <el-dialog title="Choose File" :visible.sync="dialogFormVisible" width="1160px">
-        <el-tabs type="border-card" v-model="choosefiletab" @tab-click="choosefileclick">
-            <el-tab-pane label="By Asset Name" name="byassetid">
-                <el-table :data="tabledata" >
-                    <el-table-column fixed label="name" width="240">
-                        <template slot-scope="scope">
-                            <el-radio class="radio" v-model="assetradio" :label="scope.row.radio" v-on:change="changeradio(scope.row.stringfiles)" v-on:click.native.prevent="clickradio(scope.row.radio,scope.row.stringfiles)"></el-radio>
-                        </template>
-                    </el-table-column>
-                    <el-table-column prop="files" label="files" width="660">
-                        <template slot-scope="scope">
-                            <el-checkbox-group v-model="checkedassetname">
-                                <el-checkbox v-for="(name,index) in scope.row.files[0]" :label="scope.row.filelabel[index]" v-on:change="changeassetcheckbox(scope.row.radio)">{{name}}</el-checkbox>
-                            </el-checkbox-group>
-                        </template>
-                    </el-table-column >
-                    <el-table-column prop="action" label="action" width="180">
-                        <template slot-scope="scope">
-                            <el-button @click="geturl(scope.row.id)" type="text" >share link</el-button>
-                        </template>
-                    </el-table-column>
-                </el-table>
-            </el-tab-pane>
-            <el-tab-pane label="By Remote Dir" name="byremotedir">
-                <div style="position:relative;left:35px">
-                    <span style="margin-left:15px;margin-right:8px">Work Dir:</span>
-                    <el-input id="choosefileid" class="searchroot" placeholder="search file root" prefix-icon="el-icon-search"  v-on:focus="showchoosefile"  v-model="fileroot"></el-input>
-                    <el-button plain v-on:click="changefileroot" :disabled="updatescorefiles">{{filerootstate}}</el-button>
-                    </el-row>
-                    <div v-show="divfileVisible==true" style="margin-left:85px;margin-top:20px">
-                        <iframe id="choosefileiframe" ref="choosefileiframe" name="choosefileiframe" width="785px" height="320px" :src="choosefilesrc"></iframe>
-                    </div>
-                    <br/><br/>
-                    <span style="margin-left:25px;margin-right:8px">Search:</span>
-                    <el-input class="searchfile" placeholder="Filter Score Files" prefix-icon="el-icon-search" v-model="searchcontent" v-on:input="changesearchcontent"></el-input>
-                </div>
-                <div><br/></div>
-                    <span style="margin-left:23px;margin-right:8px">Chosen Files:</span>
-                    <div style="margin-left:118px">
-                        <el-tag style="margin-left:10px;margin-bottom:5px" v-for="tag in checkedremotenames" :key="tag" closable :disable-transitions="false" type="success" @close="closechosenfiletag(tag)">{{tag}}</el-tag>
-                    </div>
-                    <div><br/></div>
-                        <el-form :model="form">
-                            <el-form-item label="Score Files:" v-loading="loadscorefiles" element-loading-text="loading" element-loading-spinner="el-icon-loading" :label-width="formLabelWidth">
-                                <el-table :data="tablescorefiles">
-                                    <el-table-column width="460">
-                                        <template slot-scope="scope">
-                                            <el-checkbox v-model="checkedremotenames" :label="scope.row.files1" :value="scope.row.files"></el-checkbox>
-                                        </template>
-                                    </el-table-column>
-                                    <el-table-column width="460">
-                                        <template slot-scope="scope">
-                                            <el-checkbox v-model="checkedremotenames" v-if="scope.row.files2!=''" :label="scope.row.files2" :value="scope.row.files"></el-checkbox>
-                                        </template>
-                                    </el-table-column>
-                                </el-table>
-                            </el-form-item>
-                        </el-form>
-            </el-tab-pane>
-        </el-tabs>
-        <div slot="footer" class="dialog-footer">
-            <el-button @click="dialogFormVisible = false">Cancel</el-button>
-            <el-button type="primary" @click="dialogFormVisible = false;onSubmit();">Submit</el-button>
-        </div>
+    <el-dialog
+      title="Choose File"
+      :visible.sync="dialogFormVisible"
+      width="1160px"
+    >
+      <el-tabs
+        type="border-card"
+        v-model="choosefiletab"
+        @tab-click="choosefileclick"
+      >
+        <el-tab-pane
+          label="By Asset Name"
+          name="byassetid"
+        >
+          <el-table :data="tabledata">
+            <el-table-column
+              fixed
+              label="name"
+              width="240"
+            >
+              <template slot-scope="scope">
+                <el-radio
+                  class="radio"
+                  v-model="assetradio"
+                  :label="scope.row.radio"
+                  v-on:change="changeradio(scope.row.stringfiles)"
+                  v-on:click.native.prevent="clickradio(scope.row.radio,scope.row.stringfiles)"
+                ></el-radio>
+              </template>
+            </el-table-column>
+            <el-table-column
+              prop="files"
+              label="files"
+              width="660"
+            >
+              <template slot-scope="scope">
+                <el-checkbox-group v-model="checkedassetname">
+                  <el-checkbox
+                    v-for="(name,index) in scope.row.files[0]"
+                    :label="scope.row.filelabel[index]"
+                    v-on:change="changeassetcheckbox(scope.row.radio)"
+                  >{{name}}</el-checkbox>
+                </el-checkbox-group>
+              </template>
+            </el-table-column>
+            <el-table-column
+              prop="action"
+              label="action"
+              width="180"
+            >
+              <template slot-scope="scope">
+                <el-button
+                  @click="geturl(scope.row.id)"
+                  type="text"
+                >share link</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-tab-pane>
+        <el-tab-pane
+          label="By Remote Dir"
+          name="byremotedir"
+        >
+          <div style="position:relative;left:35px">
+            <span style="margin-left:15px;margin-right:8px">Work Dir:</span>
+            <el-input
+              id="choosefileid"
+              class="searchroot"
+              placeholder="search file root"
+              prefix-icon="el-icon-search"
+              v-on:focus="showchoosefile"
+              v-model="fileroot"
+            ></el-input>
+            <el-button
+              plain
+              v-on:click="changefileroot"
+              :disabled="updatescorefiles"
+            >{{filerootstate}}</el-button>
+            </el-row>
+            <div
+              v-show="divfileVisible==true"
+              style="margin-left:85px;margin-top:20px"
+            >
+              <iframe
+                id="choosefileiframe"
+                ref="choosefileiframe"
+                name="choosefileiframe"
+                width="785px"
+                height="320px"
+                :src="choosefilesrc"
+              ></iframe>
+            </div>
+            <br /><br />
+            <span style="margin-left:25px;margin-right:8px">Search:</span>
+            <el-input
+              class="searchfile"
+              placeholder="Filter Score Files"
+              prefix-icon="el-icon-search"
+              v-model="searchcontent"
+              v-on:input="changesearchcontent"
+            ></el-input>
+          </div>
+          <div><br /></div>
+          <span style="margin-left:23px;margin-right:8px">Chosen Files:</span>
+          <div style="margin-left:118px">
+            <el-tag
+              style="margin-left:10px;margin-bottom:5px"
+              v-for="tag in checkedremotenames"
+              :key="tag"
+              closable
+              :disable-transitions="false"
+              type="success"
+              @close="closechosenfiletag(tag)"
+            >{{tag}}</el-tag>
+          </div>
+          <div><br /></div>
+          <el-form :model="form">
+            <el-form-item
+              label="Score Files:"
+              v-loading="loadscorefiles"
+              element-loading-text="loading"
+              element-loading-spinner="el-icon-loading"
+              :label-width="formLabelWidth"
+            >
+              <el-table :data="tablescorefiles">
+                <el-table-column width="460">
+                  <template slot-scope="scope">
+                    <el-checkbox
+                      v-model="checkedremotenames"
+                      :label="scope.row.files1"
+                      :value="scope.row.files"
+                    ></el-checkbox>
+                  </template>
+                </el-table-column>
+                <el-table-column width="460">
+                  <template slot-scope="scope">
+                    <el-checkbox
+                      v-model="checkedremotenames"
+                      v-if="scope.row.files2!=''"
+                      :label="scope.row.files2"
+                      :value="scope.row.files"
+                    ></el-checkbox>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </el-form-item>
+          </el-form>
+        </el-tab-pane>
+      </el-tabs>
+      <div
+        slot="footer"
+        class="dialog-footer"
+      >
+        <el-button @click="dialogFormVisible = false">Cancel</el-button>
+        <el-button
+          type="primary"
+          @click="dialogFormVisible = false;onSubmit();"
+        >Submit</el-button>
+      </div>
     </el-dialog>
 
   </div>

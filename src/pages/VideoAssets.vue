@@ -1,93 +1,236 @@
 
 <template>
   <div class="content">
-                    <!-- menuselected==1,Video Assets  -->
-                    <!-- 1的顶部按钮 -->
-                    <el-row  ></br></el-row>
-                    <el-row>
-                        <el-col :span="21">
-                            <p  class="Compare">Video Assets</p>
-                        </el-col>
-                        <el-col :span="3">
-                            <el-button  type="text" icon="el-icon-circle-plus" v-on:click="addasset">New</el-button>
-                        </el-col>
-                    </el-row>
-                     <!-- end of 1的顶部按钮 -->
+    <!-- menuselected==1,Video Assets  -->
+    <!-- 1的顶部按钮 -->
+    <a-button
+      type="primary"
+      icon="plus-circle"
+      class="center_middle"
+      @click="addasset"
+      style="display: flex; align-items: center;justify-content: center;"
+    >New</a-button>
+    <!-- end of 1的顶部按钮 -->
+    <!-- Assets List -->
+    <a-table
+      :columns="columns"
+      :data-source="tabledata"
+    >
+      <a
+        slot="asset_name"
+        slot-scope="asset_name"
+      >{{ asset_name }}</a>
+      <span slot="customTitle">
+        <a-icon type="smile-o" /> Asset Name
+      </span>
+      <span
+        slot="action"
+        slot-scope="text, record"
+      >
+        <a @click="deleteasset(record.radio)">Delete</a>
+        <a-divider type="vertical" />
+        <a @click="editasset(record)">Edit</a>
+        <a-divider type="vertical" />
+      </span>
+    </a-table>
+    <!-- end of Assets List -->
 
-                    <!-- Assets List -->
-                    <el-table  :data="tabledata.slice((assetpage-1)*20,assetpage*20)" style="width:1000px;margin-left:28px;margin-top:10px">
-                        <el-table-column prop="radio" label="Asset Name" width="160"></el-table-column>
-                        <el-table-column prop="stringfilenames" label="Asset Files" width="480"></el-table-column>
-                        <el-table-column fixed="right" label="Action" width="170">
-                            <template slot-scope="scope">
-                                <el-button v-if="scope.row.radio!=''" type="text" size="small" @click="deleteasset(scope.row.radio)">delete</el-button>
-                                <el-button v-if="scope.row.radio!=''" type="text" size="small" @click="editasset(scope.row)">edit</el-button>
-                            </template>
-                        </el-table-column>
-                    </el-table>
-                    </br>
-                    <!-- end of Assets List -->
+    <!-- Edit Asset File -->
+    <a-drawer
+      title="Edit Asset File"
+      placement="right"
+      :width="1000"
+      :visible.sync="addassetfiledialog"
+      @close="onClose"
+    >
+      <div class="">
+        <a-input-search
+          id="assetfolderid"
+          v-on:focus="showchooseasset"
+          placeholder="search asset file"
+          :enter-button="assetdirstate"
+          v-model="assetfilefolder"
+          size="large"
+          @search="changeassetfilefolder"
+          :loading="searchremotedir"
+        />
+        <div
+          v-show="divassetVisible==true"
+          style="margin-left:50px;margin-top:20px"
+        >
+          <iframe
+            id="assetiframe"
+            ref="assetiframe"
+            name="assetiframe"
+            width="785px"
+            height="620px"
+            :src="assetsrc"
+          ></iframe>
+        </div>
+        <div
+          v-show="assetresult==true"
+          class="assetfilediv"
+        >
+          <div class="assetpdiv">
+            <p>Search Results</p>
+          </div>
+          <div class="center_middle">
+            <a-spin
+              tip="Loading..."
+              :spinning="loadsearchresult"
+              style="margin-top:30px;margin-bottom:20px;"
+            >
+            </a-spin>
+          </div>
 
-                    <!-- Video Assets 分页 -->
-                    <div   align="center">
-                        <el-pagination @current-change="changeassetpage" :current-page="assetpage" :page-size="20" layout="prev, pager, next, jumper" :total="tabledata.length">
-                        </el-pagination>
-                    </div>
-                    <!--end of Video Assets 分页 -->
-                    
-                    <!-- Edit Asset File -->
-                    <el-dialog ref="assetdialog" title="Edit Asset File" :visible.sync="addassetfiledialog"  width="978px">
-                        <div class="dialogdiv" >
-                            <el-input id="assetfolderid" class="assetfolder" v-on:focus="showchooseasset" placeholder="search asset file" prefix-icon="el-icon-search" v-model="assetfilefolder"></el-input>
-                            <el-button plain style="float:right" v-on:click="changeassetfilefolder" :loading="searchremotedir">{{assetdirstate}}</el-button>
-                            <el-input id="assetvisid" type="text" value="" style="display:none" v-on:focus="closechooseasset"></el-input>
-                            <div v-show="divassetVisible==true" style="margin-left:50px;margin-top:20px">
-                                <iframe id="assetiframe" ref="assetiframe" name="assetiframe" width="785px" height="620px" :src="assetsrc"></iframe>
-                            </div>
-                            <div v-show="assetresult==true" class="assetfilediv">
-                                <div class="assetpdiv">
-                                    <p>Search Results</p>
-                                </div>
-                                <el-table v-loading="loadsearchresult"  element-loading-text="loading" element-loading-spinner="el-icon-loading" :data="tablesearchresult">
-                                    <el-table-column show-overflow-tooltip=true>
-                                        <template slot-scope="scope">
-                                            <el-checkbox  v-model="assetedfiles" :label="scope.row.files"  v-on:change="changeassetfile">{{scope.row.files}}</el-checkbox>
-                                        </template>
-                                    </el-table-column>
-                                </el-table>
-                            </div>
-                            <div v-show="assetresult==true" class="assetedfilediv">
-                                <div class="assetpdiv">
-                                    <p style="width:100px;float:left;">Asset Files</p>
-                                    <!-- <el-button plain style="float:right;margin-right:10px;margin-top:4px;" v-on:click="changeassetname()">Save</el-button> -->
-                                </div>
-                                <div class="assetnamediv">
-                                    <el-input class="assetnameinput" placeholder="Asset Name" prefix-icon="el-icon-edit" v-model="assetname" :disabled="inputassetname"></el-input>
-                                </div>
-                                <div style="margin-top:60px">
-                                    <el-table v-loading="loadassetfile" element-loading-text="loading" element-loading-spinner="el-icon-loading" :data="tableassetedfiles">
-                                        <el-table-column width="310">
-                                            <template slot-scope="scope">
-                                                <el-tooltip :disabled="typeof(scope.row.filepath)=='undefined'" effect="dark" :content="scope.row.filepath" placement="top-start">
-                                                    <!-- <el-checkbox class="checkbox" v-model="assetedfiles" :label="scope.row.files" :value="scope.row.files" v-on:change="deletefileinasset(scope.row.files)" disabled></el-checkbox> -->
-                                                    <span>{{scope.row.files}}</span>
-                                                </el-tooltip>
-                                            </template>
-                                        </el-table-column>
-                                        <el-table-column fixed="right" width="50">
-                                            <template slot-scope="scope">
-                                                <el-button type="text" icon="el-icon-delete" @click="deletefileinasset(scope.row.files)"></el-button>
-                                            </template>
-                                        </el-table-column>
-                                    </el-table>
-                                </div>
-                            </div>
-                            <el-button v-show="assetresult==true" plain style="float:right;margin-right:0px;margin-top:40px;" v-on:click="changeassetname">Save</el-button>
-                        </div>
-                    </el-dialog>
+          <div
+            class="ant-table-placeholder"
+            v-if="tablesearchresult.length == 0"
+          >
+            <div class="ant-empty ant-empty-normal">
+              <div class="ant-empty-image"><svg
+                  width="64"
+                  height="41"
+                  viewBox="0 0 64 41"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <g
+                    transform="translate(0 1)"
+                    fill="none"
+                    fillRule="evenodd"
+                  >
+                    <ellipse
+                      fill="#F5F5F5"
+                      cx="32"
+                      cy="33"
+                      rx="32"
+                      ry="7"
+                    ></ellipse>
+                    <g
+                      fillRule="nonzero"
+                      stroke="#D9D9D9"
+                    >
+                      <path d="M55 12.76L44.854 1.258C44.367.474 43.656 0 42.907 0H21.093c-.749 0-1.46.474-1.947 1.257L9 12.761V22h46v-9.24z"></path>
+                      <path
+                        d="M41.613 15.931c0-1.605.994-2.93 2.227-2.931H55v18.137C55 33.26 53.68 35 52.05 35h-40.1C10.32 35 9 33.259 9 31.137V13h11.16c1.233 0 2.227 1.323 2.227 2.928v.022c0 1.605 1.005 2.901 2.237 2.901h14.752c1.232 0 2.237-1.308 2.237-2.913v-.007z"
+                        fill="#FAFAFA"
+                      ></path>
+                    </g>
+                  </g>
+                </svg></div>
+              <p class="ant-empty-description">No Data</p>
+            </div>
+          </div>
+          <a-checkbox-group
+            class="ell-label"
+            v-model="assetedfiles"
+            :options="tablesearchresult"
+            v-on:change="changeassetfile"
+          >
+            　　<span
+              slot="label"
+              :title="option.files"
+              slot-scope="option"
+            >{{option.files}}</span>
+          </a-checkbox-group>
+        </div>
+        <div
+          v-show="assetresult==true"
+          class="assetedfilediv"
+        >
+          <div class="assetpdiv">
+            <p style="width:100px;float:left;">Asset Files</p>
+          </div>
+          <div class="assetnamediv">
+            <a-input
+              placeholder="Asset Name"
+              v-model="assetname"
+              :disabled="inputassetname"
+            >
+              <a-icon
+                slot="prefix"
+                type="edit"
+              />
+            </a-input>
+          </div>
 
-                    <!-- end of Edit Asset File -->
-                <!-- menuselected==1,Video Assets  -->
+          <div class="center_middle">
+            <a-spin
+              tip="Loading..."
+              :spinning="loadassetfile"
+              style="margin-top:30px;margin-bottom:20px;"
+            >
+            </a-spin>
+          </div>
+
+          <div
+            class="ant-table-placeholder"
+            v-if="tableassetedfiles.length == 0"
+          >
+            <div class="ant-empty ant-empty-normal">
+              <div class="ant-empty-image"><svg
+                  width="64"
+                  height="41"
+                  viewBox="0 0 64 41"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <g
+                    transform="translate(0 1)"
+                    fill="none"
+                    fillRule="evenodd"
+                  >
+                    <ellipse
+                      fill="#F5F5F5"
+                      cx="32"
+                      cy="33"
+                      rx="32"
+                      ry="7"
+                    ></ellipse>
+                    <g
+                      fillRule="nonzero"
+                      stroke="#D9D9D9"
+                    >
+                      <path d="M55 12.76L44.854 1.258C44.367.474 43.656 0 42.907 0H21.093c-.749 0-1.46.474-1.947 1.257L9 12.761V22h46v-9.24z"></path>
+                      <path
+                        d="M41.613 15.931c0-1.605.994-2.93 2.227-2.931H55v18.137C55 33.26 53.68 35 52.05 35h-40.1C10.32 35 9 33.259 9 31.137V13h11.16c1.233 0 2.227 1.323 2.227 2.928v.022c0 1.605 1.005 2.901 2.237 2.901h14.752c1.232 0 2.237-1.308 2.237-2.913v-.007z"
+                        fill="#FAFAFA"
+                      ></path>
+                    </g>
+                  </g>
+                </svg></div>
+              <p class="ant-empty-description">No Data</p>
+            </div>
+          </div>
+          <div>
+            <div
+              v-for="item in tableassetedfiles"
+              :key="item.files"
+              class="each_assetedfile"
+            >
+              <a-tooltip>
+                <template slot="title">
+                  {{item.filepath}}
+                </template>
+                {{item.files}}
+              </a-tooltip>
+              <a-button
+                type="primary"
+                shape="circle"
+                icon="delete"
+                @click="deletefileinasset(item.files)"
+              />
+            </div>
+          </div>
+        </div>
+        <a-button
+          v-show="assetresult==true"
+          style="position: absolute;right: 4%; bottom: 2%; width: 10%;"
+          v-on:click="changeassetname"
+        >Save</a-button>
+      </div>
+    </a-drawer>
+    <!-- end of Edit Asset File -->
+    <!-- menuselected==1,Video Assets  -->
   </div>
 </template>
 <script>
@@ -96,6 +239,47 @@ export default {
   name: "SCORE",
   data() {
     return {
+      jobsBox: [],
+      jobOptions: [{ value: 12, files: "abc" }],
+      locale: {
+        emptyText: "暂无数据",
+      },
+      columns: [
+        {
+          dataIndex: "radio",
+          key: "radio",
+          slots: { title: "customTitle" },
+          scopedSlots: { customRender: "radio" },
+        },
+        {
+          title: "Asset Files",
+          dataIndex: "stringfilenames",
+          key: "stringfilenames",
+        },
+
+        {
+          title: "Action",
+          key: "action",
+          scopedSlots: { customRender: "action" },
+        },
+      ],
+
+      tabledata: [
+        {
+          radio: "John Brown",
+          stringfilenames: "New York No. 1 Lake Park",
+        },
+        {
+          radio: "Jim Green",
+          stringfilenames: "London No. 1 Lake Park",
+        },
+        {
+          radio: "Joe Black",
+          stringfilenames: "Sidney No. 1 Lake Park",
+        },
+      ],
+      visible: false,
+      plainOptions: ["Apple", "Pear", "Orange"],
       processing: false,
       runtaskname: "",
       runtaskid: "",
@@ -125,19 +309,12 @@ export default {
       assetdirstate: "Choose Remote Dir",
       filelist: [],
       uploadfilepath: "",
-      // uploadsrc:'',
       importsrc: "",
       divUploadVisible: false,
       uploadstate: "Upload",
       previewname: "",
       PreviewVisible: false,
-      // presetfile:'',
-      // importpresetdialog:false,
-      // presetsrc:'',
       checkedpresets: [],
-      // taskfile:'',
-      // tasksrc:'',
-      // importtaskdialog:false,
       divfileVisible: false,
       choosefilesrc: "",
       assetresult: true,
@@ -246,13 +423,17 @@ export default {
       addassetfiledialog: false,
       tablescorefiles: [],
       tableassetedfiles: [],
-      tablesearchresult: [],
+      tablesearchresult: [
+        { value: "abc", files: "abc" },
+        { value: "e", files: "e" },
+        { value: "asdsfbc", files: "asdfdsbc" },
+      ],
       assetradio: "",
-      tabledata: [],
+      // tabledata: [],
       assetnamelist: [],
       assetfilelist: [],
       assetname: "",
-      assetedfiles: [],
+      assetedfiles: [{ files: "abcd" }],
       filetobeasseted: [],
       assetfilefolder: "",
       chosencanvas: "first",
@@ -307,20 +488,11 @@ export default {
   },
 
   mounted: function () {
-    // videojs('my_videoa', {
-    //     bigPlayButton: true,
-    //     textTrackDisplay: true,
-    //     errorDisplay: true,
-    //     controlBar: true,
-    // });
     let parentDomain = window.location.hostname;
     document.domain = parentDomain;
 
     this.assetsrc = config.hostdev + "/chooseassetapp";
     this.choosefilesrc = config.hostdev + "/choosefileapp";
-    // this.tasksrc=config.hostdev+'/importtaskapp';
-    // this.presetsrc=config.hostdev+'/importpresetapp';
-    // this.uploadsrc=config.hostdev+'/uploadmetadataapp';
     this.importsrc = config.hostdev + "/v1/streaming/uploadfile";
     this.getfileroot();
     this.loadhistory();
@@ -3168,10 +3340,15 @@ export default {
     loadvideoerror: function () {
       this.$message("can not load video");
     },
-
+    onClose() {
+      this.addassetfiledialog = false;
+    },
+    showDrawer() {
+      this.visible = true;
+    },
     addasset: function () {
       this.assetfilefolder = "";
-      this.tablesearchresult = [];
+      // this.tablesearchresult = [];
       this.addassetfiledialog = true;
       this.changetype = "new";
       this.assetname = "";
@@ -3182,6 +3359,7 @@ export default {
     },
 
     deletefileinasset: function (filetodelete) {
+      console.log(filetodelete);
       this.assetedfiles.splice(this.assetedfiles.indexOf(filetodelete), 1);
       for (var i = 0; i < this.tableassetedfiles.length; i++) {
         if (this.tableassetedfiles[i].files == filetodelete) {
@@ -3389,6 +3567,7 @@ export default {
     },
 
     changeassetfile: function () {
+      console.log(this.assetedfiles);
       this.tableassetedfiles = [];
       for (var i = 0; i < this.assetedfiles.length; i++) {
         this.tableassetedfiles.push({
@@ -3429,7 +3608,7 @@ export default {
       var params = new URLSearchParams();
       var allassetfiles = [];
       for (var i = 0; i < this.tableassetedfiles.length; i++) {
-        allassetfiles.push(this.tableassetedfiles[i].files);
+        allassetfiles.push(this.tableassetedfiles[i].files); //xxxx.json组成的[]
       }
       params.append("changetype", this.changetype);
       params.append("assetedfiles", allassetfiles);
@@ -3461,10 +3640,12 @@ export default {
 
     changeassetfilefolder: function () {
       if (this.divassetVisible == false) {
+        // 点了"Choose Remote Dir"
         this.divassetVisible = true;
         this.assetresult = false;
         this.assetdirstate = "Search Remote Dir";
       } else {
+        // 点了"Search Remote Dir"
         this.assetfilefolder = assetiframe.clickconfirm();
         this.assetdirstate = "Choose Remote Dir";
         this.divassetVisible = false;
@@ -3499,6 +3680,7 @@ export default {
               this.filetobeasseted.sort();
               for (var i = 0; i < this.filetobeasseted.length; i++) {
                 this.tablesearchresult.push({
+                  value: this.filetobeasseted[i],
                   files: this.filetobeasseted[i],
                 });
               }
@@ -4866,6 +5048,29 @@ export default {
   },
 };
 </script>
-
+<style>
+.ell-label {
+  display: flex;
+  flex-direction: column;
+}
+.ant-checkbox-group-item:hover,
+.each_assetedfile:hover {
+  background: rgba(221, 221, 221, 0.5);
+}
+.ant-checkbox-group-item,
+.each_assetedfile {
+  padding: 22px;
+  border-bottom: 1px solid #ebeef5;
+  width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.each_assetedfile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+</style>
 
 <style lang="scss"></style>;

@@ -7,6 +7,7 @@ function resolveSrc(_path) {
 
 module.exports = {
   lintOnSave: false,
+
   configureWebpack: {
     // Set up all the aliases we use in our app.
     resolve: {
@@ -29,7 +30,20 @@ module.exports = {
     appleMobileWebAppStatusBarStyle: '#344675'
   },
   css: {
-    // Enable CSS source maps.
-    sourceMap: process.env.NODE_ENV !== 'production'
-  }
+    loaderOptions: {
+
+      less: {
+        lessOptions: {
+          modifyVars: {
+            'primary-color': '#FFF',
+            'link-color': '#FFF',
+            'border-radius-base': '2px',
+          },
+          javascriptEnabled: true,
+        },
+      },
+    },
+    sourceMap: process.env.NODE_ENV !== 'production',
+
+  },
 };

@@ -6,6 +6,12 @@
     /* text-align: center; */
 }
 
+.center_middle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .slide-fade-enter-active {
     transition: all .3s ease;
 }
@@ -157,29 +163,16 @@
     /* float:right; */
 }
 
-.assetfilediv {
+.assetfilediv, .assetedfilediv {
     overflow: auto;
     float: left;
-    margin-top: 60px;
+    margin-top: 40px;
     margin-left: 40px;
     /* padding:10px; */
     box-shadow: 1px 1px 1px 2px rgba(19, 19, 19, 0.15);
     background: #fff;
     border-radius: 5px;
-    width: 360px;
-    height: 500px;
-}
-
-.assetedfilediv {
-    overflow: auto;
-    float: left;
-    margin-top: 60px;
-    margin-left: 90px;
-    /* padding:10px; */
-    box-shadow: 1px 1px 1px 2px rgba(19, 19, 19, 0.15);
-    background: #fff;
-    border-radius: 5px;
-    width: 360px;
+    width: 45%;
     height: 500px;
 }
 
@@ -189,7 +182,8 @@
 }
 
 .assetnamediv {
-    position: absolute;
+    /* position: absolute; */
+    margin-bottom: 20px;
     width: 300px;
     padding-left: 10px;
     padding-top: 10px;
@@ -205,6 +199,10 @@
     padding-top: 3px;
     height: 50px;
     background: #f3f3f3;
+}
+
+.assetpdiv p {
+    line-height: 50px;
 }
 
 .viewer-move {
