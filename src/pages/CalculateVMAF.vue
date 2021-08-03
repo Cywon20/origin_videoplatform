@@ -1,106 +1,277 @@
 <template>
   <div class="content">
     <!-- menuselected==4 Calculate VMAF -->
-        <!-- <p  class="Compare">Calculate VMAF</p> -->
-        <div style="margin-left:20px;margin-right:15px" >
-            <el-tabs v-model="caltab" @tab-click="calctabclick(caltab)">
-                <el-tab-pane label="New Task" style="width:1000px" name="new">
-                    <br/>
-                    <span style="margin-left:33px;margin-right:8px">Source Video Path:</span>
-                    <el-input id="sourcevideoref" style="width:600px;margin-right:10px" placeholder="Choose source video" prefix-icon="el-icon-edit" v-model="sourcevideo"></el-input>
-                    <el-button plain ref="choosesource" v-on:click="choosesourcevideo" >{{sourcechoosestate}}</el-button>
-                    <div v-show="divSourceVisible==true" style="margin-left:50px;margin-top:20px">
-                        <iframe ref="sourceiframe" name="sourceiframe" width="820px" height="600px" src=""></iframe>
-                    </div>
-                    
-                    <br/>
-                    <br/>
-                    <span style="margin-right:8px">Transcoded Video Path:</span>
-                    <el-input id="transcodedvideoref" style="width:600px;margin-right:10px" placeholder="Choose transcoded video" prefix-icon="el-icon-edit" v-model="transcodedvideo"></el-input>
-                    <el-button plain ref="choosetranscoded" v-on:click="choosetranscodedvideo" >{{transcodedchoosestate}}</el-button>
-                    <div v-show="divTranscodedVisible==true" style="margin-left:50px;margin-top:20px">
-                        <iframe ref="transcodediframe" name="transcodediframe" width="820px" height="600px" src=""></iframe>
-                    </div>
-                    <br/>
-                    <br/>
-                    <span style="margin-left:62px;margin-right:8px">Ref Scan Type:</span>
-                    <el-switch v-model="reftype" active-text="interlaced" inactive-text="progressive"></el-switch>
-                    <br/>
-                    <br/>
-                    <span style="margin-left:63px;margin-right:8px">Dis Scan Type:</span>
-                    <el-switch v-model="distype" active-text="interlaced" inactive-text="progressive"></el-switch>
-                    <br/>
-                    <br/>
-                    <span style="margin-left:123px;margin-right:8px">Model:</span>
-                    <el-switch v-model="model" active-text="phone" inactive-text="tv"></el-switch>
-                    <br/>
-                    <br/>
-                    <span style="margin-left:70px;margin-right:8px">Ref Start End:</span>
-                    <el-input style="width:600px;margin-right:10px" placeholder="start1,end1;start2,end2;...;startn,endn" prefix-icon="el-icon-edit" v-model="refse"></el-input>
-                    <el-upload :action='importsrc' :show-file-list="false" style="float:right;margin-right:113px"  :on-success="uploadmetadatajson" :file-list="filelist">
-                        <el-button plain  ref="uploadmetadata" >Upload</el-button>
-                    </el-upload>
-                    <!-- <el-button plain ref="uploadmetadata" v-on:click="uploadmetadatajson" >{{uploadstate}}</el-button> -->
-                    <!-- <div v-show="divUploadVisible==true" style="margin-left:50px;margin-top:20px">
+    <!-- <p  class="Compare">Calculate VMAF</p> -->
+    <div style="margin-left:20px;margin-right:15px">
+      <el-tabs
+        v-model="caltab"
+        @tab-click="calctabclick(caltab)"
+      >
+        <el-tab-pane
+          label="New Task"
+          style="width:1000px"
+          name="new"
+        >
+          <br />
+          <span style="margin-left:33px;margin-right:8px">Source Video Path:</span>
+          <el-input
+            id="sourcevideoref"
+            style="width:600px;margin-right:10px"
+            placeholder="Choose source video"
+            prefix-icon="el-icon-edit"
+            v-model="sourcevideo"
+          ></el-input>
+          <el-button
+            plain
+            ref="choosesource"
+            v-on:click="choosesourcevideo"
+          >{{sourcechoosestate}}</el-button>
+          <div
+            v-show="divSourceVisible==true"
+            style="margin-left:50px;margin-top:20px"
+          >
+            <iframe
+              ref="sourceiframe"
+              name="sourceiframe"
+              width="820px"
+              height="600px"
+              src=""
+            ></iframe>
+          </div>
+
+          <br />
+          <br />
+          <span style="margin-right:8px">Transcoded Video Path:</span>
+          <el-input
+            id="transcodedvideoref"
+            style="width:600px;margin-right:10px"
+            placeholder="Choose transcoded video"
+            prefix-icon="el-icon-edit"
+            v-model="transcodedvideo"
+          ></el-input>
+          <el-button
+            plain
+            ref="choosetranscoded"
+            v-on:click="choosetranscodedvideo"
+          >{{transcodedchoosestate}}</el-button>
+          <div
+            v-show="divTranscodedVisible==true"
+            style="margin-left:50px;margin-top:20px"
+          >
+            <iframe
+              ref="transcodediframe"
+              name="transcodediframe"
+              width="820px"
+              height="600px"
+              src=""
+            ></iframe>
+          </div>
+          <br />
+          <br />
+          <span style="margin-left:62px;margin-right:8px">Ref Scan Type:</span>
+          <el-switch
+            v-model="reftype"
+            active-text="interlaced"
+            inactive-text="progressive"
+          ></el-switch>
+          <br />
+          <br />
+          <span style="margin-left:63px;margin-right:8px">Dis Scan Type:</span>
+          <el-switch
+            v-model="distype"
+            active-text="interlaced"
+            inactive-text="progressive"
+          ></el-switch>
+          <br />
+          <br />
+          <span style="margin-left:123px;margin-right:8px">Model:</span>
+          <el-switch
+            v-model="model"
+            active-text="phone"
+            inactive-text="tv"
+          ></el-switch>
+          <br />
+          <br />
+          <span style="margin-left:70px;margin-right:8px">Ref Start End:</span>
+          <el-input
+            style="width:600px;margin-right:10px"
+            placeholder="start1,end1;start2,end2;...;startn,endn"
+            prefix-icon="el-icon-edit"
+            v-model="refse"
+          ></el-input>
+          <el-upload
+            :action='importsrc'
+            :show-file-list="false"
+            style="float:right;margin-right:113px"
+            :on-success="uploadmetadatajson"
+            :file-list="filelist"
+          >
+            <el-button
+              plain
+              ref="uploadmetadata"
+            >Upload</el-button>
+          </el-upload>
+          <!-- <el-button plain ref="uploadmetadata" v-on:click="uploadmetadatajson" >{{uploadstate}}</el-button> -->
+          <!-- <div v-show="divUploadVisible==true" style="margin-left:50px;margin-top:20px">
                         <iframe ref="uploadiframe" name="uploadiframe" width="820px" height="600px" :src="uploadsrc"></iframe>
                     </div> -->
-                    <br/>
-                    <br/>
-                    <span style="margin-left:71px;margin-right:8px">Dis Start End:</span>
-                    <el-input style="width:600px;margin-right:10px" placeholder="start1,end1;start2,end2;...;startn,endn" prefix-icon="el-icon-edit" v-model="disse"></el-input>
-                    <br/>
-                    <br/>
-                    <span style="margin-left:85px;margin-right:8px">Subsample:</span>
-                    <el-input style="width:600px;margin-right:10px" placeholder="default:25" prefix-icon="el-icon-edit" v-model="subsample"></el-input>
-                    <br/>
-                    <br/>
-                    <br/>
-                    <el-button style="float:right;margin-right:60px" v-on:click="calculatevmaf" plain >Calculate</el-button>
-                </el-tab-pane>
-                <el-tab-pane label="Running Tasks" name="running">
-                    <el-button type="text" style="float:right;margin-right:14px" icon="el-icon-refresh" @click="calctabclick('running')">Refresh</el-button>
-                    <el-table :data="calcdata.slice((runningpage-1)*20,runningpage*20)" border style="width:1000px;margin-left:10px">
-                        <el-table-column prop="srcvideo" label="Source Video" width="320px"></el-table-column>
-                        <el-table-column prop="tranvideo" label="Transcoded Video" width="420px"></el-table-column>
-                        <el-table-column prop="createdat" label="Created Time" width="165px"></el-table-column>
-                        <el-table-column label="Action" width="94px">
-                            <template slot-scope="scope">
-                                <el-button @click="showlog(scope.row.tranvideo)" type="text" size="small">show vmaflog</el-button>
-                            </template>
-                        </el-table-column>
-                    </el-table>
-                    </br>
-                    <div align="center">
-                        <el-pagination @current-change="changerunningpage" :current-page="runningpage" :page-size="20" layout="prev, pager, next, jumper" :total="calcdata.length">
-                        </el-pagination>
-                    </div>
-                </el-tab-pane>
-                <el-tab-pane label="Completed Tasks" name="completed">
-                    <el-button type="text" style="float:right;margin-right:14refreshpx" icon="el-icon-delete" @click="deletehistory">Delete All</el-button>
-                    <el-table :data="hisdata.slice((historypage-1)*20,historypage*20)" border style="width:1000px;margin-left:10px">
-                        <el-table-column prop="srcvideo" label="Source Video" width="330px"></el-table-column>
-                        <el-table-column prop="tranvideo" label="Transcoded Video" width="364px"></el-table-column>
-                        <el-table-column prop="createdat" label="Created Time" width="165px"></el-table-column>
-                        <el-table-column label="Action" width="140px">
-                            <template slot-scope="scope">
-                                <el-button @click="showlog(scope.row.tranvideo)" type="text" size="small">logfile</el-button>
-                                <el-button @click="deleteone(scope.row.tranvideo)" type="text" size="small">delete</el-button>
-                            </template>
-                        </el-table-column>
-                    </el-table>
-                    </br>
-                    <div align="center">
-                        <el-pagination @current-change="changehistorypage" :current-page="historypage" :page-size="20" layout="prev, pager, next, jumper" :total="hisdata.length">
-                        </el-pagination>
-                    </div>
-                </el-tab-pane>
-            </el-tabs>
-        </div>
+          <br />
+          <br />
+          <span style="margin-left:71px;margin-right:8px">Dis Start End:</span>
+          <el-input
+            style="width:600px;margin-right:10px"
+            placeholder="start1,end1;start2,end2;...;startn,endn"
+            prefix-icon="el-icon-edit"
+            v-model="disse"
+          ></el-input>
+          <br />
+          <br />
+          <span style="margin-left:85px;margin-right:8px">Subsample:</span>
+          <el-input
+            style="width:600px;margin-right:10px"
+            placeholder="default:25"
+            prefix-icon="el-icon-edit"
+            v-model="subsample"
+          ></el-input>
+          <br />
+          <br />
+          <br />
+          <el-button
+            style="float:right;margin-right:60px"
+            v-on:click="calculatevmaf"
+            plain
+          >Calculate</el-button>
+        </el-tab-pane>
+        <el-tab-pane
+          label="Running Tasks"
+          name="running"
+        >
+          <el-button
+            type="text"
+            style="float:right;margin-right:14px"
+            icon="el-icon-refresh"
+            @click="calctabclick('running')"
+          >Refresh</el-button>
+          <el-table
+            :data="calcdata.slice((runningpage-1)*20,runningpage*20)"
+            border
+            style="width:1000px;margin-left:10px"
+          >
+            <el-table-column
+              prop="srcvideo"
+              label="Source Video"
+              width="320px"
+            ></el-table-column>
+            <el-table-column
+              prop="tranvideo"
+              label="Transcoded Video"
+              width="420px"
+            ></el-table-column>
+            <el-table-column
+              prop="createdat"
+              label="Created Time"
+              width="165px"
+            ></el-table-column>
+            <el-table-column
+              label="Action"
+              width="94px"
+            >
+              <template slot-scope="scope">
+                <el-button
+                  @click="showlog(scope.row.tranvideo)"
+                  type="text"
+                  size="small"
+                >show vmaflog</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+          </br>
+          <div align="center">
+            <el-pagination
+              @current-change="changerunningpage"
+              :current-page="runningpage"
+              :page-size="20"
+              layout="prev, pager, next, jumper"
+              :total="calcdata.length"
+            >
+            </el-pagination>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane
+          label="Completed Tasks"
+          name="completed"
+        >
+          <el-button
+            type="text"
+            style="float:right;margin-right:14refreshpx"
+            icon="el-icon-delete"
+            @click="deletehistory"
+          >Delete All</el-button>
+          <el-table
+            :data="hisdata.slice((historypage-1)*20,historypage*20)"
+            border
+            style="width:1000px;margin-left:10px"
+          >
+            <el-table-column
+              prop="srcvideo"
+              label="Source Video"
+              width="330px"
+            ></el-table-column>
+            <el-table-column
+              prop="tranvideo"
+              label="Transcoded Video"
+              width="364px"
+            ></el-table-column>
+            <el-table-column
+              prop="createdat"
+              label="Created Time"
+              width="165px"
+            ></el-table-column>
+            <el-table-column
+              label="Action"
+              width="140px"
+            >
+              <template slot-scope="scope">
+                <el-button
+                  @click="showlog(scope.row.tranvideo)"
+                  type="text"
+                  size="small"
+                >logfile</el-button>
+                <el-button
+                  @click="deleteone(scope.row.tranvideo)"
+                  type="text"
+                  size="small"
+                >delete</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+          </br>
+          <div align="center">
+            <el-pagination
+              @current-change="changehistorypage"
+              :current-page="historypage"
+              :page-size="20"
+              layout="prev, pager, next, jumper"
+              :total="hisdata.length"
+            >
+            </el-pagination>
+          </div>
+        </el-tab-pane>
+      </el-tabs>
+    </div>
     <!-- end of menuselected==4 Calculate VMAF -->
 
-        <!-- 4点了"show vmaflog"后出现的 -->
-    <el-dialog  title="VMAF Log" :visible.sync="LogFileVisible" width="1160px">
-        <textarea ref='logfile' style="margin-left:53px;width:1000px;height:450px" value=''></textarea>
+    <!-- 4点了"show vmaflog"后出现的 -->
+    <el-dialog
+      title="VMAF Log"
+      :visible.sync="LogFileVisible"
+      width="1160px"
+    >
+      <textarea
+        ref='logfile'
+        style="margin-left:53px;width:1000px;height:450px"
+        value=''
+      ></textarea>
     </el-dialog>
     <!-- end of 4点了"show vmaflog"后出现的 -->
   </div>
@@ -108,7 +279,7 @@
 <script>
 import config from "../config";
 export default {
-  name: "SCORE",
+  name: "CalculateVMAF",
   data() {
     return {
       processing: false,

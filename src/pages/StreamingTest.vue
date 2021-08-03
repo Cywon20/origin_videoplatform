@@ -2,8 +2,14 @@
   <div class="content">
     <!-- menuselected==6 Streaming Test -->
     <div style="margin-left: 20px; margin-right: 15px">
-      <el-tabs v-model="streamingtab" @tab-click="clickstreamingtab">
-        <el-tab-pane label="Bandwidth Preset" name="preset">
+      <el-tabs
+        v-model="streamingtab"
+        @tab-click="clickstreamingtab"
+      >
+        <el-tab-pane
+          label="Bandwidth Preset"
+          name="preset"
+        >
           <!-- <el-upload :action='uploadsrc' :on-success="uploadsucess" :file-list="filelist">
                     <el-button>upload</el-button>
                 </el-upload> -->
@@ -11,8 +17,7 @@
             v-model="presetall"
             v-on:change="selectallpreset"
             style="float: left; margin-top: 13px; margin-left: 12px"
-            >Select All</el-checkbox
-          >
+          >Select All</el-checkbox>
           <!-- <el-radio v-model="presetall" v-on:change="selectallpreset" style="float:left;margin-top:13px;margin-left:12px" label="2">Select All</el-radio> -->
           <el-upload
             :action="importsrc"
@@ -22,7 +27,10 @@
             :on-success="importpresetsucess"
             :file-list="filelist"
           >
-            <el-button type="text" icon="el-icon-upload2">Import</el-button>
+            <el-button
+              type="text"
+              icon="el-icon-upload2"
+            >Import</el-button>
           </el-upload>
           <!-- <el-button type="text" style="float:right;margin-right:34px" icon="el-icon-upload2" @click="importpreset">Import</el-button> -->
           <el-button
@@ -30,17 +38,22 @@
             style="float: right; margin-right: 24px"
             icon="el-icon-download"
             @click="exportpreset"
-            >Export</el-button
-          >
+          >Export</el-button>
           <el-button
             type="text"
             style="float: right; margin-right: 14px"
             icon="el-icon-circle-plus"
             @click="addpreset"
-            >New</el-button
+          >New</el-button>
+          <el-table
+            :data="presetdata"
+            border
+            style="width: 1030px"
           >
-          <el-table :data="presetdata" border style="width: 1030px">
-            <el-table-column label="id" width="60">
+            <el-table-column
+              label="id"
+              width="60"
+            >
               <template slot-scope="scope">
                 <el-checkbox-group v-model="checkedpresets">
                   <el-checkbox :label="scope.row.id"></el-checkbox>
@@ -53,14 +66,16 @@
               label="name"
               width="782"
             ></el-table-column>
-            <el-table-column label="action" width="167">
+            <el-table-column
+              label="action"
+              width="167"
+            >
               <template slot-scope="scope">
                 <el-button
                   @click="deletepreset(scope.row.id)"
                   type="text"
                   size="small"
-                  >delete</el-button
-                >
+                >delete</el-button>
                 <el-button
                   @click="
                     editpreset(
@@ -71,22 +86,31 @@
                   "
                   type="text"
                   size="small"
-                  >edit</el-button
-                >
+                >edit</el-button>
               </template>
             </el-table-column>
           </el-table>
         </el-tab-pane>
-        <el-tab-pane label="Simulation Sample" name="sample">
+        <el-tab-pane
+          label="Simulation Sample"
+          name="sample"
+        >
           <el-button
             type="text"
             style="float: right; margin-right: 14px"
             icon="el-icon-circle-plus"
             @click="addsample"
-            >New</el-button
+          >New</el-button>
+          <el-table
+            :data="sampledata"
+            border
+            style="width: 1030px"
           >
-          <el-table :data="sampledata" border style="width: 1030px">
-            <el-table-column prop="id" label="id" width="80"></el-table-column>
+            <el-table-column
+              prop="id"
+              label="id"
+              width="80"
+            ></el-table-column>
             <el-table-column
               prop="name"
               label="name"
@@ -97,14 +121,16 @@
               label="content stream"
               width="583"
             ></el-table-column>
-            <el-table-column label="action" width="167">
+            <el-table-column
+              label="action"
+              width="167"
+            >
               <template slot-scope="scope">
                 <el-button
                   @click="deletesample(scope.row.id)"
                   type="text"
                   size="small"
-                  >delete</el-button
-                >
+                >delete</el-button>
                 <el-button
                   @click="
                     editsample(
@@ -116,19 +142,20 @@
                   "
                   type="text"
                   size="small"
-                  >edit</el-button
-                >
+                >edit</el-button>
               </template>
             </el-table-column>
           </el-table>
         </el-tab-pane>
-        <el-tab-pane label="Streaming Tasks" name="tasks">
+        <el-tab-pane
+          label="Streaming Tasks"
+          name="tasks"
+        >
           <el-checkbox
             v-model="taskall"
             v-on:change="selectalltask"
             style="float: left; margin-top: 13px; margin-left: 12px"
-            >Select All</el-checkbox
-          >
+          >Select All</el-checkbox>
           <el-upload
             :action="importsrc"
             :show-file-list="false"
@@ -137,7 +164,10 @@
             :on-success="importtasksucess"
             :file-list="filelist"
           >
-            <el-button type="text" icon="el-icon-upload2">Import</el-button>
+            <el-button
+              type="text"
+              icon="el-icon-upload2"
+            >Import</el-button>
             <!-- <el-button type="text"  icon="el-icon-upload2">Import</el-button> -->
           </el-upload>
           <!-- <el-button type="text" style="float:right;margin-right:44px" icon="el-icon-upload2" @click="importtask">Import</el-button> -->
@@ -146,37 +176,40 @@
             style="float: right; margin-right: 34px"
             icon="el-icon-download"
             @click="exporttask"
-            >Export</el-button
-          >
+          >Export</el-button>
           <el-button
             type="text"
             style="float: right; margin-right: 24px"
             icon="el-icon-picture"
             @click="visualizetasks"
-            >Visualization</el-button
-          >
+          >Visualization</el-button>
           <el-button
             type="text"
             style="float: right; margin-right: 10px"
             icon="el-icon-tickets"
             @click="showsummary"
-            >Summary</el-button
-          >
+          >Summary</el-button>
           <el-button
             type="text"
             style="float: right; margin-right: 5px"
             icon="el-icon-circle-plus"
             @click="addtask"
-            >New</el-button
-          >
+          >New</el-button>
           <input
             ref="importfile"
             type="file"
             name="importfile"
             style="display: none"
           />
-          <el-table :data="tasksdata" border style="width: 1030px">
-            <el-table-column label="id" width="60">
+          <el-table
+            :data="tasksdata"
+            border
+            style="width: 1030px"
+          >
+            <el-table-column
+              label="id"
+              width="60"
+            >
               <template slot-scope="scope">
                 <el-checkbox-group v-model="checkedtasks">
                   <el-checkbox :label="scope.row.id"></el-checkbox>
@@ -199,20 +232,21 @@
               label="content stream"
               width="377"
             ></el-table-column>
-            <el-table-column label="action" width="302">
+            <el-table-column
+              label="action"
+              width="302"
+            >
               <template slot-scope="scope">
                 <el-button
                   @click="drawsinglechart(scope.row.id)"
                   type="text"
                   size="small"
-                  >visualize</el-button
-                >
+                >visualize</el-button>
                 <el-button
                   @click="deletetask(scope.row.id)"
                   type="text"
                   size="small"
-                  >delete</el-button
-                >
+                >delete</el-button>
                 <el-button
                   @click="
                     edittask(
@@ -225,8 +259,7 @@
                   "
                   type="text"
                   size="small"
-                  >edit</el-button
-                >
+                >edit</el-button>
                 <el-button
                   @click="
                     duplicatetask(
@@ -237,30 +270,38 @@
                   "
                   type="text"
                   size="small"
-                  >duplicate</el-button
-                >
+                >duplicate</el-button>
                 <el-button
                   @click="showqr(scope.row.id)"
                   type="text"
                   icon="el-icon-view"
                   size="small"
                   circle
-                  >QR</el-button
-                >
+                >QR</el-button>
               </template>
             </el-table-column>
           </el-table>
         </el-tab-pane>
-        <el-tab-pane label="Task Set" name="set">
+        <el-tab-pane
+          label="Task Set"
+          name="set"
+        >
           <el-button
             type="text"
             style="float: right; margin-right: 5px"
             icon="el-icon-circle-plus"
             @click="addtaskset"
-            >New</el-button
+          >New</el-button>
+          <el-table
+            :data="taskset"
+            border
+            style="width: 1030px"
           >
-          <el-table :data="taskset" border style="width: 1030px">
-            <el-table-column prop="id" label="id" width="60"></el-table-column>
+            <el-table-column
+              prop="id"
+              label="id"
+              width="60"
+            ></el-table-column>
             <el-table-column
               prop="name"
               label="name"
@@ -276,25 +317,29 @@
               label="end"
               width="204"
             ></el-table-column>
-            <el-table-column label="action" width="276">
+            <el-table-column
+              label="action"
+              width="276"
+            >
               <template slot-scope="scope">
                 <el-button
                   @click="runtask(scope.row.rowid, scope.row.name)"
                   type="text"
                   size="small"
-                  >run</el-button
-                >
+                >run</el-button>
                 <el-button
                   @click="tasksummary(scope.row.name)"
                   type="text"
                   size="small"
-                  >summary</el-button
-                >
+                >summary</el-button>
               </template>
             </el-table-column>
           </el-table>
         </el-tab-pane>
-        <el-tab-pane label="Visualization" name="visualization">
+        <el-tab-pane
+          label="Visualization"
+          name="visualization"
+        >
           <!--
                 <div style="float:left;margin-top:10px;margin-bottom:16px">
                     <span id="task_name"></span>
@@ -337,7 +382,10 @@
             ></div>
           </div>
           <div>
-            <table border="1" rules="all">
+            <table
+              border="1"
+              rules="all"
+            >
               <thead>
                 <tr>
                   <th></th>
@@ -353,7 +401,10 @@
               <tbody>
                 <tr v-for="summary in sessionSummaries">
                   <td class="summary-td">
-                    <a :href="summary.task_link" target="_blank">{{
+                    <a
+                      :href="summary.task_link"
+                      target="_blank"
+                    >{{
                       summary.task_name
                     }}</a>
                   </td>
@@ -380,7 +431,10 @@
       width="1030px"
     >
       <div>
-        <table border="1" rules="all">
+        <table
+          border="1"
+          rules="all"
+        >
           <thead>
             <tr>
               <th></th>
@@ -396,7 +450,10 @@
           <tbody>
             <tr v-for="summary in sessionSummaries">
               <td class="summary-td">
-                <a :href="summary.task_link" target="_blank">{{
+                <a
+                  :href="summary.task_link"
+                  target="_blank"
+                >{{
                   summary.task_name
                 }}</a>
               </td>
@@ -420,30 +477,24 @@
       :visible.sync="AddTaskSetVisible"
       width="600px"
     >
-      <span style="font-weight: bold; margin-right: 5px; margin-left: 20px"
-        >Set Name:</span
-      ><el-input
+      <span style="font-weight: bold; margin-right: 5px; margin-left: 20px">Set Name:</span>
+      <el-input
         v-model="tasksetname"
         style="width: 440px; margin-right: 10px"
         placeholder="Input task set name"
-      ></el-input
-      ><br /><br />
-      <span style="font-weight: bold; margin-right: 5px; margin-left: 34px"
-        >Start ID:</span
-      ><el-input
+      ></el-input><br /><br />
+      <span style="font-weight: bold; margin-right: 5px; margin-left: 34px">Start ID:</span>
+      <el-input
         v-model="setstartid"
         style="width: 440px; margin-right: 10px"
         placeholder="Input start id"
-      ></el-input
-      ><br /><br />
-      <span style="font-weight: bold; margin-right: 5px; margin-left: 40px"
-        >End ID:</span
-      ><el-input
+      ></el-input><br /><br />
+      <span style="font-weight: bold; margin-right: 5px; margin-left: 40px">End ID:</span>
+      <el-input
         v-model="setendid"
         style="width: 440px; margin-right: 10px"
         placeholder="Input end id"
-      ></el-input
-      ><br /><br /><br />
+      ></el-input><br /><br /><br />
       <div align="center">
         <el-button @click="submittaskset">Submit</el-button>
       </div>
@@ -451,23 +502,23 @@
     <!-- end of 6 Task Set 点了"New"后出现的 -->
 
     <!-- 6里面的 -->
-    <el-dialog title="Run Task Set" :visible.sync="RunVisible" width="600px">
-      <span style="font-weight: bold; margin-right: 5px; margin-left: 39px"
-        >Name:</span
-      ><el-input
+    <el-dialog
+      title="Run Task Set"
+      :visible.sync="RunVisible"
+      width="600px"
+    >
+      <span style="font-weight: bold; margin-right: 5px; margin-left: 39px">Name:</span>
+      <el-input
         v-model="runname"
         style="width: 440px; margin-right: 10px"
         placeholder="Input new name"
-      ></el-input
-      ><br /><br />
-      <span style="font-weight: bold; margin-right: 5px; margin-left: 28px"
-        >Params:</span
-      ><el-input
+      ></el-input><br /><br />
+      <span style="font-weight: bold; margin-right: 5px; margin-left: 28px">Params:</span>
+      <el-input
         v-model="runparams"
         style="width: 440px; margin-right: 10px"
         placeholder="Input params"
-      ></el-input
-      ><br /><br />
+      ></el-input><br /><br />
       <div align="center">
         <el-button @click="submitruntaskset">Submit</el-button>
       </div>
@@ -490,7 +541,11 @@
       </el-cascader>
       <br /><br />
       <div>
-        <table style="margin-left: 10px" border="1" rules="all">
+        <table
+          style="margin-left: 10px"
+          border="1"
+          rules="all"
+        >
           <thead>
             <tr>
               <th></th>
@@ -506,7 +561,10 @@
           <tbody>
             <tr v-for="summary in sessionSummaries">
               <td class="summary-td">
-                <a :href="summary.task_link" target="_blank">{{
+                <a
+                  :href="summary.task_link"
+                  target="_blank"
+                >{{
                   summary.task_name
                 }}</a>
               </td>
@@ -521,9 +579,11 @@
           </tbody>
         </table>
       </div>
-      <el-button type="text" @click="runqrcode" style="float: right"
-        >show qr code</el-button
-      >
+      <el-button
+        type="text"
+        @click="runqrcode"
+        style="float: right"
+      >show qr code</el-button>
       <br />
     </el-dialog>
     <!-- end of 6里面的 -->
@@ -534,18 +594,16 @@
       :visible.sync="PresetVisible"
       width="600px"
     >
-      <span style="font-weight: bold; margin-right: 5px">Actual Bandwidth:</span
-      ><el-input
+      <span style="font-weight: bold; margin-right: 5px">Actual Bandwidth:</span>
+      <el-input
         v-model="preset_actual"
         placeholder="[{'time':xx,'value':xx},{'time':xx,'value':xx}]"
-      ></el-input
-      ><br /><br />
-      <span style="font-weight: bold; margin-right: 5px">Preset Name:</span
-      ><el-input
+      ></el-input><br /><br />
+      <span style="font-weight: bold; margin-right: 5px">Preset Name:</span>
+      <el-input
         v-model="preset_name"
         placeholder="network preset name"
-      ></el-input
-      ><br /><br />
+      ></el-input><br /><br />
       <br />
       <div align="center">
         <el-button @click="submitpreset">Submit</el-button>
@@ -560,7 +618,10 @@
       :visible.sync="PreviewVisible"
       width="1000px"
     >
-      <div id="previewid" style="width: 90%; height: 450px"></div>
+      <div
+        id="previewid"
+        style="width: 90%; height: 450px"
+      ></div>
     </el-dialog>
     <!-- end of 上面再点了"Preview" -->
 
@@ -570,24 +631,21 @@
       :visible.sync="SampleVisible"
       width="600px"
     >
-      <span style="font-weight: bold; margin-right: 5px">Ad Breaks:</span
-      ><el-input
+      <span style="font-weight: bold; margin-right: 5px">Ad Breaks:</span>
+      <el-input
         v-model="sample_ad"
         placeholder="[{'time':xx,'value':xx},{'time':xx,'value':xx}]"
-      ></el-input
-      ><br /><br />
-      <span style="font-weight: bold; margin-right: 5px">Content Stream:</span
-      ><el-input
+      ></el-input><br /><br />
+      <span style="font-weight: bold; margin-right: 5px">Content Stream:</span>
+      <el-input
         v-model="sample_content"
         placeholder="url for main video stream"
-      ></el-input
-      ><br /><br />
-      <span style="font-weight: bold; margin-right: 5px">Sample Name:</span
-      ><el-input
+      ></el-input><br /><br />
+      <span style="font-weight: bold; margin-right: 5px">Sample Name:</span>
+      <el-input
         v-model="sample_name"
         placeholder="video sample name"
-      ></el-input
-      ><br /><br />
+      ></el-input><br /><br />
       <br />
       <div align="center">
         <el-button @click="submitsample">Submit</el-button>
@@ -596,45 +654,53 @@
     <!--end of 6 Simulation Sample 点"New" or "edit"-->
 
     <!-- 6 Streaming Tasks 点"New" or "edit" -->
-    <el-dialog title="Add New Task" :visible.sync="TaskVisible" width="600px">
-      <span style="font-weight: bold; margin-right: 5px; margin-left: 20px"
-        >Name:</span
-      ><el-input
+    <el-dialog
+      title="Add New Task"
+      :visible.sync="TaskVisible"
+      width="600px"
+    >
+      <span style="font-weight: bold; margin-right: 5px; margin-left: 20px">Name:</span>
+      <el-input
         v-model="task_name"
         style="width: 450px; margin-right: 10px"
         placeholder="Input task name"
-      ></el-input
-      ><br /><br />
-      <span style="font-weight: bold; margin-right: 5px; margin-left: 15px"
-        >Preset:</span
-      ><el-select v-model="selectedpreset" placeholder="Choose a preset"
-        ><el-option
+      ></el-input><br /><br />
+      <span style="font-weight: bold; margin-right: 5px; margin-left: 15px">Preset:</span>
+      <el-select
+        v-model="selectedpreset"
+        placeholder="Choose a preset"
+      >
+        <el-option
           v-for="item in presetdata"
           :key="item.id"
           :label="item.name"
           :value="item.id"
-        ></el-option></el-select
-      ><br /><br />
-      <span style="font-weight: bold; margin-right: 5px; margin-left: 10px"
-        >Sample:</span
-      ><el-select v-model="selectedsample" placeholder="Choose a sample"
-        ><el-option
+        ></el-option>
+      </el-select><br /><br />
+      <span style="font-weight: bold; margin-right: 5px; margin-left: 10px">Sample:</span>
+      <el-select
+        v-model="selectedsample"
+        placeholder="Choose a sample"
+      >
+        <el-option
           v-for="item in sampledata"
           :key="item.id"
           :label="item.name"
           :value="item.id"
-        ></el-option></el-select
-      ><br /><br />
-      <span style="font-weight: bold; margin-right: 5px; margin-left: 5px"
-        >Platform:</span
-      ><el-select v-model="selectedplatform" placeholder="Choose a platform"
-        ><el-option
+        ></el-option>
+      </el-select><br /><br />
+      <span style="font-weight: bold; margin-right: 5px; margin-left: 5px">Platform:</span>
+      <el-select
+        v-model="selectedplatform"
+        placeholder="Choose a platform"
+      >
+        <el-option
           v-for="item in platform"
           :key="item.id"
           :label="item.name"
           :value="item.id"
-        ></el-option></el-select
-      ><br /><br /><br />
+        ></el-option>
+      </el-select><br /><br /><br />
       <div align="center">
         <el-button @click="submittask">Submit</el-button>
       </div>
@@ -645,7 +711,7 @@
 <script>
 import config from "../config";
 export default {
-  name: "SCORE",
+  name: "StreamingTest",
   data() {
     return {
       processing: false,
@@ -859,6 +925,7 @@ export default {
   },
 
   mounted: function () {
+    console.log("b");
     // videojs('my_videoa', {
     //     bigPlayButton: true,
     //     textTrackDisplay: true,

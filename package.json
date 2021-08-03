@@ -26,7 +26,8 @@
     "video.js": "^7.14.3",
     "vue": "^2.6.11",
     "vue-router": "^3.0.2",
-    "vue2-google-maps": "^0.10.7"
+    "vue2-google-maps": "^0.10.7",
+    "vuescroll": "^4.17.3"
   },
   "devDependencies": {
     "@vue/cli-plugin-babel": "~4.5.0",

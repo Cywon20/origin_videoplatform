@@ -27,10 +27,11 @@
         slot="action"
         slot-scope="text, record"
       >
-        <a @click="deleteasset(record.radio)">Delete</a>
-        <a-divider type="vertical" />
         <a @click="editasset(record)">Edit</a>
         <a-divider type="vertical" />
+        <a @click="deleteasset(record.radio)">Delete</a>
+        <a-divider type="vertical" />
+
       </span>
     </a-table>
     <!-- end of Assets List -->
@@ -236,7 +237,7 @@
 <script>
 import config from "../config";
 export default {
-  name: "SCORE",
+  name: "VideoAssets",
   data() {
     return {
       jobsBox: [],
@@ -265,18 +266,18 @@ export default {
       ],
 
       tabledata: [
-        {
-          radio: "John Brown",
-          stringfilenames: "New York No. 1 Lake Park",
-        },
-        {
-          radio: "Jim Green",
-          stringfilenames: "London No. 1 Lake Park",
-        },
-        {
-          radio: "Joe Black",
-          stringfilenames: "Sidney No. 1 Lake Park",
-        },
+        // {
+        //   radio: "John Brown",
+        //   stringfilenames: "New York No. 1 Lake Park",
+        // },
+        // {
+        //   radio: "Jim Green",
+        //   stringfilenames: "London No. 1 Lake Park",
+        // },
+        // {
+        //   radio: "Joe Black",
+        //   stringfilenames: "Sidney No. 1 Lake Park",
+        // },
       ],
       visible: false,
       plainOptions: ["Apple", "Pear", "Orange"],
@@ -3348,7 +3349,7 @@ export default {
     },
     addasset: function () {
       this.assetfilefolder = "";
-      // this.tablesearchresult = [];
+      this.tablesearchresult = [];
       this.addassetfiledialog = true;
       this.changetype = "new";
       this.assetname = "";

@@ -1,71 +1,73 @@
 <template>
   <div class="content">
     <!-- menuselected==3 Compare Videos -->
+
+    <!-- images -->
     <viewer
       ref="myviewer"
       :images="imgsrcs"
     >
-      <img
-        v-for='(imgsrc,index) in imgsrcs'
-        :src='imgsrc'
-        :alt="imgnames[index]"
-        style="width:153.6px;height:86.4px;margin-left:20px"
-        @onerror="frameimgerror"
+      <div
+        v-show="imgsrcs.length > 0"
+        class="topImages"
       >
+        <img
+          v-for='(imgsrc,index) in imgsrcs'
+          :src='getImgUrl(imgsrc)'
+          :key="imgsrc"
+          :alt="imgnames[index]"
+          style="width:153.6px;height:86.4px;margin-left:20px"
+          @onerror="frameimgerror"
+        >
+      </div>
     </viewer>
-    <el-row>
-      <el-col :span="6">
-        <p class="Compare">Compare Videos</p>
-        <p
-          v-show="menuselected==4"
-          class="Compare"
-        >Calculate VMAF</p>
-        <p
-          v-show="menuselected==5"
-          class="Compare"
-        >Video Statistics</p>
-        <p
-          v-show="menuselected==6"
-          class="Compare"
-        >Streaming Test</p>
-      </el-col>
-      <el-col :span="3">
-        <el-button
-          type="text"
-          icon="el-icon-upload"
-          v-on:click="dialogFormVisible = true;"
-        >choose file</el-button>
-      </el-col>
-      <el-col :span="3">
-        <el-button
-          v-if="zoomflag=='zoomin'"
-          type="text"
-          icon="el-icon-zoom-in"
-          v-on:click="zoominvideo"
-        >zoom in videos</el-button>
-      </el-col>
-      <el-col :span="3">
-        <el-button
-          v-if="zoomflag=='zoomout'"
-          type="text"
-          icon="el-icon-zoom-out"
-          v-on:click="zoominvideo"
-        >zoom out videos</el-button>
-      </el-col>
-    </el-row>
-    </br>
+    <!-- end of images -->
+
+    <!-- btns -->
+    <div class="compareVideo_btns">
+      <a-button
+        type="primary"
+        icon="file-add"
+        style="display: flex; align-items: center;justify-content: center;"
+        v-on:click="dialogFormVisible = true;"
+      >
+        choose file
+      </a-button>
+      <a-button
+        type="primary"
+        icon="zoom-in"
+        style="display: flex; align-items: center;justify-content: center; margin-left:5%"
+        v-if="zoomflag=='zoomin'"
+        v-on:click="zoominvideo"
+      >
+        zoom in video
+      </a-button>
+      <a-button
+        type="primary"
+        icon="zoom-out"
+        style="display: flex; align-items: center;justify-content: center; margin-left:5%"
+        v-if="zoomflag=='zoomout'"
+        v-on:click="zoominvideo"
+      >
+        zoom out video
+      </a-button>
+    </div>
+    <!-- end of btns -->
+
     <div class="tabdiv">
       <div
         ref="videodiv"
-        style="margin-left:20px;width:1000px;height:260px;"
+        class="videodiv"
       >
         <div
           ref="videodiv1"
-          style="width:404px;height:227px;float:left"
+          class="video"
         >
-          <p class="videoname">Video_01 ID:</p>
-          <p class="videoID">{{checkednames[0]}}</p>
-          <div><br /></div>
+          <div class="">
+            <p class="videoname">Video_01 ID:</p>
+            <p class="videoID">{{checkednames[0]}}</p>
+          </div>
+
           <video
             id="videoa"
             ref="videoa"
@@ -78,17 +80,19 @@
           >
           </video>
         </div>
-        <div
+        <!-- <div
           ref="v2vdiv"
           style="width:129px;height:227px;float:left"
-        ></div>
+        ></div> -->
         <div
           ref="videodiv2"
-          style="width:404px;height:227px;float:left"
+          class="video"
         >
-          <p class="videoname">Video_02 ID:</p>
-          <p class="videoID">{{checkednames[1]}}</p>
-          <div><br /></div>
+          <div class="">
+            <p class="videoname">Video_02 ID:</p>
+            <p class="videoID">{{checkednames[1]}}</p>
+          </div>
+
           <video
             id="videob"
             ref="videob"
@@ -101,8 +105,6 @@
           </video>
         </div>
       </div>
-
-      <div style="width:1000px;height:40px;"></div>
 
       <el-tabs v-model="chosencanvas">
         <el-tab-pane
@@ -299,6 +301,7 @@
                 <el-checkbox-group v-model="checkedassetname">
                   <el-checkbox
                     v-for="(name,index) in scope.row.files[0]"
+                    :key=name
                     :label="scope.row.filelabel[index]"
                     v-on:change="changeassetcheckbox(scope.row.radio)"
                   >{{name}}</el-checkbox>
@@ -426,9 +429,10 @@
 <script>
 import config from "../config";
 export default {
-  name: "SCORE",
+  name: "CompareVideo",
   data() {
     return {
+      testimg: "sidebar-1.jpg",
       processing: false,
       runtaskname: "",
       runtaskid: "",
@@ -615,7 +619,12 @@ export default {
       h_meanlist: [],
       videoNum: [],
       len: [],
-      imgsrcs: [],
+      imgsrcs: [
+        "hotstar.png",
+        "sidebar-1.jpg",
+        "sidebar-2.jpg",
+        "sidebar-3.jpg",
+      ],
       imgblobs: [],
       imgloading: {},
       clickedIndex: [],
@@ -648,6 +657,9 @@ export default {
     // });
     let parentDomain = window.location.hostname;
     document.domain = parentDomain;
+
+    this.player1 = videojs("videoa");
+    this.player2 = videojs("videob");
 
     this.assetsrc = config.hostdev + "/chooseassetapp";
     this.choosefilesrc = config.hostdev + "/choosefileapp";
@@ -785,6 +797,9 @@ export default {
     //var request={{request|tojson}};
     //console.log(request);
     //},
+    getImgUrl(icon) {
+      return require("../../public/img/" + icon);
+    },
     runqrcode: function () {
       // var qrparams0=this.runsets[this.selectedrunset]['params'].split(':');
       // var qrparams='';
@@ -3561,36 +3576,39 @@ export default {
     },
 
     zoominvideo: function () {
-      if (this.$refs.videodiv.style.height == "260px") {
-        this.$refs.videodiv.style.height = "1100px";
-        this.$refs.videodiv.style.width = "897px";
-        this.$refs.v2vdiv.style.height = "70px";
-        this.$refs.v2vdiv.style.width = "900px";
-        this.$refs.videodiv1.style.width = "896px";
-        this.$refs.videodiv1.style.height = "504px";
-        this.$refs.videodiv1.style.float = "";
-        this.$refs.videodiv2.style.width = "896px";
-        this.$refs.videodiv2.style.height = "504px";
-        this.$refs.videodiv2.style.float = "";
-        // this.$refs.videoa.width="896px";
-        // this.$refs.videoa.height="504px";
+      if (this.$refs.videodiv1.className == "video") {
+        this.$refs.videodiv1.className = "video_change";
+        this.$refs.videodiv2.className = "video_change";
+        // this.$refs.videodiv.style.width = "897px";
+        // this.$refs.v2vdiv.style.height = "70px";
+        // this.$refs.v2vdiv.style.width = "900px";
+        // this.$refs.videodiv1.style.width = "896px";
+        // this.$refs.videodiv1.style.height = "504px";
+        // this.$refs.videodiv1.style.float = "";
+        // this.$refs.videodiv2.style.width = "896px";
+        // this.$refs.videodiv2.style.height = "504px";
+        // this.$refs.videodiv2.style.float = "";
+        // this.$refs.videoa.width = "896px";
+        // this.$refs.videoa.height = "504px";
         this.player1.width("896");
         this.player1.height("504");
         this.player2.width("896");
         this.player2.height("504");
         this.zoomflag = "zoomout";
       } else {
-        this.$refs.videodiv.style.height = "260px";
-        this.$refs.videodiv.style.width = "820px";
-        this.$refs.v2vdiv.style.height = "227px";
-        this.$refs.v2vdiv.style.width = "9px";
-        this.$refs.v2vdiv.style.float = "left";
-        this.$refs.videodiv1.style.width = "404px";
-        this.$refs.videodiv1.style.height = "227px";
-        this.$refs.videodiv1.style.float = "left";
-        this.$refs.videodiv2.style.width = "404px";
-        this.$refs.videodiv2.style.height = "227px";
-        this.$refs.videodiv2.style.float = "left";
+        this.$refs.videodiv1.className = "video";
+        this.$refs.videodiv2.className = "video";
+        // this.$refs.videodiv.style.height = "260px";
+        // this.$refs.videodiv.style.width = "820px";
+        // this.$refs.v2vdiv.style.height = "227px";
+        // this.$refs.v2vdiv.style.width = "9px";
+        // this.$refs.v2vdiv.style.float = "left";
+        // this.$refs.videodiv1.style.width = "404px";
+        // this.$refs.videodiv1.style.height = "227px";
+        // this.$refs.videodiv1.style.float = "left";
+        // this.$refs.videodiv2.style.width = "404px";
+        // this.$refs.videodiv2.style.height = "227px";
+        // this.$refs.videodiv2.style.float = "left";
         this.player1.width("404");
         this.player1.height("227");
         this.player2.width("404");

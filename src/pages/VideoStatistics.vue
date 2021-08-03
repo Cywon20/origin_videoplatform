@@ -2,8 +2,14 @@
   <div class="content">
     <!-- menuselected==5 Video Statistics -->
     <div style="margin-left: 20px; margin-right: 15px">
-      <el-tabs v-model="datatab" @tab-click="">
-        <el-tab-pane label="User Tag" name="new">
+      <el-tabs
+        v-model="datatab"
+        @tab-click=""
+      >
+        <el-tab-pane
+          label="User Tag"
+          name="new"
+        >
           <br />
           <span style="margin-left: 57px; margin-right: 8px">show:</span>
           <el-select
@@ -77,9 +83,7 @@
           </el-select>
           <br />
           <br />
-          <span style="margin-left: 10px; margin-right: 8px"
-            >video height:</span
-          >
+          <span style="margin-left: 10px; margin-right: 8px">video height:</span>
           <el-select
             v-model="selectedheight"
             multiple
@@ -101,14 +105,21 @@
             style="float: right; margin-right: 40px"
             v-on:click="searchvideodata"
             plain
-            >Search</el-button
+          >Search</el-button>
+          <br />
+          <br />
+          <br />
+          <el-table
+            :data="usertagdata"
+            border
+            style="width: 1000px"
           >
-          <br />
-          <br />
-          <br />
-          <el-table :data="usertagdata" border style="width: 1000px">
             <!-- <el-table-column prop="name" label="tag name" width="100"></el-table-column> -->
-            <el-table-column fixed label="name" width="200">
+            <el-table-column
+              fixed
+              label="name"
+              width="200"
+            >
               <!-- <template slot-scope="scope">
                                 <el-radio class="radio" v-model="tagradio" :label="scope.row.name" v-on:click.native.prevent="clicktagradio(scope.row.id,scope.row.name)"></el-radio>
                             </template> -->
@@ -144,14 +155,17 @@
               label="height"
               width="200"
             ></el-table-column>
-            <el-table-column label="action" fixed="right" width="117">
+            <el-table-column
+              label="action"
+              fixed="right"
+              width="117"
+            >
               <template slot-scope="scope">
                 <el-button
                   @click="deletetag(scope.row.id)"
                   type="text"
                   size="small"
-                  >delete</el-button
-                >
+                >delete</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -160,10 +174,12 @@
             style="float: right; margin-right: 40px"
             v-on:click="Visualizedata"
             plain
-            >Visualize</el-button
-          >
+          >Visualize</el-button>
         </el-tab-pane>
-        <el-tab-pane label="Visualization" name="visualize">
+        <el-tab-pane
+          label="Visualization"
+          name="visualize"
+        >
           <div><br /></div>
           <div
             v-show="drawvis"
@@ -179,7 +195,10 @@
             >
               vmaf score
             </p>
-            <div id="vmafechart" style="width: 430px; height: 270px"></div>
+            <div
+              id="vmafechart"
+              style="width: 430px; height: 270px"
+            ></div>
           </div>
           <div style="width: 50px; height: 300px; float: left"></div>
           <div
@@ -196,10 +215,16 @@
             >
               ssim score
             </p>
-            <div id="ssimechart" style="width: 430px; height: 270px"></div>
+            <div
+              id="ssimechart"
+              style="width: 430px; height: 270px"
+            ></div>
           </div>
           <div><br /></div>
-          <div v-show="drawvis" style="width: 430px; float: left">
+          <div
+            v-show="drawvis"
+            style="width: 430px; float: left"
+          >
             <p
               style="
                 font-size: 20px;
@@ -210,7 +235,10 @@
             >
               peak bitrate
             </p>
-            <el-table :data="peakdata" border>
+            <el-table
+              :data="peakdata"
+              border
+            >
               <el-table-column
                 label="Tag Name"
                 prop="tagname"
@@ -234,7 +262,10 @@
             </el-table>
           </div>
           <div style="width: 50px; height: 300px; float: left"></div>
-          <div v-show="drawvis" style="width: 430px; float: left">
+          <div
+            v-show="drawvis"
+            style="width: 430px; float: left"
+          >
             <p
               style="
                 font-size: 20px;
@@ -245,7 +276,10 @@
             >
               average bitrate
             </p>
-            <el-table :data="avedata" border>
+            <el-table
+              :data="avedata"
+              border
+            >
               <el-table-column
                 label="Tag Name"
                 prop="tagname"
@@ -283,18 +317,27 @@
             >
               video number
             </p>
-            <div id="numberechart" style="width: 430px; height: 270px"></div>
+            <div
+              id="numberechart"
+              style="width: 430px; height: 270px"
+            ></div>
           </div>
         </el-tab-pane>
-        <el-tab-pane label="Statistics" name="statistics">
+        <el-tab-pane
+          label="Statistics"
+          name="statistics"
+        >
           <el-button
             type="text"
             style="float: right; margin-right: 14px"
             icon="el-icon-refresh"
             @click="refreshstatistic()"
-            >Refresh</el-button
+          >Refresh</el-button>
+          <el-table
+            :data="statisticdata"
+            border
+            style="width: 1000px"
           >
-          <el-table :data="statisticdata" border style="width: 1000px">
             <el-table-column
               prop="aspect"
               label="aspect"
@@ -322,65 +365,25 @@
       :visible.sync="VideoInfoVisible"
       width="600px"
     >
-      <span style="font-weight: bold; margin-right: 5px">show:</span
-      ><span>{{ showtype }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px">genre:</span
-      ><span>{{ genretype }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px">channel:</span
-      ><span>{{ channeltype }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px">video type:</span
-      ><span>{{ videotype }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px">video height:</span
-      ><span>{{ videoheight }}</span
-      ><br />
+      <span style="font-weight: bold; margin-right: 5px">show:</span><span>{{ showtype }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">genre:</span><span>{{ genretype }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">channel:</span><span>{{ channeltype }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">video type:</span><span>{{ videotype }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">video height:</span><span>{{ videoheight }}</span><br />
       <!-- <span>video width:</span><p>{{videowidth}}</p> -->
-      <span style="font-weight: bold; margin-right: 5px">mean vmaf score:</span
-      ><span>{{ meanvmaf }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px">min vmaf score:</span
-      ><span>{{ minvmaf }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px">max vmaf score:</span
-      ><span>{{ maxvmaf }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px">mean ssim score</span
-      ><span>{{ meanssim }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px">min ssim score:</span
-      ><span>{{ minssim }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px">max ssim score:</span
-      ><span>{{ maxssim }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px"
-        >mean peak bitrate:</span
-      ><span>{{ meanpeak }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px">min peak bitrate:</span
-      ><span>{{ minpeak }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px">max peak bitrate:</span
-      ><span>{{ maxpeak }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px"
-        >mean average bitrate:</span
-      ><span>{{ meanave }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px"
-        >min average bitrate:</span
-      ><span>{{ minave }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px"
-        >max average bitrate:</span
-      ><span>{{ maxave }}</span
-      ><br />
-      <span style="font-weight: bold; margin-right: 5px">video number:</span
-      ><span>{{ videonum }}</span
-      ><br />
+      <span style="font-weight: bold; margin-right: 5px">mean vmaf score:</span><span>{{ meanvmaf }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">min vmaf score:</span><span>{{ minvmaf }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">max vmaf score:</span><span>{{ maxvmaf }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">mean ssim score</span><span>{{ meanssim }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">min ssim score:</span><span>{{ minssim }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">max ssim score:</span><span>{{ maxssim }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">mean peak bitrate:</span><span>{{ meanpeak }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">min peak bitrate:</span><span>{{ minpeak }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">max peak bitrate:</span><span>{{ maxpeak }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">mean average bitrate:</span><span>{{ meanave }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">min average bitrate:</span><span>{{ minave }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">max average bitrate:</span><span>{{ maxave }}</span><br />
+      <span style="font-weight: bold; margin-right: 5px">video number:</span><span>{{ videonum }}</span><br />
       <div align="center">
         <!-- <p>Do you want to save it as new tag?</p> -->
         <el-button @click="savetag">Save as tag</el-button>
@@ -393,7 +396,7 @@
 <script>
 import config from "../config";
 export default {
-  name: "SCORE",
+  name: "VideoStatistic",
   data() {
     return {
       processing: false,
@@ -613,6 +616,7 @@ export default {
     //     errorDisplay: true,
     //     controlBar: true,
     // });
+    console.log("a");
     let parentDomain = window.location.hostname;
     document.domain = parentDomain;
 

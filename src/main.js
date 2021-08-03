@@ -23,6 +23,11 @@ import './registerServiceWorker'
 Vue.use(VueRouter)
 Vue.use(LightBootstrap)
 
+import vuescroll from "vuescroll";//引入vuescroll
+import "vuescroll/dist/vuescroll.css";//引入vuescroll样式
+Vue.use(vuescroll);//使用
+
+
 // configure router
 const router = new VueRouter({
 	routes, // short for routes: routes
@@ -62,6 +67,7 @@ Vue.use(Viewer, {
 		keyboard: false,
 	}
 })
+
 
 new Vue({
 	el: '#app',

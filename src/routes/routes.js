@@ -24,57 +24,90 @@ const routes = [
   {
     path: '/',
     component: DashboardLayout,
-    redirect: '/admin/VideoAssets'
+    redirect: '/admin/VideoAssets',
+    meta: {
+      keepAlive: true
+    }
   },
   {
     path: '/admin',
     component: DashboardLayout,
     redirect: '/admin/VideoAssets',
+    meta: {
+      keepAlive: true
+    },
     children: [
       {
         path: 'VideoAssets',
         name: 'VideoAssets',
-        component: VideoAssets
+        component: VideoAssets,
+        meta: {
+          keepAlive: true
+        }
       },
       {
         path: 'TransferVideos',
         name: 'TransferVideos',
-        component: TransferVideos
+        component: TransferVideos,
+        meta: {
+          keepAlive: true
+        }
       },
       {
         path: 'CompareVideo',
         name: 'CompareVideo',
-        component: CompareVideo
+        component: CompareVideo,
+        meta: {
+          keepAlive: true
+        }
       },
       {
         path: 'CalculateVMAF',
         name: 'CalculateVMAF',
-        component: CalculateVMAF
+        component: CalculateVMAF,
+        meta: {
+          keepAlive: true
+        }
       },
       {
         path: 'VideoStatistics',
         name: 'VideoStatistics',
-        component: VideoStatistics
+        component: VideoStatistics,
+        meta: {
+          keepAlive: true
+        }
       },
       {
         path: 'icons',
         name: 'Icons',
-        component: Icons
+        component: Icons,
+        meta: {
+          keepAlive: true
+        }
       },
       {
         path: 'StreamingTest',
         name: 'StreamingTest',
-        component: StreamingTest
+        component: StreamingTest,
+        meta: {
+          keepAlive: true
+        }
       },
       {
         path: 'notifications',
         name: 'Notifications',
-        component: Notifications
+        component: Notifications,
+        meta: {
+          keepAlive: true
+        }
       },
       {
         path: 'upgrade',
         name: 'Upgrade to PRO',
-        component: Upgrade
+        component: Upgrade,
+        meta: {
+          keepAlive: true
+        }
       }
     ]
   },

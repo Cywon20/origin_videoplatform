@@ -19,7 +19,7 @@
 <script>
 import config from "../config";
 export default {
-  name: "SCORE",
+  name: "TransferVideos",
   data() {
     return {
       processing: false,

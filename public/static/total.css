@@ -6,6 +6,42 @@
     /* text-align: center; */
 }
 
+.compareVideo_btns {
+    display: flex;
+    /* padding-left: 4%; */
+    justify-content: center;
+}
+
+.oneLine {
+    width: 100%;
+}
+
+.video {
+    margin: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 45%;
+    /* background-color: antiquewhite; */
+}
+
+.video_change {
+    margin: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    /* background-color: aqua; */
+}
+
+.topImages {
+    max-height: 250px;
+    overflow: scroll;
+    margin-bottom: 30px;
+}
+
 .center_middle {
     display: flex;
     align-items: center;
@@ -137,12 +173,20 @@
 }
 
 .tabdiv {
-    width: 1020px;
-    height: 880px;
-    padding-left: 40px;
-    padding-right: 15px;
-    padding-top: 20px;
-    /* box-shadow: 2px 2px 3px 2px rgba(19, 19, 19, 0.15); */
+    /* background: beige; */
+    width: 100%;
+    height: 100%;
+    /* padding-left: 5%; */
+    /* padding-right: 5%; */
+    margin-top: 20px;
+}
+
+.videodiv {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
+    margin-bottom: 30px;
 }
 
 .dialogdiv {
