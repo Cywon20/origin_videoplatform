@@ -1,7 +1,6 @@
 <template>
   <div class="content">
     <!-- menuselected==3 Compare Videos -->
-
     <!-- images -->
     <viewer
       ref="myviewer"
@@ -16,20 +15,19 @@
           :src='getImgUrl(imgsrc)'
           :key="imgsrc"
           :alt="imgnames[index]"
-          style="width:153.6px;height:86.4px;margin-left:20px"
+          style="width:160px;height:68px;margin-left:20px"
           @onerror="frameimgerror"
         >
       </div>
     </viewer>
     <!-- end of images -->
-
     <!-- btns -->
     <div class="compareVideo_btns">
       <a-button
         type="primary"
         icon="file-add"
         style="display: flex; align-items: center;justify-content: center;"
-        v-on:click="dialogFormVisible = true;"
+        v-on:click="showModal"
       >
         choose file
       </a-button>
@@ -55,6 +53,7 @@
     <!-- end of btns -->
 
     <div class="tabdiv">
+      <!-- two videos -->
       <div
         ref="videodiv"
         class="videodiv"
@@ -105,137 +104,162 @@
           </video>
         </div>
       </div>
+      <!-- end of two videos -->
+      <!-- tabs of VMAF,PSNR,SSIM,MS-SSIM -->
+      <div>
+        <a-tabs
+          default-active-key="first"
+          v-model="chosencanvas"
+        >
+          <!-- VMAF -->
+          <a-tab-pane
+            key="first"
+            tab="VMAF"
+          >
+            <div class="input_number">
+              <a-tooltip>
+                <template slot="title">
+                  select subsample
+                </template>
+                <a-input-number
+                  v-model="nsubsample"
+                  @change="changesubsample"
+                  :min="1"
+                  :max="25"
+                  label="nsubsample"
+                />
+              </a-tooltip>
+              <span style="font-size:22px; margin:0 10px;"> / </span>
+              <a-tooltip>
+                <template slot="title">
+                  select fps
+                </template>
+                <a-input-number
+                  v-model="fps"
+                  @change="changefps"
+                  :min="1"
+                  :max="30"
+                  label="fps"
+                />
+              </a-tooltip>
+            </div>
 
-      <el-tabs v-model="chosencanvas">
-        <el-tab-pane
-          label="VMAF"
-          name="first"
-        >
-          <!-- <span style="float:right;margin-top:2px;font-size:22px"> /25</span> -->
-          <el-tooltip
-            effect="dark"
-            content="select fps"
-            placement="top"
+            <!-- draw VMAF -->
+            <div ref="vmafdiv">
+              <canvas
+                ref="vmafline"
+                v-loading="loadcanvas"
+                element-loading-text="loading"
+                element-loading-spinner="el-icon-loading"
+                v-on:dblclick="clickcanvas($event,0)"
+              ></canvas>
+            </div>
+            <!-- end of draw VMAF -->
+            <div class="prev_next_btns">
+              <a-button-group>
+                <a-button
+                  type="primary"
+                  style="display: flex; align-items: center;justify-content: center;"
+                  v-on:click="previous(0)"
+                >
+                  <a-icon type="caret-left" />previous page
+                </a-button>
+                <a-button
+                  type="primary"
+                  style="display: flex; align-items: center;justify-content: center;"
+                  v-on:click="next(0)"
+                > next page
+                  <a-icon type="caret-right" />
+                </a-button>
+              </a-button-group>
+              <a-button-group style="margin-left:100px;">
+                <a-button
+                  type="primary"
+                  style="display: flex; align-items: center;justify-content: center;"
+                  v-on:click="previouspoint(0)"
+                >
+                  <a-icon type="caret-left" />previous frame
+                </a-button>
+                <a-button
+                  type="primary"
+                  style="display: flex; align-items: center;justify-content: center;"
+                  v-on:click="nextpoint(0)"
+                > next frame
+                  <a-icon type="caret-right" />
+                </a-button>
+              </a-button-group>
+            </div>
+          </a-tab-pane>
+          <!-- end of VMAF -->
+
+          <!-- PSNR -->
+          <a-tab-pane
+            key="second"
+            tab="PSNR"
+            force-render
           >
-            <el-input-number
-              v-show="selectnumber==true"
-              v-model="fps"
-              @change="changefps"
-              :min="1"
-              :max="30"
-              size="mini"
-              style="float:right"
-              label="fps"
-            ></el-input-number>
-          </el-tooltip>
-          <span
-            v-show="selectnumber==true"
-            style="float:right;margin-top:2px;font-size:22px"
-          > / </span>
-          <el-tooltip
-            class="item"
-            effect="dark"
-            content="select subsample"
-            placement="top"
+            <div ref="psnrdiv">
+              <div class="center_middle">
+                <a-spin
+                  tip="Loading..."
+                  :spinning="loadcanvas"
+                  style="margin-top:30px;margin-bottom:20px;"
+                >
+                </a-spin>
+              </div>
+              <canvas
+                ref="psnrline"
+                v-on:dblclick="clickcanvas($event,1)"
+              >
+              </canvas>
+            </div>
+          </a-tab-pane>
+          <!-- end of PSNR -->
+          <!-- SSIM -->
+          <a-tab-pane
+            key="third"
+            tab="SSIM"
           >
-            <el-input-number
-              v-show="selectnumber==true"
-              v-model="nsubsample"
-              @change="changesubsample"
-              :min="1"
-              :max="25"
-              size="mini"
-              style="float:right"
-              label="nsubsample"
-            ></el-input-number>
-          </el-tooltip>
-          <div ref="vmafdiv">
-            <canvas
-              ref="vmafline"
-              v-loading="loadcanvas"
-              element-loading-text="loading"
-              element-loading-spinner="el-icon-loading"
-              v-on:dblclick="clickcanvas($event,0)"
-            ></canvas>
-          </div>
-          <br /><br />
-          <el-button-group
-            v-if="selectedbutton==true"
-            style="margin-left:208px"
+            <div ref="ssimdiv">
+              <div class="center_middle">
+                <a-spin
+                  tip="Loading..."
+                  :spinning="loadcanvas"
+                  style="margin-top:30px;margin-bottom:20px;"
+                >
+                </a-spin>
+              </div>
+              <canvas
+                ref="ssimline"
+                v-on:dblclick="clickcanvas($event,2)"
+              ></canvas>
+            </div>
+          </a-tab-pane>
+          <!-- end of SSIM -->
+          <!-- MS-SSIM -->
+          <a-tab-pane
+            key="fourth"
+            tab="MS-SSIM"
           >
-            <el-button
-              type="primary"
-              icon="el-icon-arrow-left"
-              v-on:click="previous(0)"
-              plain
-            >previous page</el-button>
-            <el-button
-              type="primary"
-              v-on:click="next(0)"
-              plain
-            >next page<i class="el-icon-arrow-right el-icon--right"></i></el-button>
-          </el-button-group>
-          <el-button-group
-            v-if="selectedbutton==true"
-            style="margin-left:41px"
-          >
-            <el-button
-              type="primary"
-              icon="el-icon-arrow-left"
-              v-on:click="previouspoint(0)"
-              plain
-            >previous frame</el-button>
-            <el-button
-              type="primary"
-              v-on:click="nextpoint(0)"
-              plain
-            >next frame<i class="el-icon-arrow-right el-icon--right"></i></el-button>
-          </el-button-group>
-          <br /><br />
-        </el-tab-pane>
-        <el-tab-pane
-          label="PSNR"
-          name="second"
-        >
-          <div ref="psnrdiv">
-            <canvas
-              ref="psnrline"
-              v-loading="loadcanvas"
-              element-loading-text="loading"
-              element-loading-spinner="el-icon-loading"
-              v-on:dblclick="clickcanvas($event,1)"
-            ></canvas>
-          </div>
-        </el-tab-pane>
-        <el-tab-pane
-          label="SSIM"
-          name="third"
-        >
-          <div ref="ssimdiv">
-            <canvas
-              ref="ssimline"
-              v-loading="loadcanvas"
-              element-loading-text="loading"
-              element-loading-spinner="el-icon-loading"
-              v-on:dblclick="clickcanvas($event,2)"
-            ></canvas>
-          </div>
-        </el-tab-pane>
-        <el-tab-pane
-          label="MS-SSIM"
-          name="fourth"
-        >
-          <div ref="msssimdiv">
-            <canvas
-              ref="msssimline"
-              v-loading="loadcanvas"
-              element-loading-text="loading"
-              element-loading-spinner="el-icon-loading"
-              v-on:dblclick="clickcanvas($event,3)"
-            ></canvas>
-          </div>
-        </el-tab-pane>
-      </el-tabs>
+            <div ref="msssimdiv">
+              <div class="center_middle">
+                <a-spin
+                  tip="Loading..."
+                  :spinning="loadcanvas"
+                  style="margin-top:30px;margin-bottom:20px;"
+                >
+                </a-spin>
+              </div>
+              <canvas
+                ref="msssimline"
+                v-on:dblclick="clickcanvas($event,3)"
+              ></canvas>
+            </div>
+          </a-tab-pane>
+          <!-- end of MS-SSIM -->
+        </a-tabs>
+      </div>
+      <!-- end of tabs of VMAF,PSNR,SSIM,MS-SSIM -->
       <div>
         <canvas
           v-show="chosencanvas=='first'"
@@ -260,169 +284,162 @@
     </div>
 
     <!-- end of menuselected==3 Compare Videos -->
-
     <!-- 3点了"choose file"后出现的 -->
-    <el-dialog
-      title="Choose File"
-      :visible.sync="dialogFormVisible"
-      width="1160px"
-    >
-      <el-tabs
-        type="border-card"
-        v-model="choosefiletab"
-        @tab-click="choosefileclick"
+
+    <div>
+      <a-modal
+        :visible.sync="dialogFormVisible"
+        title="Choose File"
+        okText="Submit"
+        width="70%"
+        @cancel="dialogFormVisible = false"
+        @ok="dialogFormVisible = false;onSubmit();"
       >
-        <el-tab-pane
-          label="By Asset Name"
-          name="byassetid"
+        <a-tabs
+          default-active-key="byassetid"
+          choosefiletab
         >
-          <el-table :data="tabledata">
-            <el-table-column
-              fixed
-              label="name"
-              width="240"
+          <a-tab-pane key="byassetid">
+            <span slot="tab">
+              <a-icon
+                type="smile"
+                style="vertical-align: baseline;"
+              />
+              By Asset Name
+            </span>
+            <a-table
+              :columns="columns"
+              :data-source="tabledata"
+              rowKey='id'
+              :rowSelection="{selectedRowKeys: selectedRowKeys, onChange:onSelectChange,type:'radio'}"
             >
-              <template slot-scope="scope">
-                <el-radio
-                  class="radio"
-                  v-model="assetradio"
-                  :label="scope.row.radio"
-                  v-on:change="changeradio(scope.row.stringfiles)"
-                  v-on:click.native.prevent="clickradio(scope.row.radio,scope.row.stringfiles)"
-                ></el-radio>
-              </template>
-            </el-table-column>
-            <el-table-column
-              prop="files"
-              label="files"
-              width="660"
-            >
-              <template slot-scope="scope">
-                <el-checkbox-group v-model="checkedassetname">
-                  <el-checkbox
-                    v-for="(name,index) in scope.row.files[0]"
-                    :key=name
-                    :label="scope.row.filelabel[index]"
-                    v-on:change="changeassetcheckbox(scope.row.radio)"
-                  >{{name}}</el-checkbox>
-                </el-checkbox-group>
-              </template>
-            </el-table-column>
-            <el-table-column
-              prop="action"
-              label="action"
-              width="180"
-            >
-              <template slot-scope="scope">
-                <el-button
-                  @click="geturl(scope.row.id)"
-                  type="text"
-                >share link</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-tab-pane>
-        <el-tab-pane
-          label="By Remote Dir"
-          name="byremotedir"
-        >
-          <div style="position:relative;left:35px">
-            <span style="margin-left:15px;margin-right:8px">Work Dir:</span>
-            <el-input
-              id="choosefileid"
-              class="searchroot"
-              placeholder="search file root"
-              prefix-icon="el-icon-search"
-              v-on:focus="showchoosefile"
-              v-model="fileroot"
-            ></el-input>
-            <el-button
-              plain
-              v-on:click="changefileroot"
-              :disabled="updatescorefiles"
-            >{{filerootstate}}</el-button>
-            </el-row>
+              <span slot="customTitle">
+                Asset Name
+              </span>
+
+              <span
+                slot="asset_files"
+                slot-scope="text, scope"
+              >
+                <div class="by_assets_name_checkbox">
+                  <a-checkbox-group
+                    :options="scope.files"
+                    v-model="checkedassetname"
+                    style="display: flex;flex-wrap: wrap;"
+                    v-on:change="changeassetcheckbox(scope.id)"
+                  >
+                  </a-checkbox-group>
+                </div>
+
+              </span>
+              <span
+                slot="action"
+                slot-scope="text, scope"
+              >
+                <a @click="geturl(scope.id)">share link</a>
+
+              </span>
+            </a-table>
+          </a-tab-pane>
+          <a-tab-pane key="byremotedir">
+            <span slot="tab">
+              <a-icon
+                type="cloud"
+                style="vertical-align: baseline;"
+              />
+              By Remote Dir
+            </span>
+            <div class="center_middle">
+              <span class="text_left">Work Dir:</span>
+              <a-input-search
+                id="choosefileid"
+                style="width:80%"
+                placeholder="search file root"
+                v-on:focus="showchoosefile"
+                v-model="fileroot"
+                :enter-button="filerootstate"
+                size="large"
+                @search="changefileroot"
+                :disabled="updatescorefiles"
+              />
+
+            </div>
             <div
+              class="center_middle"
               v-show="divfileVisible==true"
-              style="margin-left:85px;margin-top:20px"
+              style="margin-top:20px"
             >
               <iframe
                 id="choosefileiframe"
                 ref="choosefileiframe"
                 name="choosefileiframe"
-                width="785px"
+                width="90%"
                 height="320px"
                 :src="choosefilesrc"
               ></iframe>
             </div>
-            <br /><br />
-            <span style="margin-left:25px;margin-right:8px">Search:</span>
-            <el-input
-              class="searchfile"
-              placeholder="Filter Score Files"
-              prefix-icon="el-icon-search"
-              v-model="searchcontent"
-              v-on:input="changesearchcontent"
-            ></el-input>
-          </div>
-          <div><br /></div>
-          <span style="margin-left:23px;margin-right:8px">Chosen Files:</span>
-          <div style="margin-left:118px">
-            <el-tag
-              style="margin-left:10px;margin-bottom:5px"
-              v-for="tag in checkedremotenames"
-              :key="tag"
-              closable
-              :disable-transitions="false"
-              type="success"
-              @close="closechosenfiletag(tag)"
-            >{{tag}}</el-tag>
-          </div>
-          <div><br /></div>
-          <el-form :model="form">
-            <el-form-item
-              label="Score Files:"
-              v-loading="loadscorefiles"
-              element-loading-text="loading"
-              element-loading-spinner="el-icon-loading"
-              :label-width="formLabelWidth"
+            <div
+              class="center_middle"
+              style="margin-top: 30px;"
             >
-              <el-table :data="tablescorefiles">
-                <el-table-column width="460">
-                  <template slot-scope="scope">
-                    <el-checkbox
-                      v-model="checkedremotenames"
-                      :label="scope.row.files1"
-                      :value="scope.row.files"
-                    ></el-checkbox>
-                  </template>
-                </el-table-column>
-                <el-table-column width="460">
-                  <template slot-scope="scope">
-                    <el-checkbox
-                      v-model="checkedremotenames"
-                      v-if="scope.row.files2!=''"
-                      :label="scope.row.files2"
-                      :value="scope.row.files"
-                    ></el-checkbox>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </el-form-item>
-          </el-form>
-        </el-tab-pane>
-      </el-tabs>
-      <div
-        slot="footer"
-        class="dialog-footer"
-      >
-        <el-button @click="dialogFormVisible = false">Cancel</el-button>
-        <el-button
-          type="primary"
-          @click="dialogFormVisible = false;onSubmit();"
-        >Submit</el-button>
-      </div>
-    </el-dialog>
+              <span class="text_left">Search:</span>
+              <a-input
+                placeholder="Filter Score Files"
+                v-model="searchcontent"
+                v-on:input="changesearchcontent"
+                size="large"
+                style="width:80%"
+              >
+                <a-icon
+                  slot="prefix"
+                  type="search"
+                />
+              </a-input>
+
+            </div>
+            <div class="center_middle">
+              <a-spin
+                tip="Loading..."
+                :spinning="loadscorefiles"
+                style="margin-top:30px;margin-bottom:20px;"
+              >
+              </a-spin>
+            </div>
+            <div
+              class="center_middle"
+              style="margin-top:30px; align-items: baseline;"
+            >
+              <span class="text_left">Chosen Files:</span>
+              <div style="width:80%">
+                <a-tag
+                  style="margin-left:10px;margin-bottom:5px"
+                  v-for="tag in checkedremotenames"
+                  :key="tag"
+                  closable
+                  :disable-transitions="false"
+                  type="success"
+                  @close="closechosenfiletag(tag)"
+                >{{tag}}</a-tag>
+              </div>
+            </div>
+
+            <div
+              class="center_middle"
+              style="margin-top:30px; align-items: baseline;"
+            >
+
+              <span class="text_left">Score Files:</span>
+              <a-checkbox-group
+                :options="tablescorefiles"
+                v-model="checkedremotenames"
+                style="width: 80%;display: flex;flex-wrap: wrap; "
+              >
+              </a-checkbox-group>
+            </div>
+          </a-tab-pane>
+        </a-tabs>
+      </a-modal>
+    </div>
 
   </div>
 </template>
@@ -432,6 +449,62 @@ export default {
   name: "CompareVideo",
   data() {
     return {
+      selectedRowKeys: [],
+      columns: [
+        {
+          dataIndex: "radio",
+          key: "radio",
+          slots: { title: "customTitle" },
+          scopedSlots: { customRender: "radio" },
+        },
+        {
+          title: "Asset Files",
+          dataIndex: "stringfilenames",
+          key: "stringfilenames",
+          scopedSlots: { customRender: "asset_files" },
+        },
+
+        {
+          title: "Action",
+          key: "action",
+          scopedSlots: { customRender: "action" },
+        },
+      ],
+
+      tabledata: [
+        {
+          id: 0,
+          radio: "asset_a",
+          files: ["aaaaaaaaaaaaaaaaaaaaa.json", "b.json"],
+          filelabel: ["aaaaaaaaaaaaaaaaaaaaa.json&asset_a", "b.json&asset_a"],
+          stringfiles: "aaaaaaaaaaaaaaaaaaaaa.json&asset_a,b.json&asset_a",
+          stringfilenames: "aaaaaaaaaaaaaaaaaaaaa.json,b.json",
+        },
+
+        {
+          id: 1,
+          radio: "asset_b",
+          files: ["c.json", "d.json"],
+          filelabel: ["c.json&asset_b", "d.json&asset_b"],
+          stringfiles: "c.json&asset_b,d.json&asset_b",
+          stringfilenames: "c.json,d.json",
+        },
+        {
+          id: 2,
+          radio: "asset_c",
+          files: ["e.json", "f.json", "g.json", "h.json"],
+          filelabel: [
+            "e.json&asset_c",
+            "f.json&asset_c",
+            "g.json&asset_c",
+            "h.json&asset_c",
+          ],
+          stringfiles:
+            "e.json&asset_c,f.json&asset_c,g.json&asset_c,h.json&asset_c",
+          stringfilenames: "e.json,f.json,g.json,h.json",
+        },
+      ],
+      visible: false,
       testimg: "sidebar-1.jpg",
       processing: false,
       runtaskname: "",
@@ -581,11 +654,11 @@ export default {
       videodialogwidth: "92%",
       videodialogvisible: false,
       addassetfiledialog: false,
-      tablescorefiles: [],
+      tablescorefiles: ["aaaaaa.json", "bbbbbbbbbbbbb.json"],
       tableassetedfiles: [],
       tablesearchresult: [],
       assetradio: "",
-      tabledata: [],
+      // tabledata: [],
       assetnamelist: [],
       assetfilelist: [],
       assetname: "",
@@ -610,7 +683,24 @@ export default {
       formLabelWidth: "120px",
       scorefilenames: [],
       checkednames: [],
-      checkedremotenames: [],
+      checkedremotenames: [
+        // "asdfdsf.json",
+        // "bsdfdsfdsf.json",
+        // "asdfdsf.json",
+        // "bsdfdsfdsf.json",
+        // "asdfdsf.json",
+        // "bsdfdsfdsf.json",
+        // "asdfdsf.json",
+        // "bsdfdsfdsf.json",
+        // "asdfdsf.json",
+        // "bsdfdsfdsf.json",
+        // "asdfdsf.json",
+        // "bsdfdsfdsf.json",
+        // "asdfdsf.json",
+        // "bsdfdsfdsf.json",
+        // "asdfdsf.json",
+        // "bsdfdsfdsf.json",
+      ],
       vmaf: [],
       psnr: [],
       ssim: [],
@@ -620,6 +710,24 @@ export default {
       videoNum: [],
       len: [],
       imgsrcs: [
+        "hotstar.png",
+        "sidebar-1.jpg",
+        "sidebar-2.jpg",
+        "sidebar-3.jpg",
+        "hotstar.png",
+        "sidebar-1.jpg",
+        "sidebar-2.jpg",
+        "sidebar-3.jpg",
+        "hotstar.png",
+        "sidebar-1.jpg",
+        "sidebar-2.jpg",
+        "sidebar-3.jpg",
+        "sidebar-2.jpg",
+        "sidebar-3.jpg",
+        "hotstar.png",
+        "sidebar-1.jpg",
+        "sidebar-2.jpg",
+        "sidebar-3.jpg",
         "hotstar.png",
         "sidebar-1.jpg",
         "sidebar-2.jpg",
@@ -649,12 +757,18 @@ export default {
   },
 
   mounted: function () {
+    let a = "a,b,c,e";
+    let b = a.split(",");
+    let c = [];
+    c.push([b]);
+    console.log(c[0]);
     // videojs('my_videoa', {
     //     bigPlayButton: true,
     //     textTrackDisplay: true,
     //     errorDisplay: true,
     //     controlBar: true,
     // });
+
     let parentDomain = window.location.hostname;
     document.domain = parentDomain;
 
@@ -793,6 +907,26 @@ export default {
     //console.log(request);
   },
   methods: {
+    showModal() {
+      this.dialogFormVisible = true;
+      this.tablescorefiles = [
+        "aaaaaa.json",
+        "bbbbbbbbbbbbb.json",
+        "ddddddddddd.json",
+        "sdfdsfdsf.json",
+        "sdfdsfsdfsdf.json",
+      ];
+    },
+    onSelectChange(selectedRowKeys) {
+      console.log(selectedRowKeys);
+      this.selectedRowKeys = selectedRowKeys;
+      let objectData = this.tabledata[selectedRowKeys[0]];
+      console.log(objectData);
+      this.changeradio(objectData["stringfilenames"]);
+      // this.clickradio(objectData["radio"], objectData["stringfiles"]);
+      this.assetradio = objectData["radio"];
+    },
+
     //getrequest:function(){
     //var request={{request|tojson}};
     //console.log(request);
@@ -3620,10 +3754,13 @@ export default {
 
     clickradio: function (clickedradio, radiofiles) {
       if (clickedradio == this.assetradio) {
+        console.log(clickedradio);
         this.assetradio = "";
+        this.selectedRowKeys = [];
         this.checkedassetname = "";
       } else {
         this.assetradio = clickedradio;
+        this.selectedRowKeys = [clickedradio];
         this.checkedassetname = radiofiles.split(",");
       }
     },
@@ -3728,10 +3865,11 @@ export default {
         );
     },
 
-    changeassetcheckbox: function (assetradio) {
-      if (this.assetradio != assetradio) {
-        this.assetradio = assetradio;
-        this.checkedassetname.splice(0, this.checkedassetname.length - 1);
+    changeassetcheckbox: function (id) {
+      console.log(id);
+      if (this.assetradio != this.tabledata[id].radio) {
+        this.assetradio = this.tabledata[id].radio;
+        this.selectedRowKeys = [id];
       }
     },
 
@@ -3757,6 +3895,7 @@ export default {
 
     changeradio: function (chosenassetfiles) {
       this.checkedassetname = chosenassetfiles.split(",");
+      console.log(chosenassetfiles);
     },
 
     changeassetname: function () {
@@ -3938,19 +4077,20 @@ export default {
           }
         }
         this.scorefilenames = chosenfiles;
-        for (var i = 0; i < this.scorefilenames.length; i = i + 2) {
-          if (i + 1 < this.scorefilenames.length) {
-            this.tablescorefiles.push({
-              files1: this.scorefilenames[i],
-              files2: this.scorefilenames[i + 1],
-            });
-          } else {
-            this.tablescorefiles.push({
-              files1: this.scorefilenames[i],
-              files2: "",
-            });
-          }
-        }
+        this.tablescorefiles = this.scorefilenames;
+        // for (var i = 0; i < this.scorefilenames.length; i = i + 2) {
+        //   if (i + 1 < this.scorefilenames.length) {
+        //     this.tablescorefiles.push({
+        //       files1: this.scorefilenames[i],
+        //       files2: this.scorefilenames[i + 1],
+        //     });
+        //   } else {
+        //     this.tablescorefiles.push({
+        //       files1: this.scorefilenames[i],
+        //       files2: "",
+        //     });
+        //   }
+        // }
       }, 1000);
     },
 
@@ -5057,19 +5197,20 @@ export default {
           // alert(this.jsonscores.length);
           this.scorefilenames = this.jsonscores;
           this.scorefilenames.sort();
-          for (var i = 0; i < this.scorefilenames.length; i = i + 2) {
-            if (i + 1 < this.scorefilenames.length) {
-              this.tablescorefiles.push({
-                files1: this.scorefilenames[i],
-                files2: this.scorefilenames[i + 1],
-              });
-            } else {
-              this.tablescorefiles.push({
-                files1: this.scorefilenames[i],
-                files2: "",
-              });
-            }
-          }
+          this.tablescorefiles = this.scorefilenames;
+          // for (var i = 0; i < this.scorefilenames.length; i = i + 2) {
+          //   if (i + 1 < this.scorefilenames.length) {
+          //     this.tablescorefiles.push({
+          //       files1: this.scorefilenames[i],
+          //       files2: this.scorefilenames[i + 1],
+          //     });
+          //   } else {
+          //     this.tablescorefiles.push({
+          //       files1: this.scorefilenames[i],
+          //       files2: "",
+          //     });
+          //   }
+          // }
           this.loadscorefiles = false;
           setTimeout(() => {
             this.updatescorefiles = false;
@@ -5095,10 +5236,10 @@ export default {
             console.log(responselist);
             if (typeof responselist != "undefined") {
               for (var i = 0; i < responselist.length; i++) {
-                this.assetnamelist.push(responselist[i]["assetname"]);
-                var responsefile = responselist[i]["assetfiles"].split(",");
+                this.assetnamelist.push(responselist[i]["assetname"]); //["asset_a"]
+                var responsefile = responselist[i]["assetfiles"].split(","); //["a.json","b.json"]
                 var assetfilelabel = [];
-                this.assetfilelist.push([responsefile]);
+                this.assetfilelist.push([responsefile]); //[[["a.json","b.json"]]]
                 for (var j = 0; j < responsefile.length; j++) {
                   assetfilelabel.push(
                     responsefile[j] +
@@ -5108,12 +5249,12 @@ export default {
                 }
 
                 this.tabledata.push({
-                  id: i + 1,
-                  filelabel: assetfilelabel,
-                  files: this.assetfilelist[i],
-                  radio: this.assetnamelist[i],
-                  stringfiles: assetfilelabel.toString(),
-                  stringfilenames: this.assetfilelist[i].toString(),
+                  id: i,
+                  filelabel: assetfilelabel, //["a.json&asset_a","b.json&asset_a"]
+                  files: this.assetfilelist[i], //["a.json","b.json"]
+                  radio: this.assetnamelist[i], //"asset_a"
+                  stringfiles: assetfilelabel.toString(), //"a.json&asset_a,b.json&asset_a"
+                  stringfilenames: this.assetfilelist[i].toString(), //"a.json,b.json"
                 });
               }
             }
@@ -5218,7 +5359,17 @@ export default {
 };
 </script>
 
-
+<style>
+.ant-checkbox-group-item {
+  width: 45%;
+}
+.by_assets_name_checkbox .ant-checkbox-group-item {
+  padding-left: 0;
+  padding-right: 0;
+  width: 45%;
+  border-bottom: none;
+}
+</style>
 
 <style lang="scss">
 </style>
