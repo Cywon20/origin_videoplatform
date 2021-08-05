@@ -6,6 +6,53 @@
     /* text-align: center; */
 }
 
+.video_info_span {
+    display: inline-block;
+    text-align: end;
+    width: 20%;
+    font-weight: bold;
+    margin-right: 30px;
+}
+
+.visualize_table {
+    width: 45%;
+    margin: 20px;
+}
+
+.visualize_pic {
+    height: 80%;
+    width: 90%;
+    /* background-color: antiquewhite; */
+}
+
+.visualize_block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 45%;
+    height: 320px;
+}
+
+.right_btn {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.vmaf_each_line, .statistic_each_line {
+    display: flex;
+    align-items: center;
+    margin-top: 30px;
+    padding-left: 20px;
+}
+
+.span_text {
+    display: block;
+    text-align: end;
+    width: 16%;
+    margin-right: 15px;
+}
+
 .prev_next_btns {
     display: flex;
     justify-content: center;

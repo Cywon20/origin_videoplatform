@@ -27,9 +27,19 @@
         slot="action"
         slot-scope="text, record"
       >
-        <a @click="editasset(record)">Edit</a>
+        <a @click="editasset(record)">
+          <a-icon
+            type="edit"
+            style="margin-right:10px;vertical-align: initial;"
+          />Edit
+        </a>
         <a-divider type="vertical" />
-        <a @click="deleteasset(record.radio)">Delete</a>
+        <a @click="deleteasset(record.radio)">
+          <a-icon
+            type="delete"
+            style="margin-right:10px;vertical-align: initial;"
+          />Delete
+        </a>
         <a-divider type="vertical" />
 
       </span>
