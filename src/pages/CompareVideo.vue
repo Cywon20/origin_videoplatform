@@ -15,7 +15,7 @@
           :src='getImgUrl(imgsrc)'
           :key="imgsrc"
           :alt="imgnames[index]"
-          style="width:160px;height:68px;margin-left:20px"
+          style="width:160px;height:90px;margin-left:20px"
           @onerror="frameimgerror"
         >
       </div>

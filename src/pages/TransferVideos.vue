@@ -247,6 +247,7 @@ export default {
     // this.tasksrc=config.hostdev+'/importtaskapp';
     // this.presetsrc=config.hostdev+'/importpresetapp';
     // this.uploadsrc=config.hostdev+'/uploadmetadataapp';
+      this.$refs.transfervideo.src = config.hostdev + "/browsepy";
     this.importsrc = config.hostdev + "/v1/streaming/uploadfile";
     this.getfileroot();
     this.loadhistory();

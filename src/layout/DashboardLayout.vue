@@ -31,10 +31,10 @@
         <i class="nc-icon nc-preferences-circle-rotate"></i>
         <p>Streaming Test</p>
       </sidebar-link>
-      <sidebar-link to="/admin/icons">
+      <!-- <sidebar-link to="/admin/icons">
         <i class="nc-icon nc-air-baloon"></i>
         <p>Icons</p>
-      </sidebar-link>
+      </sidebar-link> -->
     </side-bar>
     <div class="main-panel">
       <top-navbar></top-navbar>
