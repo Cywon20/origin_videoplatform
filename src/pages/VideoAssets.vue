@@ -266,18 +266,37 @@ export default {
       ],
 
       tabledata: [
-        // {
-        //   radio: "John Brown",
-        //   stringfilenames: "New York No. 1 Lake Park",
-        // },
-        // {
-        //   radio: "Jim Green",
-        //   stringfilenames: "London No. 1 Lake Park",
-        // },
-        // {
-        //   radio: "Joe Black",
-        //   stringfilenames: "Sidney No. 1 Lake Park",
-        // },
+        {
+          id: 0,
+          radio: "asset_a",
+          files: ["aaaaaaaaaaaaaaaaaaaaa.json", "b.json"],
+          filelabel: ["aaaaaaaaaaaaaaaaaaaaa.json&asset_a", "b.json&asset_a"],
+          stringfiles: "aaaaaaaaaaaaaaaaaaaaa.json&asset_a,b.json&asset_a",
+          stringfilenames: "aaaaaaaaaaaaaaaaaaaaa.json,b.json",
+        },
+
+        {
+          id: 1,
+          radio: "asset_b",
+          files: ["c.json", "d.json"],
+          filelabel: ["c.json&asset_b", "d.json&asset_b"],
+          stringfiles: "c.json&asset_b,d.json&asset_b",
+          stringfilenames: "c.json,d.json",
+        },
+        {
+          id: 2,
+          radio: "asset_c",
+          files: ["e.json", "f.json", "g.json", "h.json"],
+          filelabel: [
+            "e.json&asset_c",
+            "f.json&asset_c",
+            "g.json&asset_c",
+            "h.json&asset_c",
+          ],
+          stringfiles:
+            "e.json&asset_c,f.json&asset_c,g.json&asset_c,h.json&asset_c",
+          stringfilenames: "e.json,f.json,g.json,h.json",
+        },
       ],
       visible: false,
       plainOptions: ["Apple", "Pear", "Orange"],

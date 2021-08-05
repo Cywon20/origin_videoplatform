@@ -499,6 +499,7 @@ export default {
     //     errorDisplay: true,
     //     controlBar: true,
     // });
+    console.log(config.hostdev);
     let parentDomain = window.location.hostname;
     document.domain = parentDomain;
 
