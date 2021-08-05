@@ -496,7 +496,7 @@ export default {
       meanave: "",
       minave: "",
       maxave: "",
-      VideoInfoVisible: true,
+      VideoInfoVisible: false,
       selectedgenre: [],
       genres: [],
       selectedchannel: [],

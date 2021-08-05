@@ -3378,7 +3378,12 @@ export default {
     },
     addasset: function () {
       this.assetfilefolder = "";
-      this.tablesearchresult = [];
+      this.tablesearchresult = [
+        // { value: "abc", files: "abc" },
+        // { value: "e", files: "e" },
+        // { value: "asdsfbc", files: "asdfdsbc" },
+      ];
+
       this.addassetfiledialog = true;
       this.changetype = "new";
       this.assetname = "";
