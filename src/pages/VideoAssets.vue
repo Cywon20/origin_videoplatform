@@ -3,13 +3,15 @@
   <div class="content">
     <!-- menuselected==1,Video Assets  -->
     <!-- 1的顶部按钮 -->
-    <a-button
-      type="primary"
-      icon="plus-circle"
-      class="center_middle"
-      @click="addasset"
-      style="display: flex; align-items: center;justify-content: center;"
-    >New</a-button>
+    <div class="right_btn">
+      <a-button
+        type="primary"
+        icon="plus-circle"
+        class="center_middle"
+        @click="addasset"
+        style="display: flex; align-items: center;justify-content: center;"
+      >New</a-button>
+    </div>
     <!-- end of 1的顶部按钮 -->
     <!-- Assets List -->
     <a-table
