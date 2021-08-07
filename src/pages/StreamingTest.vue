@@ -1,378 +1,358 @@
 <template>
   <div class="content">
     <!-- menuselected==6 Streaming Test -->
-    <div style="margin-left: 20px; margin-right: 15px">
-      <el-tabs
+    <div>
+      <a-tabs
         v-model="streamingtab"
-        @tab-click="clickstreamingtab"
+        default-active-key="preset"
+        @change="clickstreamingtab"
       >
-        <el-tab-pane
-          label="Bandwidth Preset"
-          name="preset"
+        <a-tab-pane
+          key="preset"
+          tab="Bandwidth Preset"
         >
-          <!-- <el-upload :action='uploadsrc' :on-success="uploadsucess" :file-list="filelist">
-                    <el-button>upload</el-button>
-                </el-upload> -->
-          <el-checkbox
-            v-model="presetall"
-            v-on:change="selectallpreset"
-            style="float: left; margin-top: 13px; margin-left: 12px"
-          >Select All</el-checkbox>
-          <!-- <el-radio v-model="presetall" v-on:change="selectallpreset" style="float:left;margin-top:13px;margin-left:12px" label="2">Select All</el-radio> -->
-          <el-upload
-            :action="importsrc"
-            :show-file-list="false"
-            style="float: right; margin-right: 34px"
-            :on-error="importpresetsucess"
-            :on-success="importpresetsucess"
-            :file-list="filelist"
+          <div
+            class="right_btn"
+            style="margin-bottom:15px;"
           >
-            <el-button
-              type="text"
-              icon="el-icon-upload2"
-            >Import</el-button>
-          </el-upload>
-          <!-- <el-button type="text" style="float:right;margin-right:34px" icon="el-icon-upload2" @click="importpreset">Import</el-button> -->
-          <el-button
-            type="text"
-            style="float: right; margin-right: 24px"
-            icon="el-icon-download"
-            @click="exportpreset"
-          >Export</el-button>
-          <el-button
-            type="text"
-            style="float: right; margin-right: 14px"
-            icon="el-icon-circle-plus"
-            @click="addpreset"
-          >New</el-button>
-          <el-table
-            :data="presetdata"
-            border
-            style="width: 1030px"
+            <a-button
+              style="display:flex;align-items:center;"
+              v-on:click="addpreset"
+              size="small"
+            >
+              <a-icon type="plus" />New
+            </a-button>
+            <a-button
+              style="display:flex;align-items:center;margin-left:15px;"
+              v-on:click="exportpreset"
+              size="small"
+            >
+              <a-icon type="export" />Export
+            </a-button>
+            <a-upload
+              :action='importsrc'
+              :showUploadList="false"
+              @change="handleImport"
+            >
+              <a-button
+                style="display: flex;align-items: center;margin-left:15px;"
+                size="small"
+              >
+                <a-icon type="import" />Import
+              </a-button>
+            </a-upload>
+            <!-- <el-upload
+              :action="importsrc"
+              :show-file-list="false"
+              :on-error="importpresetsucess"
+              :on-success="importpresetsucess"
+              :file-list="filelist"
+            >
+
+              <el-button
+                type="text"
+                icon="el-icon-upload2"
+              >Import</el-button>
+            </el-upload> -->
+          </div>
+
+          <a-table
+            :dataSource="presetdata"
+            rowKey='id'
+            :rowSelection="{selectedRowKeys: checkedpresets, onChange:onSelectChange,type:'checkbox'}"
           >
-            <el-table-column
-              label="id"
-              width="60"
+            <a-table-column
+              dataIndex="id"
+              title="id"
             >
+            </a-table-column>
+            <a-table-column
+              dataIndex="name"
+              title="name"
+            ></a-table-column>
+            <a-table-column title="action">
               <template slot-scope="scope">
-                <el-checkbox-group v-model="checkedpresets">
-                  <el-checkbox :label="scope.row.id"></el-checkbox>
-                </el-checkbox-group>
-              </template>
-            </el-table-column>
-            <!-- <el-table-column prop="id" label="id" width="80"></el-table-column> -->
-            <el-table-column
-              prop="name"
-              label="name"
-              width="782"
-            ></el-table-column>
-            <el-table-column
-              label="action"
-              width="167"
-            >
-              <template slot-scope="scope">
-                <el-button
-                  @click="deletepreset(scope.row.id)"
-                  type="text"
-                  size="small"
-                >delete</el-button>
-                <el-button
-                  @click="
+                <a @click="
                     editpreset(
-                      scope.row.id,
-                      scope.row.actual_bandwidth,
-                      scope.row.name
+                      scope.id,
+                      scope.actual_bandwidth,
+                      scope.name
                     )
-                  "
-                  type="text"
-                  size="small"
-                >edit</el-button>
+                  ">
+                  <a-icon
+                    type="edit"
+                    style="margin-right:10px;vertical-align: initial;"
+                  />Edit
+                </a>
+                <a-divider type="vertical" />
+                <a @click="deletepreset(scope.id)">
+                  <a-icon
+                    type="delete"
+                    style="margin-right:10px;vertical-align: initial;"
+                  />Delete
+                </a>
+                <a-divider type="vertical" />
               </template>
-            </el-table-column>
-          </el-table>
-        </el-tab-pane>
-        <el-tab-pane
-          label="Simulation Sample"
-          name="sample"
+            </a-table-column>
+          </a-table>
+        </a-tab-pane>
+        <a-tab-pane
+          key="sample"
+          tab="Simulation Sample"
+          force-render
         >
-          <el-button
-            type="text"
-            style="float: right; margin-right: 14px"
-            icon="el-icon-circle-plus"
-            @click="addsample"
-          >New</el-button>
-          <el-table
-            :data="sampledata"
-            border
-            style="width: 1030px"
+          <div
+            class="right_btn"
+            style="margin-bottom:15px;"
           >
-            <el-table-column
-              prop="id"
-              label="id"
-              width="80"
-            ></el-table-column>
-            <el-table-column
-              prop="name"
-              label="name"
-              width="199"
-            ></el-table-column>
-            <el-table-column
-              prop="content_stream"
-              label="content stream"
-              width="583"
-            ></el-table-column>
-            <el-table-column
-              label="action"
-              width="167"
+            <a-button
+              style="display:flex;align-items:center;"
+              v-on:click="addsample"
+              type="primary"
             >
+              <a-icon type="plus" />New
+            </a-button>
+          </div>
+          <a-table :dataSource="sampledata">
+            <a-table-column
+              dataIndex="id"
+              title="id"
+            ></a-table-column>
+            <a-table-column
+              dataIndex="name"
+              title="name"
+            ></a-table-column>
+            <a-table-column
+              dataIndex="content_stream"
+              title="content stream"
+            ></a-table-column>
+            <a-table-column title="action">
               <template slot-scope="scope">
-                <el-button
-                  @click="deletesample(scope.row.id)"
-                  type="text"
-                  size="small"
-                >delete</el-button>
-                <el-button
-                  @click="
+                <a @click="
                     editsample(
-                      scope.row.id,
-                      scope.row.ad_breaks,
-                      scope.row.content_stream,
-                      scope.row.name
+                      scope.id,
+                      scope.ad_breaks,
+                      scope.content_stream,
+                      scope.name
                     )
-                  "
-                  type="text"
-                  size="small"
-                >edit</el-button>
+                  ">
+                  <a-icon
+                    type="edit"
+                    style="margin-right:10px;vertical-align: initial;"
+                  />Edit
+                </a>
+                <a-divider type="vertical" />
+                <a @click="deletesample(scope.id)">
+                  <a-icon
+                    type="delete"
+                    style="margin-right:10px;vertical-align: initial;"
+                  />Delete
+                </a>
+                <a-divider type="vertical" />
               </template>
-            </el-table-column>
-          </el-table>
-        </el-tab-pane>
-        <el-tab-pane
-          label="Streaming Tasks"
-          name="tasks"
+            </a-table-column>
+          </a-table>
+        </a-tab-pane>
+        <a-tab-pane
+          key="tasks"
+          tab="Streaming Tasks"
         >
-          <el-checkbox
+          <!-- <el-checkbox
             v-model="taskall"
             v-on:change="selectalltask"
             style="float: left; margin-top: 13px; margin-left: 12px"
-          >Select All</el-checkbox>
-          <el-upload
-            :action="importsrc"
-            :show-file-list="false"
-            style="float: right; margin-right: 34px"
-            :on-error="importtasksucess"
-            :on-success="importtasksucess"
-            :file-list="filelist"
+          >Select All</el-checkbox> -->
+          <div
+            class="right_btn"
+            style="margin-bottom:15px;"
           >
-            <el-button
-              type="text"
-              icon="el-icon-upload2"
-            >Import</el-button>
-            <!-- <el-button type="text"  icon="el-icon-upload2">Import</el-button> -->
-          </el-upload>
-          <!-- <el-button type="text" style="float:right;margin-right:44px" icon="el-icon-upload2" @click="importtask">Import</el-button> -->
-          <el-button
-            type="text"
-            style="float: right; margin-right: 34px"
-            icon="el-icon-download"
-            @click="exporttask"
-          >Export</el-button>
-          <el-button
-            type="text"
-            style="float: right; margin-right: 24px"
-            icon="el-icon-picture"
-            @click="visualizetasks"
-          >Visualization</el-button>
-          <el-button
-            type="text"
-            style="float: right; margin-right: 10px"
-            icon="el-icon-tickets"
-            @click="showsummary"
-          >Summary</el-button>
-          <el-button
-            type="text"
-            style="float: right; margin-right: 5px"
-            icon="el-icon-circle-plus"
-            @click="addtask"
-          >New</el-button>
-          <input
-            ref="importfile"
-            type="file"
-            name="importfile"
-            style="display: none"
-          />
-          <el-table
-            :data="tasksdata"
-            border
-            style="width: 1030px"
+            <a-button
+              style="display:flex;align-items:center;"
+              v-on:click="addtask"
+              size="small"
+            >
+              <a-icon type="plus" />New
+            </a-button>
+            <a-button
+              style="display:flex;align-items:center;margin-left:15px;"
+              v-on:click="showsummary"
+              size="small"
+            >
+              <a-icon type="database" />Summary
+            </a-button>
+            <a-button
+              style="display:flex;align-items:center;margin-left:15px;"
+              v-on:click="visualizetasks"
+              size="small"
+            >
+              <a-icon type="picture" />Visualization
+            </a-button>
+            <a-button
+              style="display:flex;align-items:center;margin-left:15px;"
+              v-on:click="exporttask"
+              size="small"
+            >
+              <a-icon type="export" />Export
+            </a-button>
+            <a-upload
+              :action='importsrc'
+              :showUploadList="false"
+              @change="handleImport_task"
+            >
+              <a-button
+                style="display: flex;align-items: center;margin-left:15px;"
+                size="small"
+              >
+                <a-icon type="import" />Import
+              </a-button>
+            </a-upload>
+            <!-- <el-upload
+              :action="importsrc"
+              :show-file-list="false"
+              :on-error="importtasksucess"
+              :on-success="importtasksucess"
+              :file-list="filelist"
+            >
+              <el-button
+                type="text"
+                icon="el-icon-upload2"
+              >Import</el-button>
+            </el-upload> -->
+
+            <input
+              ref="importfile"
+              type="file"
+              name="importfile"
+              style="display: none"
+            />
+          </div>
+          <a-table
+            :dataSource="tasksdata"
+            rowKey='id'
+            :rowSelection="{selectedRowKeys: checkedtasks, onChange:onSelectChange_tasks,type:'checkbox'}"
           >
-            <el-table-column
-              label="id"
-              width="60"
+            <a-table-column
+              dataIndex="id"
+              title="id"
             >
+            </a-table-column>
+            <a-table-column
+              dataIndex="name"
+              title="name"
+            ></a-table-column>
+            <a-table-column
+              dataIndex="overall_time"
+              title="overall time"
+            ></a-table-column>
+            <a-table-column
+              dataIndex="content_stream"
+              title="content stream"
+            ></a-table-column>
+            <a-table-column title="action">
               <template slot-scope="scope">
-                <el-checkbox-group v-model="checkedtasks">
-                  <el-checkbox :label="scope.row.id"></el-checkbox>
-                </el-checkbox-group>
-              </template>
-            </el-table-column>
-            <!--<el-table-column prop="id" label="id" width="50"></el-table-column>-->
-            <el-table-column
-              prop="name"
-              label="name"
-              width="184"
-            ></el-table-column>
-            <el-table-column
-              prop="overall_time"
-              label="overall time"
-              width="105"
-            ></el-table-column>
-            <el-table-column
-              prop="content_stream"
-              label="content stream"
-              width="377"
-            ></el-table-column>
-            <el-table-column
-              label="action"
-              width="302"
-            >
-              <template slot-scope="scope">
-                <el-button
-                  @click="drawsinglechart(scope.row.id)"
-                  type="text"
+                <a-button
+                  style="display: inline-flex;align-items: center;margin-left:15px;"
+                  @click="drawsinglechart(scope.id)"
                   size="small"
-                >visualize</el-button>
-                <el-button
-                  @click="deletetask(scope.row.id)"
-                  type="text"
+                >visualize</a-button>
+                <a-button
+                  style="display: inline-flex;align-items: center;margin-left:15px;"
+                  @click="deletetask(scope.id)"
                   size="small"
-                >delete</el-button>
-                <el-button
+                >delete</a-button>
+                <a-button
+                  style="display: inline-flex;align-items: center;margin-left:15px;"
                   @click="
                     edittask(
-                      scope.row.id,
-                      scope.row.name,
-                      scope.row.preset_name,
-                      scope.row.sample_name,
-                      scope.row.platform_id
+                      scope.id,
+                      scope.name,
+                      scope.preset_name,
+                      scope.sample_name,
+                      scope.platform_id
                     )
                   "
-                  type="text"
                   size="small"
-                >edit</el-button>
-                <el-button
+                >edit</a-button>
+                <a-button
+                  style="display: inline-flex;align-items: center;margin-left:15px;"
                   @click="
                     duplicatetask(
-                      scope.row.preset_name,
-                      scope.row.sample_name,
-                      scope.row.platform_id
+                      scope.preset_name,
+                      scope.sample_name,
+                      scope.platform_id
                     )
                   "
-                  type="text"
                   size="small"
-                >duplicate</el-button>
-                <el-button
-                  @click="showqr(scope.row.id)"
-                  type="text"
-                  icon="el-icon-view"
+                >duplicate</a-button>
+                <a-button
+                  @click="showqr(scope.id)"
                   size="small"
-                  circle
-                >QR</el-button>
+                  style="display: inline-flex;align-items: center;margin-left:15px;"
+                >
+                  <a-icon type="eye" />QR
+                </a-button>
               </template>
-            </el-table-column>
-          </el-table>
-        </el-tab-pane>
-        <el-tab-pane
-          label="Task Set"
-          name="set"
+            </a-table-column>
+          </a-table>
+        </a-tab-pane>
+        <a-tab-pane
+          key="set"
+          tab="Task Set"
         >
-          <el-button
-            type="text"
-            style="float: right; margin-right: 5px"
-            icon="el-icon-circle-plus"
-            @click="addtaskset"
-          >New</el-button>
-          <el-table
-            :data="taskset"
-            border
-            style="width: 1030px"
-          >
-            <el-table-column
-              prop="id"
-              label="id"
-              width="60"
-            ></el-table-column>
-            <el-table-column
-              prop="name"
-              label="name"
-              width="284"
-            ></el-table-column>
-            <el-table-column
-              prop="start_id"
-              label="start"
-              width="204"
-            ></el-table-column>
-            <el-table-column
-              prop="end_id"
-              label="end"
-              width="204"
-            ></el-table-column>
-            <el-table-column
-              label="action"
-              width="276"
+          <div class="right_btn">
+            <a-button
+              type="primary"
+              @click="addtaskset"
+              style="display:flex;align-items: center;margin-left:15px;"
             >
+              <a-icon type="plus" />New
+            </a-button>
+          </div>
+          <a-table :dataSource="taskset">
+            <a-table-column
+              dataIndex="id"
+              title="id"
+            ></a-table-column>
+            <a-table-column
+              dataIndex="name"
+              title="name"
+            ></a-table-column>
+            <a-table-column
+              dataIndex="start_id"
+              title="start"
+            ></a-table-column>
+            <a-table-column
+              dataIndex="end_id"
+              title="end"
+            ></a-table-column>
+            <a-table-column title="action">
               <template slot-scope="scope">
-                <el-button
-                  @click="runtask(scope.row.rowid, scope.row.name)"
-                  type="text"
+                <a-button
+                  @click="runtask(scope.rowid, scope.name)"
+                  style="display: inline-flex;align-items: center;"
                   size="small"
-                >run</el-button>
-                <el-button
-                  @click="tasksummary(scope.row.name)"
-                  type="text"
+                >
+                  <a-icon type="caret-right" />run
+                </a-button>
+                <a-button
+                  @click="tasksummary(scope.name)"
+                  style="display: inline-flex;align-items: center;margin-left:15px;"
                   size="small"
-                >summary</el-button>
+                >
+                  <a-icon type="database" />summary
+                </a-button>
               </template>
-            </el-table-column>
-          </el-table>
-        </el-tab-pane>
-        <el-tab-pane
-          label="Visualization"
-          name="visualization"
+            </a-table-column>
+          </a-table>
+        </a-tab-pane>
+        <a-tab-pane
+          key="visualization"
+          tab="Visualization"
         >
-          <!--
-                <div style="float:left;margin-top:10px;margin-bottom:16px">
-                    <span id="task_name"></span>
-                </div>
-                <div id="bitrateechart1" style="float:left;width:900px;height:450px"></div>
-                <div id="vis_session_summary" style="float:left;width:150px;border:2px solid #000;padding-left:5px;padding-bottom:5px;margin-top:30px">
-                    <div style="margin-top:16px">
-                        <span style="font-weight:bold"> Session Summary</span>
-                    </div>
-                    <div style="margin-top:16px">
-                        Startup Time: <span id="vis_summary_startup_time" style="font-size:12px"></span>
-                    </div>
-                    <div style="margin-top:16px">
-                        Startup Bitrate: <span id="vis_summary_startup_bitrate" style="font-size:12px"></span>
-                    </div>
-                    <div style="margin-top:16px">
-                        Average Bitrate: <span id="vis_summary_average_bitrate" style="font-size:12px"></span>
-                    </div>
-                    <div style="margin-top:16px">
-                        Bitrate Switches: <span id="vis_summary_bitrate_switches" style="font-size:12px"></span>
-                    </div>
-                    <div style="margin-top:16px">
-                        Rebuffer Count: <span id="vis_summary_rebuffer_count" style="font-size:12px"></span>
-                    </div>
-                    <div style="margin-top:16px">
-                        Rebuffer Time: <span id="vis_summary_rebuffer_time" style="font-size:12px"></span>
-                    </div>
-                    <div style="margin-top:16px">
-                        Average Buffer Length: <span id="vis_summary_avg_buffer_length" style="font-size:12px"></span>
-                    </div>
-                </div>
-                -->
-          <div v-for="(summary, index) in sessionSummaries">
+          <div
+            v-for="(summary, index) in sessionSummaries"
+            :key=summary
+          >
             <div style="margin-top: 10px; margin-bottom: 16px">
               <span>{{ summary.task_name }}</span>
             </div>
@@ -399,7 +379,10 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="summary in sessionSummaries">
+                <tr
+                  v-for="summary in sessionSummaries"
+                  :key=summary
+                >
                   <td class="summary-td">
                     <a
                       :href="summary.task_link"
@@ -419,16 +402,18 @@
               </tbody>
             </table>
           </div>
-        </el-tab-pane>
-      </el-tabs>
+        </a-tab-pane>
+      </a-tabs>
     </div>
     <!-- end of menuselected==6 Streaming Test -->
 
     <!-- 6点了Streaming Tasks的"Summary"后出现的 -->
-    <el-dialog
+    <a-modal
       title="Taks Summary"
       :visible.sync="SummaryVisible"
-      width="1030px"
+      footer=''
+      @cancel="SummaryVisible=false"
+      width="70%"
     >
       <div>
         <table
@@ -468,77 +453,83 @@
           </tbody>
         </table>
       </div>
-    </el-dialog>
+    </a-modal>
     <!-- end of 6点了Streaming Tasks的"Summary"后出现的 -->
 
     <!-- 6 Task Set 点了"New"后出现的 -->
-    <el-dialog
+    <a-modal
       title="Add New Task Set"
       :visible.sync="AddTaskSetVisible"
-      width="600px"
+      footer=''
+      @cancel="AddTaskSetVisible=false"
+      width="40%"
     >
       <span style="font-weight: bold; margin-right: 5px; margin-left: 20px">Set Name:</span>
-      <el-input
+      <a-input
         v-model="tasksetname"
         style="width: 440px; margin-right: 10px"
         placeholder="Input task set name"
-      ></el-input><br /><br />
+      ></a-input><br /><br />
       <span style="font-weight: bold; margin-right: 5px; margin-left: 34px">Start ID:</span>
-      <el-input
+      <a-input
         v-model="setstartid"
         style="width: 440px; margin-right: 10px"
         placeholder="Input start id"
-      ></el-input><br /><br />
+      ></a-input><br /><br />
       <span style="font-weight: bold; margin-right: 5px; margin-left: 40px">End ID:</span>
-      <el-input
+      <a-input
         v-model="setendid"
         style="width: 440px; margin-right: 10px"
         placeholder="Input end id"
-      ></el-input><br /><br /><br />
+      ></a-input><br /><br /><br />
       <div align="center">
-        <el-button @click="submittaskset">Submit</el-button>
+        <a-button @click="submittaskset">Submit</a-button>
       </div>
-    </el-dialog>
+    </a-modal>
     <!-- end of 6 Task Set 点了"New"后出现的 -->
 
     <!-- 6里面的 -->
-    <el-dialog
+    <a-modal
       title="Run Task Set"
       :visible.sync="RunVisible"
-      width="600px"
+      footer=''
+      @cancel="RunVisible=false"
+      width="40%"
     >
       <span style="font-weight: bold; margin-right: 5px; margin-left: 39px">Name:</span>
-      <el-input
+      <a-input
         v-model="runname"
         style="width: 440px; margin-right: 10px"
         placeholder="Input new name"
-      ></el-input><br /><br />
+      ></a-input><br /><br />
       <span style="font-weight: bold; margin-right: 5px; margin-left: 28px">Params:</span>
-      <el-input
+      <a-input
         v-model="runparams"
         style="width: 440px; margin-right: 10px"
         placeholder="Input params"
-      ></el-input><br /><br />
+      ></a-input><br /><br />
       <div align="center">
-        <el-button @click="submitruntaskset">Submit</el-button>
+        <a-button @click="submitruntaskset">Submit</a-button>
       </div>
-    </el-dialog>
+    </a-modal>
 
     <!-- end of 6里面的 -->
 
     <!-- 6里面的 -->
-    <el-dialog
+    <a-modal
       title="Run task set summary"
       :visible.sync="RunTaskSetVisible"
-      width="830px"
+      footer=''
+      @cancel="RunTaskSetVisible=false"
+      width="45%"
     >
-      <el-cascader
+      <a-cascader
         :options="options"
         v-model="selectedrunset"
-        style="margin-left: 10px; width: 770px"
+        style="margin-left: 10px; width: 90%"
         @change="showsetsummary"
       >
-      </el-cascader>
+      </a-cascader>
       <br /><br />
       <div>
         <table
@@ -559,7 +550,10 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="summary in sessionSummaries">
+            <tr
+              v-for="summary in sessionSummaries"
+              :key=summary
+            >
               <td class="summary-td">
                 <a
                   :href="summary.task_link"
@@ -579,132 +573,148 @@
           </tbody>
         </table>
       </div>
-      <el-button
+      <br />
+      <br />
+      <a-button
         type="text"
         @click="runqrcode"
-        style="float: right"
-      >show qr code</el-button>
+        style="float: right;"
+      >show qr code</a-button>
       <br />
-    </el-dialog>
+    </a-modal>
     <!-- end of 6里面的 -->
 
     <!-- 6 Bindwidth Preset 点了"New" or "edit" -->
-    <el-dialog
+    <a-modal
       title="Add New Preset"
       :visible.sync="PresetVisible"
-      width="600px"
+      footer=''
+      @cancel="PresetVisible=false"
+      width="40%"
     >
       <span style="font-weight: bold; margin-right: 5px">Actual Bandwidth:</span>
-      <el-input
+      <a-input
         v-model="preset_actual"
         placeholder="[{'time':xx,'value':xx},{'time':xx,'value':xx}]"
-      ></el-input><br /><br />
+      ></a-input><br /><br />
       <span style="font-weight: bold; margin-right: 5px">Preset Name:</span>
-      <el-input
+      <a-input
         v-model="preset_name"
         placeholder="network preset name"
-      ></el-input><br /><br />
+      ></a-input><br /><br />
       <br />
       <div align="center">
-        <el-button @click="submitpreset">Submit</el-button>
-        <el-button @click="previewpreset">Preview</el-button>
+        <a-button @click="submitpreset">Submit</a-button>
+        <a-button
+          @click="previewpreset"
+          style="margin-left:20px;"
+        >Preview</a-button>
       </div>
-    </el-dialog>
+    </a-modal>
     <!-- end of 6 Bindwidth Preset 点了"New" or "edit" -->
 
     <!-- 上面再点了"Preview" -->
-    <el-dialog
+    <a-modal
       :title="previewname"
       :visible.sync="PreviewVisible"
-      width="1000px"
+      footer=''
+      @cancel="PreviewVisible=false"
+      width="70%"
     >
       <div
         id="previewid"
         style="width: 90%; height: 450px"
       ></div>
-    </el-dialog>
+    </a-modal>
     <!-- end of 上面再点了"Preview" -->
 
     <!-- 6 Simulation Sample 点"New" or "edit" -->
-    <el-dialog
+    <a-modal
       title="Add New Sample"
       :visible.sync="SampleVisible"
-      width="600px"
+      footer=''
+      @cancel="SampleVisible=false"
+      width="40%"
     >
       <span style="font-weight: bold; margin-right: 5px">Ad Breaks:</span>
-      <el-input
+      <a-input
         v-model="sample_ad"
         placeholder="[{'time':xx,'value':xx},{'time':xx,'value':xx}]"
-      ></el-input><br /><br />
+      ></a-input><br /><br />
       <span style="font-weight: bold; margin-right: 5px">Content Stream:</span>
-      <el-input
+      <a-input
         v-model="sample_content"
         placeholder="url for main video stream"
-      ></el-input><br /><br />
+      ></a-input><br /><br />
       <span style="font-weight: bold; margin-right: 5px">Sample Name:</span>
-      <el-input
+      <a-input
         v-model="sample_name"
         placeholder="video sample name"
-      ></el-input><br /><br />
+      ></a-input><br /><br />
       <br />
       <div align="center">
-        <el-button @click="submitsample">Submit</el-button>
+        <a-button @click="submitsample">Submit</a-button>
       </div>
-    </el-dialog>
+    </a-modal>
     <!--end of 6 Simulation Sample 点"New" or "edit"-->
 
     <!-- 6 Streaming Tasks 点"New" or "edit" -->
-    <el-dialog
+    <a-modal
       title="Add New Task"
       :visible.sync="TaskVisible"
-      width="600px"
+      footer=''
+      @cancel="TaskVisible=false"
+      width="40%"
     >
       <span style="font-weight: bold; margin-right: 5px; margin-left: 20px">Name:</span>
-      <el-input
+      <a-input
         v-model="task_name"
-        style="width: 450px; margin-right: 10px"
+        style="width: 80%; margin-right: 10px"
         placeholder="Input task name"
-      ></el-input><br /><br />
+      ></a-input><br /><br />
       <span style="font-weight: bold; margin-right: 5px; margin-left: 15px">Preset:</span>
-      <el-select
+      <a-select
+        style="width:80%"
         v-model="selectedpreset"
         placeholder="Choose a preset"
       >
-        <el-option
+        <a-select-option
           v-for="item in presetdata"
           :key="item.id"
           :label="item.name"
           :value="item.id"
-        ></el-option>
-      </el-select><br /><br />
+        >{{item.name}}</a-select-option>
+      </a-select><br /><br />
       <span style="font-weight: bold; margin-right: 5px; margin-left: 10px">Sample:</span>
-      <el-select
+      <a-select
+        style="width:80%"
         v-model="selectedsample"
         placeholder="Choose a sample"
       >
-        <el-option
+        <a-select-option
           v-for="item in sampledata"
           :key="item.id"
           :label="item.name"
           :value="item.id"
-        ></el-option>
-      </el-select><br /><br />
+        >{{item.name}}</a-select-option>
+      </a-select><br /><br />
       <span style="font-weight: bold; margin-right: 5px; margin-left: 5px">Platform:</span>
-      <el-select
+      <a-select
+        style="width:80%"
         v-model="selectedplatform"
         placeholder="Choose a platform"
       >
-        <el-option
+        <a-select-option
           v-for="item in platform"
           :key="item.id"
           :label="item.name"
           :value="item.id"
-        ></el-option>
-      </el-select><br /><br /><br />
+        >{{item.name}}</a-select-option>
+      </a-select><br /><br /><br />
       <div align="center">
-        <el-button @click="submittask">Submit</el-button>
+        <a-button @click="submittask">Submit</a-button>
       </div>
-    </el-dialog>
+    </a-modal>
     <!--end of 6 Streaming Tasks 点"New" or "edit" -->
   </div>
 </template>
@@ -1067,6 +1077,38 @@ export default {
     //console.log(request);
   },
   methods: {
+    onSelectChange_tasks(selectedRowKeys) {
+      console.log(selectedRowKeys);
+      this.checkedtasks = selectedRowKeys;
+    },
+    onSelectChange(selectedRowKeys) {
+      console.log(selectedRowKeys);
+      this.checkedpresets = selectedRowKeys;
+    },
+    handleImport(info) {
+      console.log(info);
+      if (info.file.status !== "uploading") {
+        console.log(info.file, info.fileList);
+      }
+      if (info.file.status === "done") {
+        console.log(info.file.name);
+        this.importpresetsucess(info.file, info.fileList[0]);
+      } else if (info.file.status === "error") {
+        this.$message.error(`${info.file.name} file upload failed.`);
+      }
+    },
+    handleImport_task(info) {
+      console.log(info);
+      if (info.file.status !== "uploading") {
+        console.log(info.file, info.fileList);
+      }
+      if (info.file.status === "done") {
+        console.log(info.file.name);
+        this.importtasksucess(info.file, info.fileList[0]);
+      } else if (info.file.status === "error") {
+        this.$message.error(`${info.file.name} file upload failed.`);
+      }
+    },
     //getrequest:function(){
     //var request={{request|tojson}};
     //console.log(request);
@@ -1333,6 +1375,16 @@ export default {
           this.$message("fail to get task set");
         }
       );
+
+      // this.taskset = [
+      //   {
+      //     id: 1,
+      //     rowid: 1,
+      //     name: "dsfdsfds",
+      //     start_id: "dsfdsfdsf",
+      //     end_id: "sdf",
+      //   },
+      // ];
     },
     submittaskset: function () {
       if (this.tasksetname == "") {
@@ -2120,6 +2172,23 @@ export default {
           this.$message("fail to load presets");
         }
       );
+      // this.presetdata = [
+      //   {
+      //     id: "aaaaaaaa",
+      //     name: "nameeeeeeeeeeee",
+      //     actual_bandwidth: "bandwidthhhhhh",
+      //   },
+      //   {
+      //     id: "bbbbbbbb",
+      //     name: "nameeeeeeeeeeee",
+      //     actual_bandwidth: "bandwidthhhhhh",
+      //   },
+      //   {
+      //     id: "ccccccccccccccc",
+      //     name: "nameeeeeeeeeeee",
+      //     actual_bandwidth: "bandwidthhhhhh",
+      //   },
+      // ];
     },
 
     loadsample: function () {
@@ -2297,6 +2366,26 @@ export default {
           this.$message("fail to load tasks");
         }
       );
+      // this.tasksdata = [
+      //   {
+      //     id: 1,
+      //     name: "namea",
+      //     preset_name: "sdf",
+      //     sample_name: "abacsdf",
+      //     platform_id: 1,
+      //     overall_time: "123123",
+      //     content_stream: "dsfdsf",
+      //   },
+      //   {
+      //     id: 2,
+      //     name: "namea",
+      //     preset_name: "sdf",
+      //     sample_name: "abacsdf",
+      //     platform_id: 2,
+      //     overall_time: "123123",
+      //     content_stream: "dsfdsf",
+      //   },
+      // ];
     },
 
     generateSessionSummary: function (response_value) {

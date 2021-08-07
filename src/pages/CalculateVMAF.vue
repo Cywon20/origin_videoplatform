@@ -183,7 +183,7 @@
           tab="Running Tasks"
           force-render
         >
-          <div class="running_task_btn">
+          <div class="right_btn">
             <a-button
               type="primary"
               @click="calctabclick('running')"
@@ -218,7 +218,7 @@
           key="completed"
           tab="Completed Tasks"
         >
-          <div class="running_task_btn">
+          <div class="right_btn">
             <a-button
               type="primary"
               @click="deletehistory"
@@ -5094,23 +5094,6 @@ export default {
 </script>
 
 <style>
-.running_task_btn {
-  display: flex;
-  justify-content: flex-end;
-}
-.vmaf_each_line {
-  display: flex;
-  align-items: center;
-  margin-top: 30px;
-  padding-left: 20px;
-}
-
-.vmaf_each_line .span_text {
-  display: block;
-  text-align: end;
-  width: 16%;
-  margin-right: 15px;
-}
 </style>
 <style lang="scss">
 </style>

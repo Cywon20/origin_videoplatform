@@ -1,395 +1,390 @@
 <template>
   <div class="content">
     <!-- menuselected==5 Video Statistics -->
-    <div style="margin-left: 20px; margin-right: 15px">
-      <el-tabs
+    <div>
+      <a-tabs
         v-model="datatab"
-        @tab-click=""
+        default-active-key="userTag"
       >
-        <el-tab-pane
-          label="User Tag"
-          name="new"
+        <a-tab-pane
+          key="userTag"
+          tab="User Tag"
         >
-          <br />
-          <span style="margin-left: 57px; margin-right: 8px">show:</span>
-          <el-select
-            v-model="selectedshow"
-            multiple
-            filterable
-            style="width: 800px"
-            placeholder="choose show name"
-          >
-            <el-option
-              v-for="item in shows"
-              :key="item"
-              :label="item"
-              :value="item"
-            ></el-option>
-          </el-select>
-          <br />
-          <br />
-          <!-- <span style="margin-left:57px;margin-right:8px">show:</span>
-                    <el-autocomplete class="inline-input" style="width:800px" v-model="inputedshow" :fetch-suggestiona="QuerySearch" placeholder="Please input shwo name" :trigger-on-focus="false"></el-autocomplete>
-                    <br/>
-                    <br/> -->
-          <span style="margin-left: 54px; margin-right: 8px">genre:</span>
-          <el-select
-            v-model="selectedgenre"
-            multiple
-            filterable
-            style="width: 800px"
-            placeholder="choose genre name"
-          >
-            <el-option
-              v-for="item in genres"
-              :key="item"
-              :label="item"
-              :value="item"
-            ></el-option>
-          </el-select>
-          <br />
-          <br />
-          <span style="margin-left: 40px; margin-right: 8px">channel:</span>
-          <el-select
-            v-model="selectedchannel"
-            multiple
-            filterable
-            style="width: 800px"
-            placeholder="choose channel name"
-          >
-            <el-option
-              v-for="item in channels"
-              :key="item"
-              :label="item"
-              :value="item"
-            ></el-option>
-          </el-select>
-          <br />
-          <br />
-          <span style="margin-left: 23px; margin-right: 8px">video type:</span>
-          <el-select
-            v-model="selectedtype"
-            multiple
-            filterable
-            style="width: 800px"
-            placeholder="choose video type"
-          >
-            <el-option
-              v-for="item in types"
-              :key="item"
-              :label="item"
-              :value="item"
-            ></el-option>
-          </el-select>
-          <br />
-          <br />
-          <span style="margin-left: 10px; margin-right: 8px">video height:</span>
-          <el-select
-            v-model="selectedheight"
-            multiple
-            filterable
-            style="width: 800px"
-            placeholder="choose video height"
-          >
-            <el-option
-              v-for="item in heights"
-              :key="item"
-              :label="item"
-              :value="item"
-            ></el-option>
-          </el-select>
-          <br />
-          <br />
-          <br />
-          <el-button
-            style="float: right; margin-right: 40px"
-            v-on:click="searchvideodata"
-            plain
-          >Search</el-button>
-          <br />
-          <br />
-          <br />
-          <el-table
-            :data="usertagdata"
-            border
-            style="width: 1000px"
-          >
-            <!-- <el-table-column prop="name" label="tag name" width="100"></el-table-column> -->
-            <el-table-column
-              fixed
-              label="name"
-              width="200"
+          <div class="statistic_each_line">
+            <span class="span_text">show:</span>
+            <a-select
+              v-model="selectedshow"
+              mode="multiple"
+              size="large"
+              style="width: 50%"
+              placeholder="choose show name"
             >
-              <!-- <template slot-scope="scope">
-                                <el-radio class="radio" v-model="tagradio" :label="scope.row.name" v-on:click.native.prevent="clicktagradio(scope.row.id,scope.row.name)"></el-radio>
-                            </template> -->
-              <template slot-scope="scope">
-                <el-checkbox
-                  v-model="checkedtag"
-                  :label="scope.row.name"
-                ></el-checkbox>
-              </template>
-            </el-table-column>
-            <el-table-column
-              prop="show"
-              label="show type"
-              width="200"
-            ></el-table-column>
-            <el-table-column
-              prop="genre"
-              label="genre type"
-              width="200"
-            ></el-table-column>
-            <el-table-column
-              prop="channel"
-              label="channel type"
-              width="200"
-            ></el-table-column>
-            <el-table-column
-              prop="type"
-              label="video type"
-              width="200"
-            ></el-table-column>
-            <el-table-column
-              prop="height"
-              label="height"
-              width="200"
-            ></el-table-column>
-            <el-table-column
+              <a-select-option
+                v-for="item in shows"
+                :key="item"
+                :label="item"
+                :value="item"
+              >
+                {{item}}
+              </a-select-option>
+            </a-select>
+
+          </div>
+          <div class="statistic_each_line">
+            <span class="span_text">genre:</span>
+            <a-select
+              v-model="selectedgenre"
+              mode="multiple"
+              size="large"
+              style="width: 50%"
+              placeholder="choose genre name"
+            >
+              <a-select-option
+                v-for="item in genres"
+                :key="item"
+                :label="item"
+                :value="item"
+              >
+                {{item}}
+              </a-select-option>
+            </a-select>
+          </div>
+
+          <div class="statistic_each_line">
+            <span class="span_text">channel:</span>
+            <a-select
+              v-model="selectedchannel"
+              mode="multiple"
+              size="large"
+              style="width: 50%"
+              placeholder="choose channel name"
+            >
+              <a-select-option
+                v-for="item in channels"
+                :key="item"
+                :label="item"
+                :value="item"
+              >
+                {{item}}
+              </a-select-option>
+            </a-select>
+          </div>
+
+          <div class="statistic_each_line">
+            <span class="span_text">video type:</span>
+            <a-select
+              v-model="selectedtype"
+              mode="multiple"
+              size="large"
+              style="width: 50%"
+              placeholder="choose video type"
+            >
+              <a-select-option
+                v-for="item in types"
+                :key="item"
+                :label="item"
+                :value="item"
+              >
+                {{item}}
+              </a-select-option>
+            </a-select>
+          </div>
+          <div class="statistic_each_line">
+            <span class="span_text">video height:</span>
+            <a-select
+              v-model="selectedheight"
+              mode="multiple"
+              size="large"
+              style="width: 50%"
+              placeholder="choose video height"
+            >
+              <a-select-option
+                v-for="item in heights"
+                :key="item"
+                :label="item"
+                :value="item"
+              >
+                {{item}}
+              </a-select-option>
+            </a-select>
+            <a-button
+              size="large"
+              style="display:flex;align-items:center;margin:0 40px;"
+              v-on:click="searchvideodata"
+            >
+              <a-icon type="search" />Search
+            </a-button>
+
+          </div>
+
+          <div style="margin:40px 0;border-bottom: 1px solid #ddd;">
+
+          </div>
+
+          <a-table
+            :dataSource="usertagdata"
+            rowKey='name'
+            :rowSelection="{selectedRowKeys: checkedtag, onChange:onSelectChange,type:'checkbox'}"
+          >
+            <a-table-column
+              fixed="left"
+              dataIndex="name"
+              title="name"
+            >
+            </a-table-column>
+            <a-table-column
+              dataIndex="show"
+              title="show type"
+            ></a-table-column>
+            <a-table-column
+              dataIndex="genre"
+              title="genre type"
+            ></a-table-column>
+            <a-table-column
+              dataIndex="channel"
+              title="channel type"
+            ></a-table-column>
+            <a-table-column
+              dataIndex="type"
+              title="video type"
+            ></a-table-column>
+            <a-table-column
+              dataIndex="height"
+              title="height"
+            ></a-table-column>
+            <a-table-column
               label="action"
+              title="action"
               fixed="right"
-              width="117"
             >
               <template slot-scope="scope">
-                <el-button
-                  @click="deletetag(scope.row.id)"
-                  type="text"
+                <a-button
+                  @click="deletetag(scope.id)"
                   size="small"
-                >delete</el-button>
+                >
+                  <a-icon
+                    type="delete"
+                    style="vertical-align: initial;"
+                  />delete
+                </a-button>
               </template>
-            </el-table-column>
-          </el-table>
-          <br />
-          <el-button
-            style="float: right; margin-right: 40px"
-            v-on:click="Visualizedata"
-            plain
-          >Visualize</el-button>
-        </el-tab-pane>
-        <el-tab-pane
-          label="Visualization"
-          name="visualize"
+            </a-table-column>
+          </a-table>
+          <div class="center_middle">
+            <a-button
+              v-on:click="Visualizedata"
+              v-show="usertagdata.length > 0"
+              type="primary"
+              size="large"
+              style="display:flex;align-items:center;"
+            >
+              <a-icon type="area-chart" />Visualize
+            </a-button>
+          </div>
+
+        </a-tab-pane>
+        <a-tab-pane
+          key="visualize"
+          tab="Visualization"
+          force-render
         >
-          <div><br /></div>
           <div
-            v-show="drawvis"
-            style="width: 430px; height: 320px; float: left"
+            class="center_middle"
+            style="flex-wrap:wrap;"
           >
-            <p
-              style="
-                font-size: 20px;
-                font-family: 'Helvetica Neue';
-                font-weight: bold;
-              "
-              align="center"
-            >
-              vmaf score
-            </p>
             <div
-              id="vmafechart"
-              style="width: 430px; height: 270px"
-            ></div>
-          </div>
-          <div style="width: 50px; height: 300px; float: left"></div>
-          <div
-            v-show="drawvis"
-            style="width: 430px; height: 320px; float: left"
-          >
-            <p
-              style="
+              v-show="drawvis"
+              class="visualize_block"
+            >
+              <p
+                style="
                 font-size: 20px;
                 font-family: 'Helvetica Neue';
                 font-weight: bold;
               "
-              align="center"
-            >
-              ssim score
-            </p>
+                align="center"
+              >
+                vmaf score
+              </p>
+              <div
+                id="vmafechart"
+                class="visualize_pic"
+              ></div>
+            </div>
             <div
-              id="ssimechart"
-              style="width: 430px; height: 270px"
-            ></div>
-          </div>
-          <div><br /></div>
-          <div
-            v-show="drawvis"
-            style="width: 430px; float: left"
-          >
-            <p
-              style="
+              v-show="drawvis"
+              class="visualize_block"
+            >
+              <p
+                style="
                 font-size: 20px;
                 font-family: 'Helvetica Neue';
                 font-weight: bold;
               "
-              align="center"
-            >
-              peak bitrate
-            </p>
-            <el-table
-              :data="peakdata"
-              border
-            >
-              <el-table-column
-                label="Tag Name"
-                prop="tagname"
-                width="128"
-              ></el-table-column>
-              <el-table-column
-                label="Mean"
-                prop="mean"
-                width="100"
-              ></el-table-column>
-              <el-table-column
-                label="Min"
-                prop="min"
-                width="100"
-              ></el-table-column>
-              <el-table-column
-                label="Max"
-                prop="max"
-                width="100"
-              ></el-table-column>
-            </el-table>
-          </div>
-          <div style="width: 50px; height: 300px; float: left"></div>
-          <div
-            v-show="drawvis"
-            style="width: 430px; float: left"
-          >
-            <p
-              style="
-                font-size: 20px;
-                font-family: 'Helvetica Neue';
-                font-weight: bold;
-              "
-              align="center"
-            >
-              average bitrate
-            </p>
-            <el-table
-              :data="avedata"
-              border
-            >
-              <el-table-column
-                label="Tag Name"
-                prop="tagname"
-                width="128"
-              ></el-table-column>
-              <el-table-column
-                label="Mean"
-                prop="mean"
-                width="100"
-              ></el-table-column>
-              <el-table-column
-                label="Min"
-                prop="min"
-                width="100"
-              ></el-table-column>
-              <el-table-column
-                label="Max"
-                prop="max"
-                width="100"
-              ></el-table-column>
-            </el-table>
-          </div>
-          <div><br /></div>
-          <div
-            v-show="drawvis"
-            style="width: 430px; height: 320px; float: left"
-          >
-            <p
-              style="
-                font-size: 20px;
-                font-family: 'Helvetica Neue';
-                font-weight: bold;
-              "
-              align="center"
-            >
-              video number
-            </p>
+                align="center"
+              >
+                ssim score
+              </p>
+              <div
+                id="ssimechart"
+                class="visualize_pic"
+              ></div>
+            </div>
             <div
-              id="numberechart"
-              style="width: 430px; height: 270px"
-            ></div>
+              v-show="drawvis"
+              class="visualize_table"
+            >
+              <p
+                style="
+                font-size: 20px;
+                font-family: 'Helvetica Neue';
+                font-weight: bold;
+              "
+                align="center"
+              >
+                peak bitrate
+              </p>
+              <a-table :dataSource="peakdata">
+                <a-table-column
+                  title="Tag Name"
+                  dataIndex="tagname"
+                ></a-table-column>
+                <a-table-column
+                  title="Mean"
+                  dataIndex="mean"
+                ></a-table-column>
+                <a-table-column
+                  title="Min"
+                  dataIndex="min"
+                ></a-table-column>
+                <a-table-column
+                  title="Max"
+                  dataIndex="max"
+                ></a-table-column>
+              </a-table>
+            </div>
+            <div
+              v-show="drawvis"
+              class="visualize_table"
+            >
+              <p
+                style="
+                font-size: 20px;
+                font-family: 'Helvetica Neue';
+                font-weight: bold;
+              "
+                align="center"
+              >
+                average bitrate
+              </p>
+              <a-table :dataSource="avedata">
+                <a-table-column
+                  title="Tag Name"
+                  dataIndex="tagname"
+                ></a-table-column>
+                <a-table-column
+                  title="Mean"
+                  dataIndex="mean"
+                ></a-table-column>
+                <a-table-column
+                  title="Min"
+                  dataIndex="min"
+                ></a-table-column>
+                <a-table-column
+                  title="Max"
+                  dataIndex="max"
+                ></a-table-column>
+              </a-table>
+            </div>
+            <div
+              v-show="drawvis"
+              class="visualize_block"
+            >
+              <p
+                style="
+                font-size: 20px;
+                font-family: 'Helvetica Neue';
+                font-weight: bold;
+              "
+                align="center"
+              >
+                video number
+              </p>
+              <div
+                id="numberechart"
+                class="visualize_pic"
+              ></div>
+            </div>
           </div>
-        </el-tab-pane>
-        <el-tab-pane
-          label="Statistics"
-          name="statistics"
+        </a-tab-pane>
+        <a-tab-pane
+          key="statistics"
+          tab="Statistics"
         >
-          <el-button
-            type="text"
-            style="float: right; margin-right: 14px"
-            icon="el-icon-refresh"
-            @click="refreshstatistic()"
-          >Refresh</el-button>
-          <el-table
-            :data="statisticdata"
-            border
-            style="width: 1000px"
-          >
-            <el-table-column
-              prop="aspect"
-              label="aspect"
-              width="110"
-            ></el-table-column>
-            <el-table-column
-              prop="names"
-              label="names"
-              width="800"
-            ></el-table-column>
-            <el-table-column
-              prop="count"
-              label="count"
-              width="88"
-            ></el-table-column>
-          </el-table>
-        </el-tab-pane>
-      </el-tabs>
+          <div class="right_btn">
+            <a-button
+              type="primary"
+              @click="refreshstatistic()"
+              style="display:flex;align-items:center;margin: 10px;"
+            >
+              <a-icon type="reload" />Refresh
+            </a-button>
+          </div>
+          <a-table :dataSource="statisticdata">
+            <a-table-column
+              dataIndex="aspect"
+              title="aspect"
+            ></a-table-column>
+            <a-table-column
+              dataIndex="names"
+              title="names"
+            ></a-table-column>
+            <a-table-column
+              dataIndex="count"
+              title="count"
+            ></a-table-column>
+          </a-table>
+        </a-tab-pane>
+      </a-tabs>
     </div>
+
     <!-- end of menuselected==5 Video Statistics -->
 
     <!-- 5 User Tag点了"Search" -->
-    <el-dialog
+    <a-modal
       title="Video Info"
       :visible.sync="VideoInfoVisible"
-      width="600px"
+      footer=''
+      :closable="false"
+      width="60%"
     >
-      <span style="font-weight: bold; margin-right: 5px">show:</span><span>{{ showtype }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">genre:</span><span>{{ genretype }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">channel:</span><span>{{ channeltype }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">video type:</span><span>{{ videotype }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">video height:</span><span>{{ videoheight }}</span><br />
-      <!-- <span>video width:</span><p>{{videowidth}}</p> -->
-      <span style="font-weight: bold; margin-right: 5px">mean vmaf score:</span><span>{{ meanvmaf }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">min vmaf score:</span><span>{{ minvmaf }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">max vmaf score:</span><span>{{ maxvmaf }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">mean ssim score</span><span>{{ meanssim }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">min ssim score:</span><span>{{ minssim }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">max ssim score:</span><span>{{ maxssim }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">mean peak bitrate:</span><span>{{ meanpeak }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">min peak bitrate:</span><span>{{ minpeak }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">max peak bitrate:</span><span>{{ maxpeak }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">mean average bitrate:</span><span>{{ meanave }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">min average bitrate:</span><span>{{ minave }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">max average bitrate:</span><span>{{ maxave }}</span><br />
-      <span style="font-weight: bold; margin-right: 5px">video number:</span><span>{{ videonum }}</span><br />
+      <span class="video_info_span">show:</span><span>{{ showtype }}</span><br />
+      <span class="video_info_span">genre:</span><span>{{ genretype }}</span><br />
+      <span class="video_info_span">channel:</span><span>{{ channeltype }}</span><br />
+      <span class="video_info_span">video type:</span><span>{{ videotype }}</span><br />
+      <span class="video_info_span">video height:</span><span>{{ videoheight }}</span><br />
+      <span class="video_info_span">mean vmaf score:</span><span>{{ meanvmaf }}</span><br />
+      <span class="video_info_span">min vmaf score:</span><span>{{ minvmaf }}</span><br />
+      <span class="video_info_span">max vmaf score:</span><span>{{ maxvmaf }}</span><br />
+      <span class="video_info_span">mean ssim score</span><span>{{ meanssim }}</span><br />
+      <span class="video_info_span">min ssim score:</span><span>{{ minssim }}</span><br />
+      <span class="video_info_span">max ssim score:</span><span>{{ maxssim }}</span><br />
+      <span class="video_info_span">mean peak bitrate:</span><span>{{ meanpeak }}</span><br />
+      <span class="video_info_span">min peak bitrate:</span><span>{{ minpeak }}</span><br />
+      <span class="video_info_span">max peak bitrate:</span><span>{{ maxpeak }}</span><br />
+      <span class="video_info_span">mean average bitrate:</span><span>{{ meanave }}</span><br />
+      <span class="video_info_span">min average bitrate:</span><span>{{ minave }}</span><br />
+      <span class="video_info_span">max average bitrate:</span><span>{{ maxave }}</span><br />
+      <span class="video_info_span">video number:</span><span>{{ videonum }}</span><br />
       <div align="center">
         <!-- <p>Do you want to save it as new tag?</p> -->
-        <el-button @click="savetag">Save as tag</el-button>
-        <el-button @click="VideoInfoVisible = false">Close</el-button>
+        <a-button @click="savetag">Save as tag</a-button>
+        <a-button
+          @click="VideoInfoVisible = false"
+          style="margin-left:20px;"
+        >Close</a-button>
       </div>
-    </el-dialog>
+    </a-modal>
     <!-- end of 5 User Tag点了"Search" -->
   </div>
 </template>
@@ -399,6 +394,7 @@ export default {
   name: "VideoStatistic",
   data() {
     return {
+      selectedRowKeys: [],
       processing: false,
       runtaskname: "",
       runtaskid: "",
@@ -476,7 +472,7 @@ export default {
       presetdata: [],
       streamingtab: "preset",
       tasksdata: [],
-      drawvis: false,
+      drawvis: true,
       peakdata: [],
       avedata: [],
       checkedtag: [],
@@ -508,11 +504,12 @@ export default {
       selectedtype: [],
       types: [],
       selectedheight: [],
-      heights: ["height1", "height2", "height3", "height4"],
+      // heights: ["height1", "height2", "height3", "height4"],
+      heights: [],
       selectedshow: [],
-      // shows:['show1','show2','show3','show4'],
+      // shows: ["show1", "show2", "show3", "show4"],
       shows: [],
-      datatab: "new",
+      datatab: "userTag",
       assetpage: 1,
       runningpage: 1,
       historypage: 1,
@@ -752,6 +749,10 @@ export default {
     //console.log(request);
   },
   methods: {
+    onSelectChange(selectedRowKeys) {
+      console.log(selectedRowKeys);
+      this.checkedtag = selectedRowKeys;
+    },
     //getrequest:function(){
     //var request={{request|tojson}};
     //console.log(request);
@@ -3150,6 +3151,35 @@ export default {
               }
             }
           }
+          // this.usertagdata = [
+          //   {
+          //     id: 1,
+          //     name: "aaaaaaa",
+          //     show: "show",
+          //     genre: "genre",
+          //     channel: "channel",
+          //     type: "video_type",
+          //     height: "height",
+          //   },
+          //   {
+          //     id: 1,
+          //     name: "bbbbbb",
+          //     show: "show",
+          //     genre: "genre",
+          //     channel: "channel",
+          //     type: "video_type",
+          //     height: "height",
+          //   },
+          //   {
+          //     id: 1,
+          //     name: "cccccccc",
+          //     show: "show",
+          //     genre: "genre",
+          //     channel: "channel",
+          //     type: "video_type",
+          //     height: "height",
+          //   },
+          // ];
         },
         (response) => {
           this.$message("fail to load tags");
