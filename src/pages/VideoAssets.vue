@@ -1,7 +1,7 @@
 
 <template>
   <div class="content">
-    <!-- menuselected==1,Video Assets  -->
+    <!--1,Video Assets  -->
     <!-- 1的顶部按钮 -->
     <div class="right_btn">
       <a-button
@@ -244,7 +244,7 @@
       </div>
     </a-drawer>
     <!-- end of Edit Asset File -->
-    <!-- menuselected==1,Video Assets  -->
+    <!--1,Video Assets  -->
   </div>
 </template>
 <script>
@@ -384,6 +384,13 @@ export default {
             this.$message("get asset file path failed");
           }
         );
+    },
+    closechooseasset: function () {
+      this.assetdirstate = "Choose Remote Dir";
+      this.divassetVisible = false;
+      this.assetresult = true;
+      this.assetfilefolder = assetiframe.window.clickconfirm();
+      // this.searchremotedir = true;
     },
 
     deleteasset: function (assetname) {
