@@ -4427,7 +4427,7 @@ export default {
       this.menuselected = key;
       this.imgsrcs = [];
     },
-
+    // frameindex (framenumber) = (frameindex * this.nsubsample) / this.fps
     getimage: function (frameindex) {
       console.log("get frame image");
       this.imgblobs = [];
@@ -4494,6 +4494,7 @@ export default {
       }
 
       // while(i < this.checkednames.length){
+      //checkednames = selected videos
       for (var i = 0; i < this.checkednames.length; i++) {
         // var cur_index = i;
         var file_name = this.checkednames[i].substring(
