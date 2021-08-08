@@ -1,456 +1,1164 @@
 <template>
-<div id="app" >
+  <div id="app">
     <el-container>
-        <el-header>
-            <div class="header">
-                <br/>
-                <img src="./assets/logovideo.jpg" width="190px" height="33px" align="absbottom" margin-right="0">
-                <p class="Transcoding">Video Evaluation Platform</p>
+      <el-header>
+        <div class="header">
+          <br />
+          <img
+            src="./assets/logovideo.jpg"
+            width="190px"
+            height="33px"
+            align="absbottom"
+            margin-right="0"
+          >
+          <p class="Transcoding">Video Evaluation Platform</p>
+        </div>
+      </el-header>
+      <el-container>
+        <!-- 侧边菜单栏 -->
+        <el-aside>
+          <el-menu
+            :default-active="menuselected"
+            class="menuvertical"
+            active-text-color="#70b734"
+            @select="handleSelect"
+          >
+            <el-menu-item index="1">
+              <span
+                class="menuspan"
+                slot="title"
+              >Video Assets</span>
+            </el-menu-item>
+            <el-menu-item index="2">
+              <span
+                class="menuspan"
+                slot="title"
+              >Transfer Videos</span>
+            </el-menu-item>
+            <el-menu-item index="3">
+              <span
+                class="menuspan"
+                slot="title"
+              >Compare Videos</span>
+            </el-menu-item>
+            <el-menu-item index="4">
+              <span
+                class="menuspan"
+                slot="title"
+              >Calculate VMAF</span>
+            </el-menu-item>
+            <el-menu-item index="5">
+              <span
+                class="menuspan"
+                slot="title"
+              >Video Statistics</span>
+            </el-menu-item>
+            <el-menu-item index="6">
+              <span
+                class="menuspan"
+                slot="title"
+              >Streaming Test</span>
+            </el-menu-item>
+          </el-menu>
+
+          <!-- ??? -->
+          <viewer
+            ref="myviewer"
+            :images="imgsrcs"
+          >
+            <img
+              v-for='(imgsrc,index) in imgsrcs'
+              :src='imgsrc'
+              :alt="imgnames[index]"
+              style="width:153.6px;height:86.4px;margin-left:20px"
+              @onerror="frameimgerror"
+            >
+          </viewer>
+        </el-aside>
+        <!-- end of 侧边菜单栏 -->
+
+        <div>
+          <el-main>
+
+            <!-- menuselected==1,Video Assets  -->
+            <!-- 1的顶部按钮 -->
+            <el-row v-show="menuselected==1"></br></el-row>
+            <el-row>
+              <el-col :span="21">
+                <p
+                  v-show="menuselected==1"
+                  class="Compare"
+                >Video Assets</p>
+              </el-col>
+              <el-col :span="3">
+                <el-button
+                  v-show="menuselected==1"
+                  type="text"
+                  icon="el-icon-circle-plus"
+                  v-on:click="addasset"
+                >New</el-button>
+              </el-col>
+            </el-row>
+            <!-- end of 1的顶部按钮 -->
+
+            <!-- Assets List -->
+            <el-table
+              v-show="menuselected==1"
+              :data="tabledata.slice((assetpage-1)*20,assetpage*20)"
+              style="width:1000px;margin-left:28px;margin-top:10px"
+            >
+              <el-table-column
+                prop="radio"
+                label="Asset Name"
+                width="160"
+              ></el-table-column>
+              <el-table-column
+                prop="stringfilenames"
+                label="Asset Files"
+                width="480"
+              ></el-table-column>
+              <el-table-column
+                fixed="right"
+                label="Action"
+                width="170"
+              >
+                <template slot-scope="scope">
+                  <el-button
+                    v-if="scope.row.radio!=''"
+                    type="text"
+                    size="small"
+                    @click="deleteasset(scope.row.radio)"
+                  >delete</el-button>
+                  <el-button
+                    v-if="scope.row.radio!=''"
+                    type="text"
+                    size="small"
+                    @click="editasset(scope.row)"
+                  >edit</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            </br>
+            <!-- end of Assets List -->
+
+            <!-- Video Assets 分页 -->
+            <div
+              v-show="menuselected==1"
+              align="center"
+            >
+              <el-pagination
+                @current-change="changeassetpage"
+                :current-page="assetpage"
+                :page-size="20"
+                layout="prev, pager, next, jumper"
+                :total="tabledata.length"
+              >
+              </el-pagination>
             </div>
-        </el-header>
-        <el-container>
-            <!-- 侧边菜单栏 -->
-            <el-aside>
-                <el-menu :default-active="menuselected" class="menuvertical" active-text-color="#70b734" @select="handleSelect">
-                    <el-menu-item index="1">
-                        <span class="menuspan" slot="title">Video Assets</span>
-                    </el-menu-item>
-                    <el-menu-item index="2">
-                        <span class="menuspan" slot="title">Transfer Videos</span>
-                    </el-menu-item>
-                    <el-menu-item index="3">
-                        <span class="menuspan" slot="title">Compare Videos</span>
-                    </el-menu-item>
-                    <el-menu-item index="4">
-                        <span class="menuspan" slot="title">Calculate VMAF</span>
-                    </el-menu-item>
-                    <el-menu-item index="5">
-                        <span class="menuspan" slot="title">Video Statistics</span>
-                    </el-menu-item>
-                    <el-menu-item index="6">
-                        <span class="menuspan" slot="title">Streaming Test</span>
-                    </el-menu-item>
-                </el-menu>
+            <!--end of Video Assets 分页 -->
 
-                <!-- ??? -->
-                <viewer ref="myviewer" :images="imgsrcs">
-                    <img v-for='(imgsrc,index) in imgsrcs' :src='imgsrc' :alt="imgnames[index]" style="width:153.6px;height:86.4px;margin-left:20px" @onerror="frameimgerror">
-                </viewer>
-            </el-aside>
-            <!-- end of 侧边菜单栏 -->
-
-            <div>
-                <el-main>
-
-
-                <!-- menuselected==1,Video Assets  -->
-                    <!-- 1的顶部按钮 -->
-                    <el-row v-show="menuselected==1" ></br></el-row>
-                    <el-row>
-                        <el-col :span="21">
-                            <p v-show="menuselected==1" class="Compare">Video Assets</p>
-                        </el-col>
-                        <el-col :span="3">
-                            <el-button v-show="menuselected==1" type="text" icon="el-icon-circle-plus" v-on:click="addasset">New</el-button>
-                        </el-col>
-                    </el-row>
-                     <!-- end of 1的顶部按钮 -->
-
-                    <!-- Assets List -->
-                    <el-table v-show="menuselected==1" :data="tabledata.slice((assetpage-1)*20,assetpage*20)" style="width:1000px;margin-left:28px;margin-top:10px">
-                        <el-table-column prop="radio" label="Asset Name" width="160"></el-table-column>
-                        <el-table-column prop="stringfilenames" label="Asset Files" width="480"></el-table-column>
-                        <el-table-column fixed="right" label="Action" width="170">
-                            <template slot-scope="scope">
-                                <el-button v-if="scope.row.radio!=''" type="text" size="small" @click="deleteasset(scope.row.radio)">delete</el-button>
-                                <el-button v-if="scope.row.radio!=''" type="text" size="small" @click="editasset(scope.row)">edit</el-button>
-                            </template>
-                        </el-table-column>
+            <!-- Edit Asset File -->
+            <el-dialog
+              ref="assetdialog"
+              title="Edit Asset File"
+              :visible.sync="addassetfiledialog"
+              width="978px"
+            >
+              <div
+                class="dialogdiv"
+                v-show="menuselected==1"
+              >
+                <el-input
+                  id="assetfolderid"
+                  class="assetfolder"
+                  v-on:focus="showchooseasset"
+                  placeholder="search asset file"
+                  prefix-icon="el-icon-search"
+                  v-model="assetfilefolder"
+                ></el-input>
+                <el-button
+                  plain
+                  style="float:right"
+                  v-on:click="changeassetfilefolder"
+                  :loading="searchremotedir"
+                >{{assetdirstate}}</el-button>
+                <el-input
+                  id="assetvisid"
+                  type="text"
+                  value=""
+                  style="display:none"
+                  v-on:focus="closechooseasset"
+                ></el-input>
+                <div
+                  v-show="divassetVisible==true"
+                  style="margin-left:50px;margin-top:20px"
+                >
+                  <iframe
+                    id="assetiframe"
+                    ref="assetiframe"
+                    name="assetiframe"
+                    width="785px"
+                    height="620px"
+                    :src="assetsrc"
+                  ></iframe>
+                </div>
+                <div
+                  v-show="assetresult==true"
+                  class="assetfilediv"
+                >
+                  <div class="assetpdiv">
+                    <p>Search Results</p>
+                  </div>
+                  <el-table
+                    v-loading="loadsearchresult"
+                    element-loading-text="loading"
+                    element-loading-spinner="el-icon-loading"
+                    :data="tablesearchresult"
+                  >
+                    <el-table-column show-overflow-tooltip=true>
+                      <template slot-scope="scope">
+                        <el-checkbox
+                          v-model="assetedfiles"
+                          :label="scope.row.files"
+                          v-on:change="changeassetfile"
+                        >{{scope.row.files}}</el-checkbox>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                </div>
+                <div
+                  v-show="assetresult==true"
+                  class="assetedfilediv"
+                >
+                  <div class="assetpdiv">
+                    <p style="width:100px;float:left;">Asset Files</p>
+                    <!-- <el-button plain style="float:right;margin-right:10px;margin-top:4px;" v-on:click="changeassetname()">Save</el-button> -->
+                  </div>
+                  <div class="assetnamediv">
+                    <el-input
+                      class="assetnameinput"
+                      placeholder="Asset Name"
+                      prefix-icon="el-icon-edit"
+                      v-model="assetname"
+                      :disabled="inputassetname"
+                    ></el-input>
+                  </div>
+                  <div style="margin-top:60px">
+                    <el-table
+                      v-loading="loadassetfile"
+                      element-loading-text="loading"
+                      element-loading-spinner="el-icon-loading"
+                      :data="tableassetedfiles"
+                    >
+                      <el-table-column width="310">
+                        <template slot-scope="scope">
+                          <el-tooltip
+                            :disabled="typeof(scope.row.filepath)=='undefined'"
+                            effect="dark"
+                            :content="scope.row.filepath"
+                            placement="top-start"
+                          >
+                            <!-- <el-checkbox class="checkbox" v-model="assetedfiles" :label="scope.row.files" :value="scope.row.files" v-on:change="deletefileinasset(scope.row.files)" disabled></el-checkbox> -->
+                            <span>{{scope.row.files}}</span>
+                          </el-tooltip>
+                        </template>
+                      </el-table-column>
+                      <el-table-column
+                        fixed="right"
+                        width="50"
+                      >
+                        <template slot-scope="scope">
+                          <el-button
+                            type="text"
+                            icon="el-icon-delete"
+                            @click="deletefileinasset(scope.row.files)"
+                          ></el-button>
+                        </template>
+                      </el-table-column>
                     </el-table>
-                    </br>
-                    <!-- end of Assets List -->
+                  </div>
+                </div>
+                <el-button
+                  v-show="assetresult==true"
+                  plain
+                  style="float:right;margin-right:0px;margin-top:40px;"
+                  v-on:click="changeassetname"
+                >Save</el-button>
+              </div>
+            </el-dialog>
 
-                    <!-- Video Assets 分页 -->
-                    <div  v-show="menuselected==1" align="center">
-                        <el-pagination @current-change="changeassetpage" :current-page="assetpage" :page-size="20" layout="prev, pager, next, jumper" :total="tabledata.length">
-                        </el-pagination>
-                    </div>
-                    <!--end of Video Assets 分页 -->
-                    
-                    <!-- Edit Asset File -->
-                    <el-dialog ref="assetdialog" title="Edit Asset File" :visible.sync="addassetfiledialog"  width="978px">
-                        <div class="dialogdiv" v-show="menuselected==1">
-                            <el-input id="assetfolderid" class="assetfolder" v-on:focus="showchooseasset" placeholder="search asset file" prefix-icon="el-icon-search" v-model="assetfilefolder"></el-input>
-                            <el-button plain style="float:right" v-on:click="changeassetfilefolder" :loading="searchremotedir">{{assetdirstate}}</el-button>
-                            <el-input id="assetvisid" type="text" value="" style="display:none" v-on:focus="closechooseasset"></el-input>
-                            <div v-show="divassetVisible==true" style="margin-left:50px;margin-top:20px">
-                                <iframe id="assetiframe" ref="assetiframe" name="assetiframe" width="785px" height="620px" :src="assetsrc"></iframe>
-                            </div>
-                            <div v-show="assetresult==true" class="assetfilediv">
-                                <div class="assetpdiv">
-                                    <p>Search Results</p>
-                                </div>
-                                <el-table v-loading="loadsearchresult"  element-loading-text="loading" element-loading-spinner="el-icon-loading" :data="tablesearchresult">
-                                    <el-table-column show-overflow-tooltip=true>
-                                        <template slot-scope="scope">
-                                            <el-checkbox  v-model="assetedfiles" :label="scope.row.files"  v-on:change="changeassetfile">{{scope.row.files}}</el-checkbox>
-                                        </template>
-                                    </el-table-column>
-                                </el-table>
-                            </div>
-                            <div v-show="assetresult==true" class="assetedfilediv">
-                                <div class="assetpdiv">
-                                    <p style="width:100px;float:left;">Asset Files</p>
-                                    <!-- <el-button plain style="float:right;margin-right:10px;margin-top:4px;" v-on:click="changeassetname()">Save</el-button> -->
-                                </div>
-                                <div class="assetnamediv">
-                                    <el-input class="assetnameinput" placeholder="Asset Name" prefix-icon="el-icon-edit" v-model="assetname" :disabled="inputassetname"></el-input>
-                                </div>
-                                <div style="margin-top:60px">
-                                    <el-table v-loading="loadassetfile" element-loading-text="loading" element-loading-spinner="el-icon-loading" :data="tableassetedfiles">
-                                        <el-table-column width="310">
-                                            <template slot-scope="scope">
-                                                <el-tooltip :disabled="typeof(scope.row.filepath)=='undefined'" effect="dark" :content="scope.row.filepath" placement="top-start">
-                                                    <!-- <el-checkbox class="checkbox" v-model="assetedfiles" :label="scope.row.files" :value="scope.row.files" v-on:change="deletefileinasset(scope.row.files)" disabled></el-checkbox> -->
-                                                    <span>{{scope.row.files}}</span>
-                                                </el-tooltip>
-                                            </template>
-                                        </el-table-column>
-                                        <el-table-column fixed="right" width="50">
-                                            <template slot-scope="scope">
-                                                <el-button type="text" icon="el-icon-delete" @click="deletefileinasset(scope.row.files)"></el-button>
-                                            </template>
-                                        </el-table-column>
-                                    </el-table>
-                                </div>
-                            </div>
-                            <el-button v-show="assetresult==true" plain style="float:right;margin-right:0px;margin-top:40px;" v-on:click="changeassetname">Save</el-button>
-                        </div>
-                    </el-dialog>
+            <!-- end of Edit Asset File -->
+            <!-- menuselected==1,Video Assets  -->
 
-                    <!-- end of Edit Asset File -->
-                <!-- menuselected==1,Video Assets  -->
-
-
-                <!-- menuselected==2 Transfer Video -->
-                    <div v-show="menuselected==2">
-                        <!-- <link id="sharelinkid" :href="sharelink" :value="sharelink">{{sharelink}}</link>
+            <!-- menuselected==2 Transfer Video -->
+            <div v-show="menuselected==2">
+              <!-- <link id="sharelinkid" :href="sharelink" :value="sharelink">{{sharelink}}</link>
                         <el-button  class="btn" :data-clipboard-text="sharelink" v-on:click="copylink">copy</el-button> -->
-                        <iframe ref="transfervideo" width="920" height="2000" v-show="menuselected==2" src="" frameborder="no"></iframe>
-                    </div>
+              <iframe
+                ref="transfervideo"
+                width="920"
+                height="2000"
+                v-show="menuselected==2"
+                src=""
+                frameborder="no"
+              ></iframe>
+            </div>
 
-                <!-- end of menuselected==2 Transfer Video -->
+            <!-- end of menuselected==2 Transfer Video -->
 
-                <!-- menuselected==3 Compare Videos -->
-                    <el-row>
-                        <el-col :span="6">
-                            <p v-show="menuselected==3" class="Compare">Compare Videos</p>
-                            <p v-show="menuselected==4" class="Compare">Calculate VMAF</p>
-                            <p v-show="menuselected==5" class="Compare">Video Statistics</p>
-                            <p v-show="menuselected==6" class="Compare">Streaming Test</p>
-                        </el-col>
-                        <el-col :span="3">
-                            <el-button v-show="menuselected==3" type="text" icon="el-icon-upload" v-on:click="dialogFormVisible = true;">choose file</el-button>
-                        </el-col>
-                        <el-col :span="3">
-                            <el-button v-show="menuselected==3" v-if="zoomflag=='zoomin'" type="text" icon="el-icon-zoom-in" v-on:click="zoominvideo">zoom in videos</el-button>
-                        </el-col>
-                        <el-col :span="3">
-                            <el-button v-show="menuselected==3" v-if="zoomflag=='zoomout'" type="text" icon="el-icon-zoom-out" v-on:click="zoominvideo">zoom out videos</el-button>
-                        </el-col>
-                    </el-row>
-                    </br>
-                    <div class="tabdiv" v-show="menuselected==3">
-                        <div ref="videodiv" style="margin-left:20px;width:1000px;height:260px;">
-                            <div ref="videodiv1" style="width:404px;height:227px;float:left">
-                                <p class="videoname">Video_01 ID:</p>
-                                <p class="videoID">{{checkednames[0]}}</p>
-                                <div><br/></div>
-                                <video id="videoa" ref="videoa" class="video-js vjs-default-skin"  controls preload="auto" height="227" width="404" data-setup='{}'>
-                                </video>
-                            </div>
-                            <div ref="v2vdiv" style="width:129px;height:227px;float:left"></div>
-                            <div ref="videodiv2" style="width:404px;height:227px;float:left">
-                                <p class="videoname">Video_02 ID:</p>
-                                <p class="videoID">{{checkednames[1]}}</p>
-                                <div><br/></div>
-                                <video id="videob" ref="videob" class="video-js vjs-default-skin" preload="auto" height="227" width="404" data-setup='{}'>
-                                </video>                                    
-                            </div>
-                        </div>
+            <!-- menuselected==3 Compare Videos -->
+            <el-row>
+              <el-col :span="6">
+                <p
+                  v-show="menuselected==3"
+                  class="Compare"
+                >Compare Videos</p>
+                <p
+                  v-show="menuselected==4"
+                  class="Compare"
+                >Calculate VMAF</p>
+                <p
+                  v-show="menuselected==5"
+                  class="Compare"
+                >Video Statistics</p>
+                <p
+                  v-show="menuselected==6"
+                  class="Compare"
+                >Streaming Test</p>
+              </el-col>
+              <el-col :span="3">
+                <el-button
+                  v-show="menuselected==3"
+                  type="text"
+                  icon="el-icon-upload"
+                  v-on:click="dialogFormVisible = true;"
+                >choose file</el-button>
+              </el-col>
+              <el-col :span="3">
+                <el-button
+                  v-show="menuselected==3"
+                  v-if="zoomflag=='zoomin'"
+                  type="text"
+                  icon="el-icon-zoom-in"
+                  v-on:click="zoominvideo"
+                >zoom in videos</el-button>
+              </el-col>
+              <el-col :span="3">
+                <el-button
+                  v-show="menuselected==3"
+                  v-if="zoomflag=='zoomout'"
+                  type="text"
+                  icon="el-icon-zoom-out"
+                  v-on:click="zoominvideo"
+                >zoom out videos</el-button>
+              </el-col>
+            </el-row>
+            </br>
+            <div
+              class="tabdiv"
+              v-show="menuselected==3"
+            >
+              <div
+                ref="videodiv"
+                style="margin-left:20px;width:1000px;height:260px;"
+              >
+                <div
+                  ref="videodiv1"
+                  style="width:404px;height:227px;float:left"
+                >
+                  <p class="videoname">Video_01 ID:</p>
+                  <p class="videoID">{{checkednames[0]}}</p>
+                  <div><br /></div>
+                  <video
+                    id="videoa"
+                    ref="videoa"
+                    class="video-js vjs-default-skin"
+                    controls
+                    preload="auto"
+                    height="227"
+                    width="404"
+                    data-setup='{}'
+                  >
+                  </video>
+                </div>
+                <div
+                  ref="v2vdiv"
+                  style="width:129px;height:227px;float:left"
+                ></div>
+                <div
+                  ref="videodiv2"
+                  style="width:404px;height:227px;float:left"
+                >
+                  <p class="videoname">Video_02 ID:</p>
+                  <p class="videoID">{{checkednames[1]}}</p>
+                  <div><br /></div>
+                  <video
+                    id="videob"
+                    ref="videob"
+                    class="video-js vjs-default-skin"
+                    preload="auto"
+                    height="227"
+                    width="404"
+                    data-setup='{}'
+                  >
+                  </video>
+                </div>
+              </div>
 
-                        <div style="width:1000px;height:40px;"></div>
+              <div style="width:1000px;height:40px;"></div>
 
-                        <el-tabs v-model="chosencanvas">
-                            <el-tab-pane label="VMAF" name="first">
-                                <!-- <span style="float:right;margin-top:2px;font-size:22px"> /25</span> -->
-                                <el-tooltip  effect="dark" content="select fps" placement="top">
-                                    <el-input-number v-show="selectnumber==true" v-model="fps" @change="changefps" :min="1" :max="30" size="mini" style="float:right" label="fps"></el-input-number>
-                                </el-tooltip>
-                                <span v-show="selectnumber==true"  style="float:right;margin-top:2px;font-size:22px"> / </span>
-                                <el-tooltip class="item" effect="dark" content="select subsample" placement="top">
-                                    <el-input-number v-show="selectnumber==true" v-model="nsubsample" @change="changesubsample" :min="1" :max="25" size="mini" style="float:right" label="nsubsample"></el-input-number>
-                                </el-tooltip>
-                                <div ref="vmafdiv">
-                                    <canvas ref="vmafline" v-loading="loadcanvas" element-loading-text="loading" element-loading-spinner="el-icon-loading" v-on:dblclick="clickcanvas($event,0)"></canvas>
-                                </div>
-                                <br/><br/>
-                                <el-button-group v-if="selectedbutton==true"  style="margin-left:208px">
-                                    <el-button type="primary" icon="el-icon-arrow-left" v-on:click="previous(0)" plain>previous page</el-button>
-                                    <el-button type="primary" v-on:click="next(0)"  plain>next page<i class="el-icon-arrow-right el-icon--right" ></i></el-button>
-                                </el-button-group>
-                                <el-button-group v-if="selectedbutton==true"  style="margin-left:41px">
-                                    <el-button type="primary" icon="el-icon-arrow-left" v-on:click="previouspoint(0)" plain>previous frame</el-button>
-                                    <el-button type="primary" v-on:click="nextpoint(0)"  plain>next frame<i class="el-icon-arrow-right el-icon--right" ></i></el-button>
-                                </el-button-group>
-                                <br/><br/>
-                            </el-tab-pane>
-                            <el-tab-pane label="PSNR" name="second">
-                                <div ref="psnrdiv">
-                                    <canvas ref="psnrline"  v-loading="loadcanvas" element-loading-text="loading" element-loading-spinner="el-icon-loading"  v-on:dblclick="clickcanvas($event,1)"></canvas>
-                                </div>
-                            </el-tab-pane>
-                            <el-tab-pane label="SSIM" name="third">
-                                <div ref="ssimdiv">
-                                    <canvas ref="ssimline"  v-loading="loadcanvas" element-loading-text="loading" element-loading-spinner="el-icon-loading"  v-on:dblclick="clickcanvas($event,2)"></canvas>
-                                </div>
-                            </el-tab-pane>
-                            <el-tab-pane label="MS-SSIM" name="fourth">
-                                <div ref="msssimdiv">
-                                    <canvas ref="msssimline"  v-loading="loadcanvas" element-loading-text="loading" element-loading-spinner="el-icon-loading" v-on:dblclick="clickcanvas($event,3)"></canvas>
-                                </div>
-                            </el-tab-pane>
-                        </el-tabs>
-                        <div>
-                            <canvas v-show="chosencanvas=='first'" ref="partoflinevmaf" v-on:dblclick="clickselected($event)"></canvas>
-                        </div>
-                        <div>
-                            <canvas v-show="chosencanvas=='second'" ref="partoflinepsnr" v-on:dblclick="clickselected($event)"></canvas>
-                        </div>
-                        <div>
-                            <canvas v-show="chosencanvas=='third'" ref="partoflinessim" v-on:dblclick="clickselected($event)"></canvas>
-                        </div>
-                        </div>
+              <el-tabs v-model="chosencanvas">
+                <el-tab-pane
+                  label="VMAF"
+                  name="first"
+                >
+                  <!-- <span style="float:right;margin-top:2px;font-size:22px"> /25</span> -->
+                  <el-tooltip
+                    effect="dark"
+                    content="select fps"
+                    placement="top"
+                  >
+                    <el-input-number
+                      v-show="selectnumber==true"
+                      v-model="fps"
+                      @change="changefps"
+                      :min="1"
+                      :max="30"
+                      size="mini"
+                      style="float:right"
+                      label="fps"
+                    ></el-input-number>
+                  </el-tooltip>
+                  <span
+                    v-show="selectnumber==true"
+                    style="float:right;margin-top:2px;font-size:22px"
+                  > / </span>
+                  <el-tooltip
+                    class="item"
+                    effect="dark"
+                    content="select subsample"
+                    placement="top"
+                  >
+                    <el-input-number
+                      v-show="selectnumber==true"
+                      v-model="nsubsample"
+                      @change="changesubsample"
+                      :min="1"
+                      :max="25"
+                      size="mini"
+                      style="float:right"
+                      label="nsubsample"
+                    ></el-input-number>
+                  </el-tooltip>
+                  <div ref="vmafdiv">
+                    <canvas
+                      ref="vmafline"
+                      v-loading="loadcanvas"
+                      element-loading-text="loading"
+                      element-loading-spinner="el-icon-loading"
+                      v-on:dblclick="clickcanvas($event,0)"
+                    ></canvas>
+                  </div>
+                  <br /><br />
+                  <el-button-group
+                    v-if="selectedbutton==true"
+                    style="margin-left:208px"
+                  >
+                    <el-button
+                      type="primary"
+                      icon="el-icon-arrow-left"
+                      v-on:click="previous(0)"
+                      plain
+                    >previous page</el-button>
+                    <el-button
+                      type="primary"
+                      v-on:click="next(0)"
+                      plain
+                    >next page<i class="el-icon-arrow-right el-icon--right"></i></el-button>
+                  </el-button-group>
+                  <el-button-group
+                    v-if="selectedbutton==true"
+                    style="margin-left:41px"
+                  >
+                    <el-button
+                      type="primary"
+                      icon="el-icon-arrow-left"
+                      v-on:click="previouspoint(0)"
+                      plain
+                    >previous frame</el-button>
+                    <el-button
+                      type="primary"
+                      v-on:click="nextpoint(0)"
+                      plain
+                    >next frame<i class="el-icon-arrow-right el-icon--right"></i></el-button>
+                  </el-button-group>
+                  <br /><br />
+                </el-tab-pane>
+                <el-tab-pane
+                  label="PSNR"
+                  name="second"
+                >
+                  <div ref="psnrdiv">
+                    <canvas
+                      ref="psnrline"
+                      v-loading="loadcanvas"
+                      element-loading-text="loading"
+                      element-loading-spinner="el-icon-loading"
+                      v-on:dblclick="clickcanvas($event,1)"
+                    ></canvas>
+                  </div>
+                </el-tab-pane>
+                <el-tab-pane
+                  label="SSIM"
+                  name="third"
+                >
+                  <div ref="ssimdiv">
+                    <canvas
+                      ref="ssimline"
+                      v-loading="loadcanvas"
+                      element-loading-text="loading"
+                      element-loading-spinner="el-icon-loading"
+                      v-on:dblclick="clickcanvas($event,2)"
+                    ></canvas>
+                  </div>
+                </el-tab-pane>
+                <el-tab-pane
+                  label="MS-SSIM"
+                  name="fourth"
+                >
+                  <div ref="msssimdiv">
+                    <canvas
+                      ref="msssimline"
+                      v-loading="loadcanvas"
+                      element-loading-text="loading"
+                      element-loading-spinner="el-icon-loading"
+                      v-on:dblclick="clickcanvas($event,3)"
+                    ></canvas>
+                  </div>
+                </el-tab-pane>
+              </el-tabs>
+              <div>
+                <canvas
+                  v-show="chosencanvas=='first'"
+                  ref="partoflinevmaf"
+                  v-on:dblclick="clickselected($event)"
+                ></canvas>
+              </div>
+              <div>
+                <canvas
+                  v-show="chosencanvas=='second'"
+                  ref="partoflinepsnr"
+                  v-on:dblclick="clickselected($event)"
+                ></canvas>
+              </div>
+              <div>
+                <canvas
+                  v-show="chosencanvas=='third'"
+                  ref="partoflinessim"
+                  v-on:dblclick="clickselected($event)"
+                ></canvas>
+              </div>
+            </div>
 
-                <!-- end of menuselected==3 Compare Videos -->
+            <!-- end of menuselected==3 Compare Videos -->
 
-                <!-- menuselected==4 Calculate VMAF -->
-                    <!-- <p v-show="menuselected==4" class="Compare">Calculate VMAF</p> -->
-                    <div style="margin-left:20px;margin-right:15px" v-show="menuselected==4">
-                        <el-tabs v-model="caltab" @tab-click="calctabclick(caltab)">
-                            <el-tab-pane label="New Task" style="width:1000px" name="new">
-                                <br/>
-                                <span style="margin-left:33px;margin-right:8px">Source Video Path:</span>
-                                <el-input id="sourcevideoref" style="width:600px;margin-right:10px" placeholder="Choose source video" prefix-icon="el-icon-edit" v-model="sourcevideo"></el-input>
-                                <el-button plain ref="choosesource" v-on:click="choosesourcevideo" >{{sourcechoosestate}}</el-button>
-                                <div v-show="divSourceVisible==true" style="margin-left:50px;margin-top:20px">
-                                    <iframe ref="sourceiframe" name="sourceiframe" width="820px" height="600px" src=""></iframe>
-                                </div>
-                                
-                                <br/>
-                                <br/>
-                                <span style="margin-right:8px">Transcoded Video Path:</span>
-                                <el-input id="transcodedvideoref" style="width:600px;margin-right:10px" placeholder="Choose transcoded video" prefix-icon="el-icon-edit" v-model="transcodedvideo"></el-input>
-                                <el-button plain ref="choosetranscoded" v-on:click="choosetranscodedvideo" >{{transcodedchoosestate}}</el-button>
-                                <div v-show="divTranscodedVisible==true" style="margin-left:50px;margin-top:20px">
-                                    <iframe ref="transcodediframe" name="transcodediframe" width="820px" height="600px" src=""></iframe>
-                                </div>
-                                <br/>
-                                <br/>
-                                <span style="margin-left:62px;margin-right:8px">Ref Scan Type:</span>
-                                <el-switch v-model="reftype" active-text="interlaced" inactive-text="progressive"></el-switch>
-                                <br/>
-                                <br/>
-                                <span style="margin-left:63px;margin-right:8px">Dis Scan Type:</span>
-                                <el-switch v-model="distype" active-text="interlaced" inactive-text="progressive"></el-switch>
-                                <br/>
-                                <br/>
-                                <span style="margin-left:123px;margin-right:8px">Model:</span>
-                                <el-switch v-model="model" active-text="phone" inactive-text="tv"></el-switch>
-                                <br/>
-                                <br/>
-                                <span style="margin-left:70px;margin-right:8px">Ref Start End:</span>
-                                <el-input style="width:600px;margin-right:10px" placeholder="start1,end1;start2,end2;...;startn,endn" prefix-icon="el-icon-edit" v-model="refse"></el-input>
-                                <el-upload :action='importsrc' :show-file-list="false" style="float:right;margin-right:113px"  :on-success="uploadmetadatajson" :file-list="filelist">
-                                    <el-button plain  ref="uploadmetadata" >Upload</el-button>
-                                </el-upload>
-                                <!-- <el-button plain ref="uploadmetadata" v-on:click="uploadmetadatajson" >{{uploadstate}}</el-button> -->
-                                <!-- <div v-show="divUploadVisible==true" style="margin-left:50px;margin-top:20px">
+            <!-- menuselected==4 Calculate VMAF -->
+            <!-- <p v-show="menuselected==4" class="Compare">Calculate VMAF</p> -->
+            <div
+              style="margin-left:20px;margin-right:15px"
+              v-show="menuselected==4"
+            >
+              <el-tabs
+                v-model="caltab"
+                @tab-click="calctabclick(caltab)"
+              >
+                <el-tab-pane
+                  label="New Task"
+                  style="width:1000px"
+                  name="new"
+                >
+                  <br />
+                  <span style="margin-left:33px;margin-right:8px">Source Video Path:</span>
+                  <el-input
+                    id="sourcevideoref"
+                    style="width:600px;margin-right:10px"
+                    placeholder="Choose source video"
+                    prefix-icon="el-icon-edit"
+                    v-model="sourcevideo"
+                  ></el-input>
+                  <el-button
+                    plain
+                    ref="choosesource"
+                    v-on:click="choosesourcevideo"
+                  >{{sourcechoosestate}}</el-button>
+                  <div
+                    v-show="divSourceVisible==true"
+                    style="margin-left:50px;margin-top:20px"
+                  >
+                    <iframe
+                      ref="sourceiframe"
+                      name="sourceiframe"
+                      width="820px"
+                      height="600px"
+                      src=""
+                    ></iframe>
+                  </div>
+
+                  <br />
+                  <br />
+                  <span style="margin-right:8px">Transcoded Video Path:</span>
+                  <el-input
+                    id="transcodedvideoref"
+                    style="width:600px;margin-right:10px"
+                    placeholder="Choose transcoded video"
+                    prefix-icon="el-icon-edit"
+                    v-model="transcodedvideo"
+                  ></el-input>
+                  <el-button
+                    plain
+                    ref="choosetranscoded"
+                    v-on:click="choosetranscodedvideo"
+                  >{{transcodedchoosestate}}</el-button>
+                  <div
+                    v-show="divTranscodedVisible==true"
+                    style="margin-left:50px;margin-top:20px"
+                  >
+                    <iframe
+                      ref="transcodediframe"
+                      name="transcodediframe"
+                      width="820px"
+                      height="600px"
+                      src=""
+                    ></iframe>
+                  </div>
+                  <br />
+                  <br />
+                  <span style="margin-left:62px;margin-right:8px">Ref Scan Type:</span>
+                  <el-switch
+                    v-model="reftype"
+                    active-text="interlaced"
+                    inactive-text="progressive"
+                  ></el-switch>
+                  <br />
+                  <br />
+                  <span style="margin-left:63px;margin-right:8px">Dis Scan Type:</span>
+                  <el-switch
+                    v-model="distype"
+                    active-text="interlaced"
+                    inactive-text="progressive"
+                  ></el-switch>
+                  <br />
+                  <br />
+                  <span style="margin-left:123px;margin-right:8px">Model:</span>
+                  <el-switch
+                    v-model="model"
+                    active-text="phone"
+                    inactive-text="tv"
+                  ></el-switch>
+                  <br />
+                  <br />
+                  <span style="margin-left:70px;margin-right:8px">Ref Start End:</span>
+                  <el-input
+                    style="width:600px;margin-right:10px"
+                    placeholder="start1,end1;start2,end2;...;startn,endn"
+                    prefix-icon="el-icon-edit"
+                    v-model="refse"
+                  ></el-input>
+                  <el-upload
+                    :action='importsrc'
+                    :show-file-list="false"
+                    style="float:right;margin-right:113px"
+                    :on-success="uploadmetadatajson"
+                    :file-list="filelist"
+                  >
+                    <el-button
+                      plain
+                      ref="uploadmetadata"
+                    >Upload</el-button>
+                  </el-upload>
+                  <!-- <el-button plain ref="uploadmetadata" v-on:click="uploadmetadatajson" >{{uploadstate}}</el-button> -->
+                  <!-- <div v-show="divUploadVisible==true" style="margin-left:50px;margin-top:20px">
                                     <iframe ref="uploadiframe" name="uploadiframe" width="820px" height="600px" :src="uploadsrc"></iframe>
                                 </div> -->
-                                <br/>
-                                <br/>
-                                <span style="margin-left:71px;margin-right:8px">Dis Start End:</span>
-                                <el-input style="width:600px;margin-right:10px" placeholder="start1,end1;start2,end2;...;startn,endn" prefix-icon="el-icon-edit" v-model="disse"></el-input>
-                                <br/>
-                                <br/>
-                                <span style="margin-left:85px;margin-right:8px">Subsample:</span>
-                                <el-input style="width:600px;margin-right:10px" placeholder="default:25" prefix-icon="el-icon-edit" v-model="subsample"></el-input>
-                                <br/>
-                                <br/>
-                                <br/>
-                                <el-button style="float:right;margin-right:60px" v-on:click="calculatevmaf" plain >Calculate</el-button>
-                            </el-tab-pane>
-                            <el-tab-pane label="Running Tasks" name="running">
-                                <el-button type="text" style="float:right;margin-right:14px" icon="el-icon-refresh" @click="calctabclick('running')">Refresh</el-button>
-                                <el-table :data="calcdata.slice((runningpage-1)*20,runningpage*20)" border style="width:1000px;margin-left:10px">
-                                    <el-table-column prop="srcvideo" label="Source Video" width="320px"></el-table-column>
-                                    <el-table-column prop="tranvideo" label="Transcoded Video" width="420px"></el-table-column>
-                                    <el-table-column prop="createdat" label="Created Time" width="165px"></el-table-column>
-                                    <el-table-column label="Action" width="94px">
-                                        <template slot-scope="scope">
-                                            <el-button @click="showlog(scope.row.tranvideo)" type="text" size="small">show vmaflog</el-button>
-                                        </template>
-                                    </el-table-column>
-                                </el-table>
-                                </br>
-                                <div align="center">
-                                    <el-pagination @current-change="changerunningpage" :current-page="runningpage" :page-size="20" layout="prev, pager, next, jumper" :total="calcdata.length">
-                                    </el-pagination>
-                                </div>
-                            </el-tab-pane>
-                            <el-tab-pane label="Completed Tasks" name="completed">
-                                <el-button type="text" style="float:right;margin-right:14refreshpx" icon="el-icon-delete" @click="deletehistory">Delete All</el-button>
-                                <el-table :data="hisdata.slice((historypage-1)*20,historypage*20)" border style="width:1000px;margin-left:10px">
-                                    <el-table-column prop="srcvideo" label="Source Video" width="330px"></el-table-column>
-                                    <el-table-column prop="tranvideo" label="Transcoded Video" width="364px"></el-table-column>
-                                    <el-table-column prop="createdat" label="Created Time" width="165px"></el-table-column>
-                                    <el-table-column label="Action" width="140px">
-                                        <template slot-scope="scope">
-                                            <el-button @click="showlog(scope.row.tranvideo)" type="text" size="small">logfile</el-button>
-                                            <el-button @click="deleteone(scope.row.tranvideo)" type="text" size="small">delete</el-button>
-                                        </template>
-                                    </el-table-column>
-                                </el-table>
-                                </br>
-                                <div align="center">
-                                    <el-pagination @current-change="changehistorypage" :current-page="historypage" :page-size="20" layout="prev, pager, next, jumper" :total="hisdata.length">
-                                    </el-pagination>
-                                </div>
-                            </el-tab-pane>
-                        </el-tabs>
-                    </div>
-                <!-- end of menuselected==4 Calculate VMAF -->
+                  <br />
+                  <br />
+                  <span style="margin-left:71px;margin-right:8px">Dis Start End:</span>
+                  <el-input
+                    style="width:600px;margin-right:10px"
+                    placeholder="start1,end1;start2,end2;...;startn,endn"
+                    prefix-icon="el-icon-edit"
+                    v-model="disse"
+                  ></el-input>
+                  <br />
+                  <br />
+                  <span style="margin-left:85px;margin-right:8px">Subsample:</span>
+                  <el-input
+                    style="width:600px;margin-right:10px"
+                    placeholder="default:25"
+                    prefix-icon="el-icon-edit"
+                    v-model="subsample"
+                  ></el-input>
+                  <br />
+                  <br />
+                  <br />
+                  <el-button
+                    style="float:right;margin-right:60px"
+                    v-on:click="calculatevmaf"
+                    plain
+                  >Calculate</el-button>
+                </el-tab-pane>
+                <el-tab-pane
+                  label="Running Tasks"
+                  name="running"
+                >
+                  <el-button
+                    type="text"
+                    style="float:right;margin-right:14px"
+                    icon="el-icon-refresh"
+                    @click="calctabclick('running')"
+                  >Refresh</el-button>
+                  <el-table
+                    :data="calcdata.slice((runningpage-1)*20,runningpage*20)"
+                    border
+                    style="width:1000px;margin-left:10px"
+                  >
+                    <el-table-column
+                      prop="srcvideo"
+                      label="Source Video"
+                      width="320px"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="tranvideo"
+                      label="Transcoded Video"
+                      width="420px"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="createdat"
+                      label="Created Time"
+                      width="165px"
+                    ></el-table-column>
+                    <el-table-column
+                      label="Action"
+                      width="94px"
+                    >
+                      <template slot-scope="scope">
+                        <el-button
+                          @click="showlog(scope.row.tranvideo)"
+                          type="text"
+                          size="small"
+                        >show vmaflog</el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                  </br>
+                  <div align="center">
+                    <el-pagination
+                      @current-change="changerunningpage"
+                      :current-page="runningpage"
+                      :page-size="20"
+                      layout="prev, pager, next, jumper"
+                      :total="calcdata.length"
+                    >
+                    </el-pagination>
+                  </div>
+                </el-tab-pane>
+                <el-tab-pane
+                  label="Completed Tasks"
+                  name="completed"
+                >
+                  <el-button
+                    type="text"
+                    style="float:right;margin-right:14refreshpx"
+                    icon="el-icon-delete"
+                    @click="deletehistory"
+                  >Delete All</el-button>
+                  <el-table
+                    :data="hisdata.slice((historypage-1)*20,historypage*20)"
+                    border
+                    style="width:1000px;margin-left:10px"
+                  >
+                    <el-table-column
+                      prop="srcvideo"
+                      label="Source Video"
+                      width="330px"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="tranvideo"
+                      label="Transcoded Video"
+                      width="364px"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="createdat"
+                      label="Created Time"
+                      width="165px"
+                    ></el-table-column>
+                    <el-table-column
+                      label="Action"
+                      width="140px"
+                    >
+                      <template slot-scope="scope">
+                        <el-button
+                          @click="showlog(scope.row.tranvideo)"
+                          type="text"
+                          size="small"
+                        >logfile</el-button>
+                        <el-button
+                          @click="deleteone(scope.row.tranvideo)"
+                          type="text"
+                          size="small"
+                        >delete</el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                  </br>
+                  <div align="center">
+                    <el-pagination
+                      @current-change="changehistorypage"
+                      :current-page="historypage"
+                      :page-size="20"
+                      layout="prev, pager, next, jumper"
+                      :total="hisdata.length"
+                    >
+                    </el-pagination>
+                  </div>
+                </el-tab-pane>
+              </el-tabs>
+            </div>
+            <!-- end of menuselected==4 Calculate VMAF -->
 
-                <!-- menuselected==5 Video Statistics -->
-                    <div style="margin-left:20px;margin-right:15px" v-show="menuselected==5">
-                        <el-tabs v-model="datatab" @tab-click="">
-                            <el-tab-pane label="User Tag" name="new">
-                                <br/>
-                                <span style="margin-left:57px;margin-right:8px">show:</span>
-                                <el-select v-model="selectedshow" multiple filterable style="width:800px" placeholder="choose show name">
-                                    <el-option v-for="item in shows" :key="item" :label="item" :value="item"></el-option>
-                                </el-select>
-                                <br/>
-                                <br/>
-                                <!-- <span style="margin-left:57px;margin-right:8px">show:</span>
+            <!-- menuselected==5 Video Statistics -->
+            <div
+              style="margin-left:20px;margin-right:15px"
+              v-show="menuselected==5"
+            >
+              <el-tabs
+                v-model="datatab"
+                @tab-click=""
+              >
+                <el-tab-pane
+                  label="User Tag"
+                  name="new"
+                >
+                  <br />
+                  <span style="margin-left:57px;margin-right:8px">show:</span>
+                  <el-select
+                    v-model="selectedshow"
+                    multiple
+                    filterable
+                    style="width:800px"
+                    placeholder="choose show name"
+                  >
+                    <el-option
+                      v-for="item in shows"
+                      :key="item"
+                      :label="item"
+                      :value="item"
+                    ></el-option>
+                  </el-select>
+                  <br />
+                  <br />
+                  <!-- <span style="margin-left:57px;margin-right:8px">show:</span>
                                 <el-autocomplete class="inline-input" style="width:800px" v-model="inputedshow" :fetch-suggestiona="QuerySearch" placeholder="Please input shwo name" :trigger-on-focus="false"></el-autocomplete>
                                 <br/>
                                 <br/> -->
-                                <span style="margin-left:54px;margin-right:8px">genre:</span>
-                                <el-select v-model="selectedgenre" multiple filterable style="width:800px" placeholder="choose genre name">
-                                    <el-option v-for="item in genres" :key="item" :label="item" :value="item"></el-option>
-                                </el-select>
-                                <br/>
-                                <br/>
-                                <span style="margin-left:40px;margin-right:8px">channel:</span>
-                                <el-select v-model="selectedchannel" multiple filterable style="width:800px" placeholder="choose channel name">
-                                    <el-option v-for="item in channels" :key="item" :label="item" :value="item"></el-option>
-                                </el-select>
-                                <br/>
-                                <br/>
-                                <span style="margin-left:23px;margin-right:8px">video type:</span>
-                                <el-select v-model="selectedtype" multiple filterable style="width:800px" placeholder="choose video type">
-                                    <el-option v-for="item in types" :key="item" :label="item" :value="item"></el-option>
-                                </el-select>
-                                <br/>
-                                <br/>
-                                <span style="margin-left:10px;margin-right:8px">video height:</span>
-                                <el-select v-model="selectedheight" multiple filterable style="width:800px" placeholder="choose video height">
-                                    <el-option v-for="item in heights" :key="item" :label="item" :value="item"></el-option>
-                                </el-select>
-                                <br/>
-                                <br/>
-                                <br/>
-                                <el-button style="float:right;margin-right:40px" v-on:click="searchvideodata" plain >Search</el-button>
-                                <br/>
-                                <br/>
-                                <br/>
-                                <el-table :data="usertagdata" border style="width:1000px">
-                                    <!-- <el-table-column prop="name" label="tag name" width="100"></el-table-column> -->
-                                    <el-table-column fixed label="name" width="200">
-                                        <!-- <template slot-scope="scope">
+                  <span style="margin-left:54px;margin-right:8px">genre:</span>
+                  <el-select
+                    v-model="selectedgenre"
+                    multiple
+                    filterable
+                    style="width:800px"
+                    placeholder="choose genre name"
+                  >
+                    <el-option
+                      v-for="item in genres"
+                      :key="item"
+                      :label="item"
+                      :value="item"
+                    ></el-option>
+                  </el-select>
+                  <br />
+                  <br />
+                  <span style="margin-left:40px;margin-right:8px">channel:</span>
+                  <el-select
+                    v-model="selectedchannel"
+                    multiple
+                    filterable
+                    style="width:800px"
+                    placeholder="choose channel name"
+                  >
+                    <el-option
+                      v-for="item in channels"
+                      :key="item"
+                      :label="item"
+                      :value="item"
+                    ></el-option>
+                  </el-select>
+                  <br />
+                  <br />
+                  <span style="margin-left:23px;margin-right:8px">video type:</span>
+                  <el-select
+                    v-model="selectedtype"
+                    multiple
+                    filterable
+                    style="width:800px"
+                    placeholder="choose video type"
+                  >
+                    <el-option
+                      v-for="item in types"
+                      :key="item"
+                      :label="item"
+                      :value="item"
+                    ></el-option>
+                  </el-select>
+                  <br />
+                  <br />
+                  <span style="margin-left:10px;margin-right:8px">video height:</span>
+                  <el-select
+                    v-model="selectedheight"
+                    multiple
+                    filterable
+                    style="width:800px"
+                    placeholder="choose video height"
+                  >
+                    <el-option
+                      v-for="item in heights"
+                      :key="item"
+                      :label="item"
+                      :value="item"
+                    ></el-option>
+                  </el-select>
+                  <br />
+                  <br />
+                  <br />
+                  <el-button
+                    style="float:right;margin-right:40px"
+                    v-on:click="searchvideodata"
+                    plain
+                  >Search</el-button>
+                  <br />
+                  <br />
+                  <br />
+                  <el-table
+                    :data="usertagdata"
+                    border
+                    style="width:1000px"
+                  >
+                    <!-- <el-table-column prop="name" label="tag name" width="100"></el-table-column> -->
+                    <el-table-column
+                      fixed
+                      label="name"
+                      width="200"
+                    >
+                      <!-- <template slot-scope="scope">
                                             <el-radio class="radio" v-model="tagradio" :label="scope.row.name" v-on:click.native.prevent="clicktagradio(scope.row.id,scope.row.name)"></el-radio>
                                         </template> -->
-                                        <template slot-scope="scope">
-                                            <el-checkbox v-model="checkedtag" :label="scope.row.name"></el-checkbox>
-                                        </template>
-                                    </el-table-column>
-                                    <el-table-column prop="show" label="show type" width="200"></el-table-column>
-                                    <el-table-column prop="genre" label="genre type" width="200"></el-table-column>
-                                    <el-table-column prop="channel" label="channel type" width="200"></el-table-column>
-                                    <el-table-column prop="type" label="video type" width="200"></el-table-column>
-                                    <el-table-column prop="height" label="height" width="200"></el-table-column>
-                                    <el-table-column label="action" fixed="right" width="117">
-                                        <template slot-scope="scope">
-                                            <el-button @click="deletetag(scope.row.id)" type="text" size="small">delete</el-button>
-                                        </template>
-                                    </el-table-column>
-                                </el-table>
-                                <br/>
-                                <el-button style="float:right;margin-right:40px" v-on:click="Visualizedata" plain >Visualize</el-button>
-                            </el-tab-pane>
-                            <el-tab-pane label="Visualization" name="visualize">
-                                <div><br/></div>
-                                <div v-show="drawvis" style="width:430px;height:320px;float:left">
-                                    <p style="font-size:20px;font-family:'Helvetica Neue';font-weight:bold" align="center">vmaf score</p>
-                                    <div id="vmafechart" style="width:430px;height:270px"></div>
-                                </div>
-                                <div style="width:50px;height:300px;float:left"></div>
-                                <div v-show="drawvis" style="width:430px;height:320px;float:left">
-                                    <p style="font-size:20px;font-family:'Helvetica Neue';font-weight:bold" align="center">ssim score</p>
-                                    <div id="ssimechart" style="width:430px;height:270px"></div>
-                                </div>
-                                <div><br/></div>
-                                <div v-show="drawvis" style="width:430px;float:left">
-                                    <p style="font-size:20px;font-family:'Helvetica Neue';font-weight:bold" align="center">peak bitrate</p>
-                                    <el-table :data="peakdata" border>
-                                        <el-table-column label="Tag Name" prop="tagname" width="128"></el-table-column>
-                                        <el-table-column label="Mean" prop="mean" width="100"></el-table-column>
-                                        <el-table-column label="Min" prop="min" width="100"></el-table-column>
-                                        <el-table-column label="Max" prop="max" width="100"></el-table-column>
-                                    </el-table>
-                                </div>
-                                <div style="width:50px;height:300px;float:left"></div>
-                                <div v-show="drawvis" style="width:430px;float:left">
-                                    <p style="font-size:20px;font-family:'Helvetica Neue';font-weight:bold" align="center">average bitrate</p>
-                                    <el-table :data="avedata" border>
-                                        <el-table-column label="Tag Name" prop="tagname" width="128"></el-table-column>
-                                        <el-table-column label="Mean" prop="mean" width="100"></el-table-column>
-                                        <el-table-column label="Min" prop="min" width="100"></el-table-column>
-                                        <el-table-column label="Max" prop="max" width="100"></el-table-column>
-                                    </el-table>
-                                </div>
-                                <div><br/></div>
-                                <div v-show="drawvis" style="width:430px;height:320px;float:left">
-                                    <p style="font-size:20px;font-family:'Helvetica Neue';font-weight:bold" align="center">video number</p>
-                                    <div id="numberechart" style="width:430px;height:270px"></div>
-                                </div>
-                            </el-tab-pane>
-                            <el-tab-pane label="Statistics" name="statistics">
-                                <el-button type="text" style="float:right;margin-right:14px" icon="el-icon-refresh" @click="refreshstatistic()">Refresh</el-button>
-                                <el-table :data="statisticdata" border style="width:1000px">
-                                    <el-table-column prop="aspect" label="aspect" width="110"></el-table-column>
-                                    <el-table-column prop="names" label="names" width="800"></el-table-column>
-                                    <el-table-column prop="count" label="count" width="88" ></el-table-column>
-                                </el-table>
-                            </el-tab-pane>
-                        </el-tabs>
-                    </div>
-                <!-- end of menuselected==5 Video Statistics -->
+                      <template slot-scope="scope">
+                        <el-checkbox
+                          v-model="checkedtag"
+                          :label="scope.row.name"
+                        ></el-checkbox>
+                      </template>
+                    </el-table-column>
+                    <el-table-column
+                      prop="show"
+                      label="show type"
+                      width="200"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="genre"
+                      label="genre type"
+                      width="200"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="channel"
+                      label="channel type"
+                      width="200"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="type"
+                      label="video type"
+                      width="200"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="height"
+                      label="height"
+                      width="200"
+                    ></el-table-column>
+                    <el-table-column
+                      label="action"
+                      fixed="right"
+                      width="117"
+                    >
+                      <template slot-scope="scope">
+                        <el-button
+                          @click="deletetag(scope.row.id)"
+                          type="text"
+                          size="small"
+                        >delete</el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                  <br />
+                  <el-button
+                    style="float:right;margin-right:40px"
+                    v-on:click="Visualizedata"
+                    plain
+                  >Visualize</el-button>
+                </el-tab-pane>
+                <el-tab-pane
+                  label="Visualization"
+                  name="visualize"
+                >
+                  <div><br /></div>
+                  <div
+                    v-show="drawvis"
+                    style="width:430px;height:320px;float:left"
+                  >
+                    <p
+                      style="font-size:20px;font-family:'Helvetica Neue';font-weight:bold"
+                      align="center"
+                    >vmaf score</p>
+                    <div
+                      id="vmafechart"
+                      style="width:430px;height:270px"
+                    ></div>
+                  </div>
+                  <div style="width:50px;height:300px;float:left"></div>
+                  <div
+                    v-show="drawvis"
+                    style="width:430px;height:320px;float:left"
+                  >
+                    <p
+                      style="font-size:20px;font-family:'Helvetica Neue';font-weight:bold"
+                      align="center"
+                    >ssim score</p>
+                    <div
+                      id="ssimechart"
+                      style="width:430px;height:270px"
+                    ></div>
+                  </div>
+                  <div><br /></div>
+                  <div
+                    v-show="drawvis"
+                    style="width:430px;float:left"
+                  >
+                    <p
+                      style="font-size:20px;font-family:'Helvetica Neue';font-weight:bold"
+                      align="center"
+                    >peak bitrate</p>
+                    <el-table
+                      :data="peakdata"
+                      border
+                    >
+                      <el-table-column
+                        label="Tag Name"
+                        prop="tagname"
+                        width="128"
+                      ></el-table-column>
+                      <el-table-column
+                        label="Mean"
+                        prop="mean"
+                        width="100"
+                      ></el-table-column>
+                      <el-table-column
+                        label="Min"
+                        prop="min"
+                        width="100"
+                      ></el-table-column>
+                      <el-table-column
+                        label="Max"
+                        prop="max"
+                        width="100"
+                      ></el-table-column>
+                    </el-table>
+                  </div>
+                  <div style="width:50px;height:300px;float:left"></div>
+                  <div
+                    v-show="drawvis"
+                    style="width:430px;float:left"
+                  >
+                    <p
+                      style="font-size:20px;font-family:'Helvetica Neue';font-weight:bold"
+                      align="center"
+                    >average bitrate</p>
+                    <el-table
+                      :data="avedata"
+                      border
+                    >
+                      <el-table-column
+                        label="Tag Name"
+                        prop="tagname"
+                        width="128"
+                      ></el-table-column>
+                      <el-table-column
+                        label="Mean"
+                        prop="mean"
+                        width="100"
+                      ></el-table-column>
+                      <el-table-column
+                        label="Min"
+                        prop="min"
+                        width="100"
+                      ></el-table-column>
+                      <el-table-column
+                        label="Max"
+                        prop="max"
+                        width="100"
+                      ></el-table-column>
+                    </el-table>
+                  </div>
+                  <div><br /></div>
+                  <div
+                    v-show="drawvis"
+                    style="width:430px;height:320px;float:left"
+                  >
+                    <p
+                      style="font-size:20px;font-family:'Helvetica Neue';font-weight:bold"
+                      align="center"
+                    >video number</p>
+                    <div
+                      id="numberechart"
+                      style="width:430px;height:270px"
+                    ></div>
+                  </div>
+                </el-tab-pane>
+                <el-tab-pane
+                  label="Statistics"
+                  name="statistics"
+                >
+                  <el-button
+                    type="text"
+                    style="float:right;margin-right:14px"
+                    icon="el-icon-refresh"
+                    @click="refreshstatistic()"
+                  >Refresh</el-button>
+                  <el-table
+                    :data="statisticdata"
+                    border
+                    style="width:1000px"
+                  >
+                    <el-table-column
+                      prop="aspect"
+                      label="aspect"
+                      width="110"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="names"
+                      label="names"
+                      width="800"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="count"
+                      label="count"
+                      width="88"
+                    ></el-table-column>
+                  </el-table>
+                </el-tab-pane>
+              </el-tabs>
+            </div>
+            <!-- end of menuselected==5 Video Statistics -->
 
-
-                    <!-- <el-dialog ref="importtaskdialog"  title="Choose file to import" :visible.sync="importtaskdialog"  width="920px">
+            <!-- <el-dialog ref="importtaskdialog"  title="Choose file to import" :visible.sync="importtaskdialog"  width="920px">
                         <div style="margin-left:50px;margin-top:20px">
                             <iframe id="taskiframe" ref="taskiframe" name="taskiframe" width="785px" height="620px" :src="tasksrc"></iframe>
                             <br/><br/>
@@ -458,7 +1166,7 @@
                             <el-button style="margin-left:350px" @click="closetaskimport">Close</el-button>
                         </div>
                     </el-dialog> -->
-                    <!-- <el-dialog ref="importpresetdialog"  title="Choose file to import" :visible.sync="importpresetdialog"  width="920px">
+            <!-- <el-dialog ref="importpresetdialog"  title="Choose file to import" :visible.sync="importpresetdialog"  width="920px">
                         <div style="margin-left:50px;margin-top:20px">
                             <iframe id="presetiframe" ref="presetiframe" name="presetiframe" width="785px" height="620px" :src="presetsrc"></iframe>
                             <br/><br/>
@@ -467,106 +1175,323 @@
                         </div>
                     </el-dialog> -->
 
-
-                <!-- menuselected==6 Streaming Test -->   
-                    <div style="margin-left:20px;margin-right:15px" v-show="menuselected==6">
-                    <el-tabs v-model="streamingtab" @tab-click="clickstreamingtab">
-                        <el-tab-pane label="Bandwidth Preset" name="preset">
-                            <!-- <el-upload :action='uploadsrc' :on-success="uploadsucess" :file-list="filelist">
+            <!-- menuselected==6 Streaming Test -->
+            <div
+              style="margin-left:20px;margin-right:15px"
+              v-show="menuselected==6"
+            >
+              <el-tabs
+                v-model="streamingtab"
+                @tab-click="clickstreamingtab"
+              >
+                <el-tab-pane
+                  label="Bandwidth Preset"
+                  name="preset"
+                >
+                  <!-- <el-upload :action='uploadsrc' :on-success="uploadsucess" :file-list="filelist">
                                 <el-button>upload</el-button>
                             </el-upload> -->
-                            <el-checkbox v-model="presetall"  v-on:change="selectallpreset" style="float:left;margin-top:13px;margin-left:12px">Select All</el-checkbox>
-                            <!-- <el-radio v-model="presetall" v-on:change="selectallpreset" style="float:left;margin-top:13px;margin-left:12px" label="2">Select All</el-radio> -->
-                            <el-upload :action='importsrc' :show-file-list="false" style="float:right;margin-right:34px" :on-error="importpresetsucess" :on-success="importpresetsucess" :file-list="filelist">
-                                <el-button type="text"  icon="el-icon-upload2">Import</el-button>
-                            </el-upload>
-                            <!-- <el-button type="text" style="float:right;margin-right:34px" icon="el-icon-upload2" @click="importpreset">Import</el-button> -->
-                            <el-button type="text" style="float:right;margin-right:24px" icon="el-icon-download" @click="exportpreset">Export</el-button>
-                            <el-button type="text" style="float:right;margin-right:14px" icon="el-icon-circle-plus" @click="addpreset">New</el-button>
-                            <el-table :data="presetdata" border style="width:1030px">
-                                <el-table-column label="id" width="60">
-                                    <template slot-scope="scope">
-                                        <el-checkbox-group v-model="checkedpresets">
-                                            <el-checkbox :label="scope.row.id"></el-checkbox>
-                                        </el-checkbox-group>
-                                    </template>
-                                </el-table-column>
-                                <!-- <el-table-column prop="id" label="id" width="80"></el-table-column> -->
-                                <el-table-column prop="name" label="name" width="782"></el-table-column>
-                                <el-table-column label="action"  width="167">
-                                    <template slot-scope="scope">
-                                        <el-button @click="deletepreset(scope.row.id)" type="text" size="small">delete</el-button>
-                                        <el-button @click="editpreset(scope.row.id,scope.row.actual_bandwidth,scope.row.name)" type="text" size="small">edit</el-button>
-                                    </template>
-                                </el-table-column>
-                            </el-table>
-                        </el-tab-pane>
-                        <el-tab-pane label="Simulation Sample" name="sample">
-                            <el-button type="text" style="float:right;margin-right:14px" icon="el-icon-circle-plus" @click="addsample">New</el-button>
-                            <el-table :data="sampledata" border style="width:1030px">
-                                <el-table-column prop="id" label="id" width="80"></el-table-column>
-                                <el-table-column prop="name" label="name" width="199"></el-table-column>
-                                <el-table-column prop="content_stream" label="content stream" width="583"></el-table-column>
-                                <el-table-column label="action"  width="167">
-                                    <template slot-scope="scope">
-                                        <el-button @click="deletesample(scope.row.id)" type="text" size="small">delete</el-button>
-                                        <el-button @click="editsample(scope.row.id,scope.row.ad_breaks,scope.row.content_stream,scope.row.name)" type="text" size="small">edit</el-button>
-                                    </template>
-                                </el-table-column>
-                            </el-table>
-                        </el-tab-pane>
-                        <el-tab-pane label="Streaming Tasks" name="tasks">
-                            <el-checkbox v-model="taskall"  v-on:change="selectalltask" style="float:left;margin-top:13px;margin-left:12px">Select All</el-checkbox>
-                            <el-upload :action='importsrc' :show-file-list="false" style="float:right;margin-right:34px" :on-error="importtasksucess" :on-success="importtasksucess" :file-list="filelist">
-                                <el-button type="text"  icon="el-icon-upload2">Import</el-button>
-                                <!-- <el-button type="text"  icon="el-icon-upload2">Import</el-button> -->
-                            </el-upload>
-                            <!-- <el-button type="text" style="float:right;margin-right:44px" icon="el-icon-upload2" @click="importtask">Import</el-button> -->
-                            <el-button type="text" style="float:right;margin-right:34px" icon="el-icon-download" @click="exporttask">Export</el-button>
-                            <el-button type="text" style="float:right;margin-right:24px" icon="el-icon-picture" @click="visualizetasks">Visualization</el-button>
-                            <el-button type="text" style="float:right;margin-right:10px" icon="el-icon-tickets" @click="showsummary">Summary</el-button>
-                            <el-button type="text" style="float:right;margin-right:5px" icon="el-icon-circle-plus" @click="addtask">New</el-button>
-                            <input ref="importfile" type="file" name="importfile" style="display: none;" />
-                            <el-table :data="tasksdata" border style="width:1030px">
-                                <el-table-column label="id" width="60">
-                                    <template slot-scope="scope">
-                                        <el-checkbox-group v-model="checkedtasks">
-                                            <el-checkbox :label="scope.row.id"></el-checkbox>
-                                        </el-checkbox-group>
-                                    </template>
-                                </el-table-column>
-                                <!--<el-table-column prop="id" label="id" width="50"></el-table-column>-->
-                                <el-table-column prop="name" label="name" width="184"></el-table-column>
-                                <el-table-column prop="overall_time" label="overall time" width="105"></el-table-column>
-                                <el-table-column prop="content_stream" label="content stream" width="377"></el-table-column>
-                                <el-table-column label="action"  width="302">
-                                    <template slot-scope="scope">
-                                        <el-button @click="drawsinglechart(scope.row.id)" type="text" size="small">visualize</el-button>
-                                        <el-button @click="deletetask(scope.row.id)" type="text" size="small">delete</el-button>
-                                        <el-button @click="edittask(scope.row.id,scope.row.name,scope.row.preset_name,scope.row.sample_name,scope.row.platform_id)" type="text" size="small">edit</el-button>
-                                        <el-button @click="duplicatetask(scope.row.preset_name,scope.row.sample_name,scope.row.platform_id)" type="text" size="small">duplicate</el-button>
-                                        <el-button @click="showqr(scope.row.id)" type="text" icon="el-icon-view" size="small" circle>QR</el-button>
-                                    </template>
-                                </el-table-column>
-                            </el-table>
-                        </el-tab-pane>
-                        <el-tab-pane label="Task Set" name="set">
-                            <el-button type="text" style="float:right;margin-right:5px" icon="el-icon-circle-plus" @click="addtaskset">New</el-button>
-                            <el-table :data="taskset" border style="width:1030px">
-                                <el-table-column prop="id" label="id" width="60"></el-table-column>
-                                <el-table-column prop="name" label="name" width="284"></el-table-column>
-                                <el-table-column prop="start_id" label="start" width="204"></el-table-column>
-                                <el-table-column prop="end_id" label="end" width="204"></el-table-column>
-                                <el-table-column label="action" width="276">
-                                    <template slot-scope="scope">
-                                        <el-button @click="runtask(scope.row.rowid,scope.row.name)" type="text" size="small">run</el-button>
-                                        <el-button @click="tasksummary(scope.row.name)" type="text" size="small">summary</el-button>
-                                    </template>
-                                </el-table-column>
-                            </el-table>
-                        </el-tab-pane>
-                        <el-tab-pane label="Visualization" name="visualization">
-                        <!--
+                  <el-checkbox
+                    v-model="presetall"
+                    v-on:change="selectallpreset"
+                    style="float:left;margin-top:13px;margin-left:12px"
+                  >Select All</el-checkbox>
+                  <!-- <el-radio v-model="presetall" v-on:change="selectallpreset" style="float:left;margin-top:13px;margin-left:12px" label="2">Select All</el-radio> -->
+                  <el-upload
+                    :action='importsrc'
+                    :show-file-list="false"
+                    style="float:right;margin-right:34px"
+                    :on-error="importpresetsucess"
+                    :on-success="importpresetsucess"
+                    :file-list="filelist"
+                  >
+                    <el-button
+                      type="text"
+                      icon="el-icon-upload2"
+                    >Import</el-button>
+                  </el-upload>
+                  <!-- <el-button type="text" style="float:right;margin-right:34px" icon="el-icon-upload2" @click="importpreset">Import</el-button> -->
+                  <el-button
+                    type="text"
+                    style="float:right;margin-right:24px"
+                    icon="el-icon-download"
+                    @click="exportpreset"
+                  >Export</el-button>
+                  <el-button
+                    type="text"
+                    style="float:right;margin-right:14px"
+                    icon="el-icon-circle-plus"
+                    @click="addpreset"
+                  >New</el-button>
+                  <el-table
+                    :data="presetdata"
+                    border
+                    style="width:1030px"
+                  >
+                    <el-table-column
+                      label="id"
+                      width="60"
+                    >
+                      <template slot-scope="scope">
+                        <el-checkbox-group v-model="checkedpresets">
+                          <el-checkbox :label="scope.row.id"></el-checkbox>
+                        </el-checkbox-group>
+                      </template>
+                    </el-table-column>
+                    <!-- <el-table-column prop="id" label="id" width="80"></el-table-column> -->
+                    <el-table-column
+                      prop="name"
+                      label="name"
+                      width="782"
+                    ></el-table-column>
+                    <el-table-column
+                      label="action"
+                      width="167"
+                    >
+                      <template slot-scope="scope">
+                        <el-button
+                          @click="deletepreset(scope.row.id)"
+                          type="text"
+                          size="small"
+                        >delete</el-button>
+                        <el-button
+                          @click="editpreset(scope.row.id,scope.row.actual_bandwidth,scope.row.name)"
+                          type="text"
+                          size="small"
+                        >edit</el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                </el-tab-pane>
+                <el-tab-pane
+                  label="Simulation Sample"
+                  name="sample"
+                >
+                  <el-button
+                    type="text"
+                    style="float:right;margin-right:14px"
+                    icon="el-icon-circle-plus"
+                    @click="addsample"
+                  >New</el-button>
+                  <el-table
+                    :data="sampledata"
+                    border
+                    style="width:1030px"
+                  >
+                    <el-table-column
+                      prop="id"
+                      label="id"
+                      width="80"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="name"
+                      label="name"
+                      width="199"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="content_stream"
+                      label="content stream"
+                      width="583"
+                    ></el-table-column>
+                    <el-table-column
+                      label="action"
+                      width="167"
+                    >
+                      <template slot-scope="scope">
+                        <el-button
+                          @click="deletesample(scope.row.id)"
+                          type="text"
+                          size="small"
+                        >delete</el-button>
+                        <el-button
+                          @click="editsample(scope.row.id,scope.row.ad_breaks,scope.row.content_stream,scope.row.name)"
+                          type="text"
+                          size="small"
+                        >edit</el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                </el-tab-pane>
+                <el-tab-pane
+                  label="Streaming Tasks"
+                  name="tasks"
+                >
+                  <el-checkbox
+                    v-model="taskall"
+                    v-on:change="selectalltask"
+                    style="float:left;margin-top:13px;margin-left:12px"
+                  >Select All</el-checkbox>
+                  <el-upload
+                    :action='importsrc'
+                    :show-file-list="false"
+                    style="float:right;margin-right:34px"
+                    :on-error="importtasksucess"
+                    :on-success="importtasksucess"
+                    :file-list="filelist"
+                  >
+                    <el-button
+                      type="text"
+                      icon="el-icon-upload2"
+                    >Import</el-button>
+                    <!-- <el-button type="text"  icon="el-icon-upload2">Import</el-button> -->
+                  </el-upload>
+                  <!-- <el-button type="text" style="float:right;margin-right:44px" icon="el-icon-upload2" @click="importtask">Import</el-button> -->
+                  <el-button
+                    type="text"
+                    style="float:right;margin-right:34px"
+                    icon="el-icon-download"
+                    @click="exporttask"
+                  >Export</el-button>
+                  <el-button
+                    type="text"
+                    style="float:right;margin-right:24px"
+                    icon="el-icon-picture"
+                    @click="visualizetasks"
+                  >Visualization</el-button>
+                  <el-button
+                    type="text"
+                    style="float:right;margin-right:10px"
+                    icon="el-icon-tickets"
+                    @click="showsummary"
+                  >Summary</el-button>
+                  <el-button
+                    type="text"
+                    style="float:right;margin-right:5px"
+                    icon="el-icon-circle-plus"
+                    @click="addtask"
+                  >New</el-button>
+                  <input
+                    ref="importfile"
+                    type="file"
+                    name="importfile"
+                    style="display: none;"
+                  />
+                  <el-table
+                    :data="tasksdata"
+                    border
+                    style="width:1030px"
+                  >
+                    <el-table-column
+                      label="id"
+                      width="60"
+                    >
+                      <template slot-scope="scope">
+                        <el-checkbox-group v-model="checkedtasks">
+                          <el-checkbox :label="scope.row.id"></el-checkbox>
+                        </el-checkbox-group>
+                      </template>
+                    </el-table-column>
+                    <!--<el-table-column prop="id" label="id" width="50"></el-table-column>-->
+                    <el-table-column
+                      prop="name"
+                      label="name"
+                      width="184"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="overall_time"
+                      label="overall time"
+                      width="105"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="content_stream"
+                      label="content stream"
+                      width="377"
+                    ></el-table-column>
+                    <el-table-column
+                      label="action"
+                      width="302"
+                    >
+                      <template slot-scope="scope">
+                        <el-button
+                          @click="drawsinglechart(scope.row.id)"
+                          type="text"
+                          size="small"
+                        >visualize</el-button>
+                        <el-button
+                          @click="deletetask(scope.row.id)"
+                          type="text"
+                          size="small"
+                        >delete</el-button>
+                        <el-button
+                          @click="edittask(scope.row.id,scope.row.name,scope.row.preset_name,scope.row.sample_name,scope.row.platform_id)"
+                          type="text"
+                          size="small"
+                        >edit</el-button>
+                        <el-button
+                          @click="duplicatetask(scope.row.preset_name,scope.row.sample_name,scope.row.platform_id)"
+                          type="text"
+                          size="small"
+                        >duplicate</el-button>
+                        <el-button
+                          @click="showqr(scope.row.id)"
+                          type="text"
+                          icon="el-icon-view"
+                          size="small"
+                          circle
+                        >QR</el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                </el-tab-pane>
+                <el-tab-pane
+                  label="Task Set"
+                  name="set"
+                >
+                  <el-button
+                    type="text"
+                    style="float:right;margin-right:5px"
+                    icon="el-icon-circle-plus"
+                    @click="addtaskset"
+                  >New</el-button>
+                  <el-table
+                    :data="taskset"
+                    border
+                    style="width:1030px"
+                  >
+                    <el-table-column
+                      prop="id"
+                      label="id"
+                      width="60"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="name"
+                      label="name"
+                      width="284"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="start_id"
+                      label="start"
+                      width="204"
+                    ></el-table-column>
+                    <el-table-column
+                      prop="end_id"
+                      label="end"
+                      width="204"
+                    ></el-table-column>
+                    <el-table-column
+                      label="action"
+                      width="276"
+                    >
+                      <template slot-scope="scope">
+                        <el-button
+                          @click="runtask(scope.row.rowid,scope.row.name)"
+                          type="text"
+                          size="small"
+                        >run</el-button>
+                        <el-button
+                          @click="tasksummary(scope.row.name)"
+                          type="text"
+                          size="small"
+                        >summary</el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                </el-tab-pane>
+                <el-tab-pane
+                  label="Visualization"
+                  name="visualization"
+                >
+                  <!--
                             <div style="float:left;margin-top:10px;margin-bottom:16px">
                                 <span id="task_name"></span>
                             </div>
@@ -598,300 +1523,552 @@
                                 </div>
                             </div>
                             -->
-                            <div v-for="(summary, index) in sessionSummaries">
-                                <div style="margin-top:10px;margin-bottom:16px;">
-                                    <span>{{ summary.task_name }}</span>
-                                </div>
-                                <div :id="'echart' + index" style="width:100%;height:450px"></div>
-                            </div>
-                            <div>
-                                <table border="1" rules="all">
-                                    <thead>
-                                        <tr>
-                                            <th></th>
-                                            <th>Startup Time</th>
-                                            <th>Startup Bitrate</th>
-                                            <th>Average Bitrate</th>
-                                            <th>Bitrate Switches</th>
-                                            <th>Rebuffer Count</th>
-                                            <th>Rebuffer Time</th>
-                                            <th>Average Buffer Length</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="summary in sessionSummaries">
-                                            <td class="summary-td">
-                                                <a :href="summary.task_link" target="_blank">{{ summary.task_name }}</a>
-                                            </td>
-                                            <td class="summary-td">{{ summary.startup_time }}</td>
-                                            <td class="summary-td">{{ summary.startup_bitrate }}</td>
-                                            <td class="summary-td">{{ summary.average_bitrate }}</td>
-                                            <td class="summary-td">{{ summary.bitrate_switches }}</td>
-                                            <td class="summary-td">{{ summary.rebuffer_count }}</td>
-                                            <td class="summary-td">{{ summary.rebuffer_time }}</td>
-                                            <td class="summary-td">{{ summary.avg_buffer_length }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </el-tab-pane>
-                    </el-tabs>
-                    </div>      
-                <!-- end of menuselected==6 Streaming Test -->                 
-                </el-main>
+                  <div v-for="(summary, index) in sessionSummaries">
+                    <div style="margin-top:10px;margin-bottom:16px;">
+                      <span>{{ summary.task_name }}</span>
+                    </div>
+                    <div
+                      :id="'echart' + index"
+                      style="width:100%;height:450px"
+                    ></div>
+                  </div>
+                  <div>
+                    <table
+                      border="1"
+                      rules="all"
+                    >
+                      <thead>
+                        <tr>
+                          <th></th>
+                          <th>Startup Time</th>
+                          <th>Startup Bitrate</th>
+                          <th>Average Bitrate</th>
+                          <th>Bitrate Switches</th>
+                          <th>Rebuffer Count</th>
+                          <th>Rebuffer Time</th>
+                          <th>Average Buffer Length</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="summary in sessionSummaries">
+                          <td class="summary-td">
+                            <a
+                              :href="summary.task_link"
+                              target="_blank"
+                            >{{ summary.task_name }}</a>
+                          </td>
+                          <td class="summary-td">{{ summary.startup_time }}</td>
+                          <td class="summary-td">{{ summary.startup_bitrate }}</td>
+                          <td class="summary-td">{{ summary.average_bitrate }}</td>
+                          <td class="summary-td">{{ summary.bitrate_switches }}</td>
+                          <td class="summary-td">{{ summary.rebuffer_count }}</td>
+                          <td class="summary-td">{{ summary.rebuffer_time }}</td>
+                          <td class="summary-td">{{ summary.avg_buffer_length }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </el-tab-pane>
+              </el-tabs>
             </div>
-        </el-container>
+            <!-- end of menuselected==6 Streaming Test -->
+          </el-main>
+        </div>
+      </el-container>
 
     </el-container>
 
     <!-- 3点了"choose file"后出现的 -->
-    <el-dialog title="Choose File" :visible.sync="dialogFormVisible" width="1160px">
-        <el-tabs type="border-card" v-model="choosefiletab" @tab-click="choosefileclick">
-            <el-tab-pane label="By Asset Name" name="byassetid">
-                <el-table :data="tabledata" >
-                    <el-table-column fixed label="name" width="240">
-                        <template slot-scope="scope">
-                            <el-radio class="radio" v-model="assetradio" :label="scope.row.radio" v-on:change="changeradio(scope.row.stringfiles)" v-on:click.native.prevent="clickradio(scope.row.radio,scope.row.stringfiles)"></el-radio>
-                        </template>
-                    </el-table-column>
-                    <el-table-column prop="files" label="files" width="660">
-                        <template slot-scope="scope">
-                            <el-checkbox-group v-model="checkedassetname">
-                                <el-checkbox v-for="(name,index) in scope.row.files[0]" :label="scope.row.filelabel[index]" v-on:change="changeassetcheckbox(scope.row.radio)">{{name}}</el-checkbox>
-                            </el-checkbox-group>
-                        </template>
-                    </el-table-column >
-                    <el-table-column prop="action" label="action" width="180">
-                        <template slot-scope="scope">
-                            <el-button @click="geturl(scope.row.id)" type="text" >share link</el-button>
-                        </template>
-                    </el-table-column>
-                </el-table>
-            </el-tab-pane>
-            <el-tab-pane label="By Remote Dir" name="byremotedir">
-                <div style="position:relative;left:35px">
-                    <span style="margin-left:15px;margin-right:8px">Work Dir:</span>
-                    <el-input id="choosefileid" class="searchroot" placeholder="search file root" prefix-icon="el-icon-search"  v-on:focus="showchoosefile"  v-model="fileroot"></el-input>
-                    <el-button plain v-on:click="changefileroot" :disabled="updatescorefiles">{{filerootstate}}</el-button>
-                    </el-row>
-                    <div v-show="divfileVisible==true" style="margin-left:85px;margin-top:20px">
-                        <iframe id="choosefileiframe" ref="choosefileiframe" name="choosefileiframe" width="785px" height="320px" :src="choosefilesrc"></iframe>
-                    </div>
-                    <br/><br/>
-                    <span style="margin-left:25px;margin-right:8px">Search:</span>
-                    <el-input class="searchfile" placeholder="Filter Score Files" prefix-icon="el-icon-search" v-model="searchcontent" v-on:input="changesearchcontent"></el-input>
-                </div>
-                <div><br/></div>
-                    <span style="margin-left:23px;margin-right:8px">Chosen Files:</span>
-                    <div style="margin-left:118px">
-                        <el-tag style="margin-left:10px;margin-bottom:5px" v-for="tag in checkedremotenames" :key="tag" closable :disable-transitions="false" type="success" @close="closechosenfiletag(tag)">{{tag}}</el-tag>
-                    </div>
-                    <div><br/></div>
-                        <el-form :model="form">
-                            <el-form-item label="Score Files:" v-loading="loadscorefiles" element-loading-text="loading" element-loading-spinner="el-icon-loading" :label-width="formLabelWidth">
-                                <el-table :data="tablescorefiles">
-                                    <el-table-column width="460">
-                                        <template slot-scope="scope">
-                                            <el-checkbox v-model="checkedremotenames" :label="scope.row.files1" :value="scope.row.files"></el-checkbox>
-                                        </template>
-                                    </el-table-column>
-                                    <el-table-column width="460">
-                                        <template slot-scope="scope">
-                                            <el-checkbox v-model="checkedremotenames" v-if="scope.row.files2!=''" :label="scope.row.files2" :value="scope.row.files"></el-checkbox>
-                                        </template>
-                                    </el-table-column>
-                                </el-table>
-                            </el-form-item>
-                        </el-form>
-            </el-tab-pane>
-        </el-tabs>
-        <div slot="footer" class="dialog-footer">
-            <el-button @click="dialogFormVisible = false">Cancel</el-button>
-            <el-button type="primary" @click="dialogFormVisible = false;onSubmit();">Submit</el-button>
-        </div>
+    <el-dialog
+      title="Choose File"
+      :visible.sync="dialogFormVisible"
+      width="1160px"
+    >
+      <el-tabs
+        type="border-card"
+        v-model="choosefiletab"
+        @tab-click="choosefileclick"
+      >
+        <el-tab-pane
+          label="By Asset Name"
+          name="byassetid"
+        >
+          <el-table :data="tabledata">
+            <el-table-column
+              fixed
+              label="name"
+              width="240"
+            >
+              <template slot-scope="scope">
+                <el-radio
+                  class="radio"
+                  v-model="assetradio"
+                  :label="scope.row.radio"
+                  v-on:change="changeradio(scope.row.stringfiles)"
+                  v-on:click.native.prevent="clickradio(scope.row.radio,scope.row.stringfiles)"
+                ></el-radio>
+              </template>
+            </el-table-column>
+            <el-table-column
+              prop="files"
+              label="files"
+              width="660"
+            >
+              <template slot-scope="scope">
+                <el-checkbox-group v-model="checkedassetname">
+                  <el-checkbox
+                    v-for="(name,index) in scope.row.files[0]"
+                    :label="scope.row.filelabel[index]"
+                    v-on:change="changeassetcheckbox(scope.row.radio)"
+                  >{{name}}</el-checkbox>
+                </el-checkbox-group>
+              </template>
+            </el-table-column>
+            <el-table-column
+              prop="action"
+              label="action"
+              width="180"
+            >
+              <template slot-scope="scope">
+                <el-button
+                  @click="geturl(scope.row.id)"
+                  type="text"
+                >share link</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-tab-pane>
+        <el-tab-pane
+          label="By Remote Dir"
+          name="byremotedir"
+        >
+          <div style="position:relative;left:35px">
+            <span style="margin-left:15px;margin-right:8px">Work Dir:</span>
+            <el-input
+              id="choosefileid"
+              class="searchroot"
+              placeholder="search file root"
+              prefix-icon="el-icon-search"
+              v-on:focus="showchoosefile"
+              v-model="fileroot"
+            ></el-input>
+            <el-button
+              plain
+              v-on:click="changefileroot"
+              :disabled="updatescorefiles"
+            >{{filerootstate}}</el-button>
+            </el-row>
+            <div
+              v-show="divfileVisible==true"
+              style="margin-left:85px;margin-top:20px"
+            >
+              <iframe
+                id="choosefileiframe"
+                ref="choosefileiframe"
+                name="choosefileiframe"
+                width="785px"
+                height="320px"
+                :src="choosefilesrc"
+              ></iframe>
+            </div>
+            <br /><br />
+            <span style="margin-left:25px;margin-right:8px">Search:</span>
+            <el-input
+              class="searchfile"
+              placeholder="Filter Score Files"
+              prefix-icon="el-icon-search"
+              v-model="searchcontent"
+              v-on:input="changesearchcontent"
+            ></el-input>
+          </div>
+          <div><br /></div>
+          <span style="margin-left:23px;margin-right:8px">Chosen Files:</span>
+          <div style="margin-left:118px">
+            <el-tag
+              style="margin-left:10px;margin-bottom:5px"
+              v-for="tag in checkedremotenames"
+              :key="tag"
+              closable
+              :disable-transitions="false"
+              type="success"
+              @close="closechosenfiletag(tag)"
+            >{{tag}}</el-tag>
+          </div>
+          <div><br /></div>
+          <el-form :model="form">
+            <el-form-item
+              label="Score Files:"
+              v-loading="loadscorefiles"
+              element-loading-text="loading"
+              element-loading-spinner="el-icon-loading"
+              :label-width="formLabelWidth"
+            >
+              <el-table :data="tablescorefiles">
+                <el-table-column width="460">
+                  <template slot-scope="scope">
+                    <el-checkbox
+                      v-model="checkedremotenames"
+                      :label="scope.row.files1"
+                      :value="scope.row.files"
+                    ></el-checkbox>
+                  </template>
+                </el-table-column>
+                <el-table-column width="460">
+                  <template slot-scope="scope">
+                    <el-checkbox
+                      v-model="checkedremotenames"
+                      v-if="scope.row.files2!=''"
+                      :label="scope.row.files2"
+                      :value="scope.row.files"
+                    ></el-checkbox>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </el-form-item>
+          </el-form>
+        </el-tab-pane>
+      </el-tabs>
+      <div
+        slot="footer"
+        class="dialog-footer"
+      >
+        <el-button @click="dialogFormVisible = false">Cancel</el-button>
+        <el-button
+          type="primary"
+          @click="dialogFormVisible = false;onSubmit();"
+        >Submit</el-button>
+      </div>
     </el-dialog>
 
     <!--end of 3点了"choose file"后出现的 -->
 
     <!-- 6点了Streaming Tasks的"Summary"后出现的 -->
-    <el-dialog  title="Taks Summary" :visible.sync="SummaryVisible" width="1030px">
-        <div>
-            <table  border="1" rules="all">
-                <thead>
-                    <tr>
-                        <th></th>
-                        <th>Startup Time</th>
-                        <th>Startup Bitrate</th>
-                        <th>Average Bitrate</th>
-                        <th>Bitrate Switches</th>
-                        <th>Rebuffer Count</th>
-                        <th>Rebuffer Time</th>
-                        <th>Average Buffer Length</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="summary in sessionSummaries">
-                        <td class="summary-td">
-                            <a :href="summary.task_link" target="_blank">{{ summary.task_name }}</a>
-                        </td>
-                        <td class="summary-td">{{ summary.startup_time }}</td>
-                        <td class="summary-td">{{ summary.startup_bitrate }}</td>
-                        <td class="summary-td">{{ summary.average_bitrate }}</td>
-                        <td class="summary-td">{{ summary.bitrate_switches }}</td>
-                        <td class="summary-td">{{ summary.rebuffer_count }}</td>
-                        <td class="summary-td">{{ summary.rebuffer_time }}</td>
-                        <td class="summary-td">{{ summary.avg_buffer_length }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+    <el-dialog
+      title="Taks Summary"
+      :visible.sync="SummaryVisible"
+      width="1030px"
+    >
+      <div>
+        <table
+          border="1"
+          rules="all"
+        >
+          <thead>
+            <tr>
+              <th></th>
+              <th>Startup Time</th>
+              <th>Startup Bitrate</th>
+              <th>Average Bitrate</th>
+              <th>Bitrate Switches</th>
+              <th>Rebuffer Count</th>
+              <th>Rebuffer Time</th>
+              <th>Average Buffer Length</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="summary in sessionSummaries">
+              <td class="summary-td">
+                <a
+                  :href="summary.task_link"
+                  target="_blank"
+                >{{ summary.task_name }}</a>
+              </td>
+              <td class="summary-td">{{ summary.startup_time }}</td>
+              <td class="summary-td">{{ summary.startup_bitrate }}</td>
+              <td class="summary-td">{{ summary.average_bitrate }}</td>
+              <td class="summary-td">{{ summary.bitrate_switches }}</td>
+              <td class="summary-td">{{ summary.rebuffer_count }}</td>
+              <td class="summary-td">{{ summary.rebuffer_time }}</td>
+              <td class="summary-td">{{ summary.avg_buffer_length }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </el-dialog>
     <!-- end of 6点了Streaming Tasks的"Summary"后出现的 -->
-    
+
     <!-- 4点了"show vmaflog"后出现的 -->
-    <el-dialog  title="VMAF Log" :visible.sync="LogFileVisible" width="1160px">
-        <textarea ref='logfile' style="margin-left:53px;width:1000px;height:450px" value=''></textarea>
+    <el-dialog
+      title="VMAF Log"
+      :visible.sync="LogFileVisible"
+      width="1160px"
+    >
+      <textarea
+        ref='logfile'
+        style="margin-left:53px;width:1000px;height:450px"
+        value=''
+      ></textarea>
     </el-dialog>
     <!-- end of 4点了"show vmaflog"后出现的 -->
 
     <!-- 6 Task Set 点了"New"后出现的 -->
-    <el-dialog  title="Add New Task Set" :visible.sync="AddTaskSetVisible" width="600px">
-        <span style="font-weight:bold;margin-right:5px;margin-left:20px">Set Name:</span><el-input v-model="tasksetname" style="width:440px;margin-right:10px" placeholder="Input task set name"></el-input><br/><br/>
-        <span style="font-weight:bold;margin-right:5px;margin-left:34px">Start ID:</span><el-input v-model="setstartid" style="width:440px;margin-right:10px" placeholder="Input start id"></el-input><br/><br/>
-        <span style="font-weight:bold;margin-right:5px;margin-left:40px">End ID:</span><el-input v-model="setendid" style="width:440px;margin-right:10px" placeholder="Input end id"></el-input><br/><br/><br/>
-        <div align="center">
-            <el-button @click="submittaskset">Submit</el-button>
-        </div>
+    <el-dialog
+      title="Add New Task Set"
+      :visible.sync="AddTaskSetVisible"
+      width="600px"
+    >
+      <span style="font-weight:bold;margin-right:5px;margin-left:20px">Set Name:</span>
+      <el-input
+        v-model="tasksetname"
+        style="width:440px;margin-right:10px"
+        placeholder="Input task set name"
+      ></el-input><br /><br />
+      <span style="font-weight:bold;margin-right:5px;margin-left:34px">Start ID:</span>
+      <el-input
+        v-model="setstartid"
+        style="width:440px;margin-right:10px"
+        placeholder="Input start id"
+      ></el-input><br /><br />
+      <span style="font-weight:bold;margin-right:5px;margin-left:40px">End ID:</span>
+      <el-input
+        v-model="setendid"
+        style="width:440px;margin-right:10px"
+        placeholder="Input end id"
+      ></el-input><br /><br /><br />
+      <div align="center">
+        <el-button @click="submittaskset">Submit</el-button>
+      </div>
     </el-dialog>
     <!-- end of 6 Task Set 点了"New"后出现的 -->
 
     <!-- 6里面的 -->
-    <el-dialog  title="Run Task Set" :visible.sync="RunVisible" width="600px">
-        <span style="font-weight:bold;margin-right:5px;margin-left:39px">Name:</span><el-input v-model="runname" style="width:440px;margin-right:10px" placeholder="Input new name"></el-input><br/><br/>
-        <span style="font-weight:bold;margin-right:5px;margin-left:28px">Params:</span><el-input v-model="runparams" style="width:440px;margin-right:10px" placeholder="Input params"></el-input><br/><br/>
-        <div align="center">
-            <el-button @click="submitruntaskset">Submit</el-button>
-        </div>
+    <el-dialog
+      title="Run Task Set"
+      :visible.sync="RunVisible"
+      width="600px"
+    >
+      <span style="font-weight:bold;margin-right:5px;margin-left:39px">Name:</span>
+      <el-input
+        v-model="runname"
+        style="width:440px;margin-right:10px"
+        placeholder="Input new name"
+      ></el-input><br /><br />
+      <span style="font-weight:bold;margin-right:5px;margin-left:28px">Params:</span>
+      <el-input
+        v-model="runparams"
+        style="width:440px;margin-right:10px"
+        placeholder="Input params"
+      ></el-input><br /><br />
+      <div align="center">
+        <el-button @click="submitruntaskset">Submit</el-button>
+      </div>
     </el-dialog>
 
     <!-- end of 6里面的 -->
 
     <!-- 6里面的 -->
-    <el-dialog  title="Run task set summary" :visible.sync="RunTaskSetVisible" width="830px">
-        <el-cascader
-            :options="options"
-            v-model="selectedrunset"
-            style="margin-left:10px;width:770px"
-            @change="showsetsummary">
-        </el-cascader>
-        <br/><br/>
-        <div>
-            <table style="margin-left:10px"  border="1" rules="all">
-                <thead>
-                    <tr>
-                        <th></th>
-                        <th>Startup Time</th>
-                        <th>Startup Bitrate</th>
-                        <th>Average Bitrate</th>
-                        <th>Bitrate Switches</th>
-                        <th>Rebuffer Count</th>
-                        <th>Rebuffer Time</th>
-                        <th>Average Buffer Length</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="summary in sessionSummaries">
-                        <td class="summary-td">
-                            <a :href="summary.task_link" target="_blank">{{ summary.task_name }}</a>
-                        </td>
-                        <td class="summary-td">{{ summary.startup_time }}</td>
-                        <td class="summary-td">{{ summary.startup_bitrate }}</td>
-                        <td class="summary-td">{{ summary.average_bitrate }}</td>
-                        <td class="summary-td">{{ summary.bitrate_switches }}</td>
-                        <td class="summary-td">{{ summary.rebuffer_count }}</td>
-                        <td class="summary-td">{{ summary.rebuffer_time }}</td>
-                        <td class="summary-td">{{ summary.avg_buffer_length }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <el-button type="text" @click="runqrcode" style="float:right;">show qr code</el-button>
-        <br/>
+    <el-dialog
+      title="Run task set summary"
+      :visible.sync="RunTaskSetVisible"
+      width="830px"
+    >
+      <el-cascader
+        :options="options"
+        v-model="selectedrunset"
+        style="margin-left:10px;width:770px"
+        @change="showsetsummary"
+      >
+      </el-cascader>
+      <br /><br />
+      <div>
+        <table
+          style="margin-left:10px"
+          border="1"
+          rules="all"
+        >
+          <thead>
+            <tr>
+              <th></th>
+              <th>Startup Time</th>
+              <th>Startup Bitrate</th>
+              <th>Average Bitrate</th>
+              <th>Bitrate Switches</th>
+              <th>Rebuffer Count</th>
+              <th>Rebuffer Time</th>
+              <th>Average Buffer Length</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="summary in sessionSummaries">
+              <td class="summary-td">
+                <a
+                  :href="summary.task_link"
+                  target="_blank"
+                >{{ summary.task_name }}</a>
+              </td>
+              <td class="summary-td">{{ summary.startup_time }}</td>
+              <td class="summary-td">{{ summary.startup_bitrate }}</td>
+              <td class="summary-td">{{ summary.average_bitrate }}</td>
+              <td class="summary-td">{{ summary.bitrate_switches }}</td>
+              <td class="summary-td">{{ summary.rebuffer_count }}</td>
+              <td class="summary-td">{{ summary.rebuffer_time }}</td>
+              <td class="summary-td">{{ summary.avg_buffer_length }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <el-button
+        type="text"
+        @click="runqrcode"
+        style="float:right;"
+      >show qr code</el-button>
+      <br />
     </el-dialog>
     <!-- end of 6里面的 -->
 
     <!-- 5 User Tag点了"Search" -->
-    <el-dialog title="Video Info" :visible.sync="VideoInfoVisible" width="600px">
-        <span style="font-weight:bold;margin-right:5px">show:</span><span>{{showtype}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">genre:</span><span>{{genretype}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">channel:</span><span>{{channeltype}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">video type:</span><span>{{videotype}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">video height:</span><span>{{videoheight}}</span><br/>
-        <!-- <span>video width:</span><p>{{videowidth}}</p> -->
-        <span style="font-weight:bold;margin-right:5px">mean vmaf score:</span><span>{{meanvmaf}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">min vmaf score:</span><span>{{minvmaf}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">max vmaf score:</span><span>{{maxvmaf}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">mean ssim score</span><span>{{meanssim}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">min ssim score:</span><span>{{minssim}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">max ssim score:</span><span>{{maxssim}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">mean peak bitrate:</span><span>{{meanpeak}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">min peak bitrate:</span><span>{{minpeak}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">max peak bitrate:</span><span>{{maxpeak}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">mean average bitrate:</span><span>{{meanave}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">min average bitrate:</span><span>{{minave}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">max average bitrate:</span><span>{{maxave}}</span><br/>
-        <span style="font-weight:bold;margin-right:5px">video number:</span><span>{{videonum}}</span><br/>
-        <div align="center">
-            <!-- <p>Do you want to save it as new tag?</p> -->
-            <el-button @click="savetag">Save as tag</el-button>
-            <el-button @click="VideoInfoVisible=false">Close</el-button>
-        </div>
+    <el-dialog
+      title="Video Info"
+      :visible.sync="VideoInfoVisible"
+      width="600px"
+    >
+      <span style="font-weight:bold;margin-right:5px">show:</span><span>{{showtype}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">genre:</span><span>{{genretype}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">channel:</span><span>{{channeltype}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">video type:</span><span>{{videotype}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">video height:</span><span>{{videoheight}}</span><br />
+      <!-- <span>video width:</span><p>{{videowidth}}</p> -->
+      <span style="font-weight:bold;margin-right:5px">mean vmaf score:</span><span>{{meanvmaf}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">min vmaf score:</span><span>{{minvmaf}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">max vmaf score:</span><span>{{maxvmaf}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">mean ssim score</span><span>{{meanssim}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">min ssim score:</span><span>{{minssim}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">max ssim score:</span><span>{{maxssim}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">mean peak bitrate:</span><span>{{meanpeak}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">min peak bitrate:</span><span>{{minpeak}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">max peak bitrate:</span><span>{{maxpeak}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">mean average bitrate:</span><span>{{meanave}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">min average bitrate:</span><span>{{minave}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">max average bitrate:</span><span>{{maxave}}</span><br />
+      <span style="font-weight:bold;margin-right:5px">video number:</span><span>{{videonum}}</span><br />
+      <div align="center">
+        <!-- <p>Do you want to save it as new tag?</p> -->
+        <el-button @click="savetag">Save as tag</el-button>
+        <el-button @click="VideoInfoVisible=false">Close</el-button>
+      </div>
     </el-dialog>
     <!-- end of 5 User Tag点了"Search" -->
 
     <!-- 6 Bindwidth Preset 点了"New" or "edit" -->
-    <el-dialog title="Add New Preset" :visible.sync="PresetVisible" width="600px">
-        <span style="font-weight:bold;margin-right:5px">Actual Bandwidth:</span><el-input v-model="preset_actual" placeholder="[{'time':xx,'value':xx},{'time':xx,'value':xx}]"></el-input><br/><br/>
-        <span style="font-weight:bold;margin-right:5px">Preset Name:</span><el-input v-model="preset_name" placeholder="network preset name"></el-input><br/><br/>
-        <br/>
-        <div align="center">
-            <el-button @click="submitpreset">Submit</el-button>
-            <el-button @click="previewpreset">Preview</el-button>
-        </div>
+    <el-dialog
+      title="Add New Preset"
+      :visible.sync="PresetVisible"
+      width="600px"
+    >
+      <span style="font-weight:bold;margin-right:5px">Actual Bandwidth:</span>
+      <el-input
+        v-model="preset_actual"
+        placeholder="[{'time':xx,'value':xx},{'time':xx,'value':xx}]"
+      ></el-input><br /><br />
+      <span style="font-weight:bold;margin-right:5px">Preset Name:</span>
+      <el-input
+        v-model="preset_name"
+        placeholder="network preset name"
+      ></el-input><br /><br />
+      <br />
+      <div align="center">
+        <el-button @click="submitpreset">Submit</el-button>
+        <el-button @click="previewpreset">Preview</el-button>
+      </div>
     </el-dialog>
     <!-- end of 6 Bindwidth Preset 点了"New" or "edit" -->
 
     <!-- 上面再点了"Preview" -->
-    <el-dialog :title="previewname" :visible.sync="PreviewVisible" width="1000px">
-        <div id="previewid" style="width:90%;height:450px"></div>
+    <el-dialog
+      :title="previewname"
+      :visible.sync="PreviewVisible"
+      width="1000px"
+    >
+      <div
+        id="previewid"
+        style="width:90%;height:450px"
+      ></div>
     </el-dialog>
     <!-- end of 上面再点了"Preview" -->
 
     <!-- 6 Simulation Sample 点"New" or "edit" -->
-    <el-dialog title="Add New Sample" :visible.sync="SampleVisible" width="600px">
-        <span style="font-weight:bold;margin-right:5px">Ad Breaks:</span><el-input v-model="sample_ad" placeholder="[{'time':xx,'value':xx},{'time':xx,'value':xx}]"></el-input><br/><br/>
-        <span style="font-weight:bold;margin-right:5px">Content Stream:</span><el-input v-model="sample_content" placeholder="url for main video stream"></el-input><br/><br/>
-        <span style="font-weight:bold;margin-right:5px">Sample Name:</span><el-input v-model="sample_name" placeholder="video sample name"></el-input><br/><br/>
-        <br/>
-        <div align="center">
-            <el-button @click="submitsample">Submit</el-button>
-        </div>    
+    <el-dialog
+      title="Add New Sample"
+      :visible.sync="SampleVisible"
+      width="600px"
+    >
+      <span style="font-weight:bold;margin-right:5px">Ad Breaks:</span>
+      <el-input
+        v-model="sample_ad"
+        placeholder="[{'time':xx,'value':xx},{'time':xx,'value':xx}]"
+      ></el-input><br /><br />
+      <span style="font-weight:bold;margin-right:5px">Content Stream:</span>
+      <el-input
+        v-model="sample_content"
+        placeholder="url for main video stream"
+      ></el-input><br /><br />
+      <span style="font-weight:bold;margin-right:5px">Sample Name:</span>
+      <el-input
+        v-model="sample_name"
+        placeholder="video sample name"
+      ></el-input><br /><br />
+      <br />
+      <div align="center">
+        <el-button @click="submitsample">Submit</el-button>
+      </div>
     </el-dialog>
     <!--end of 6 Simulation Sample 点"New" or "edit"-->
 
     <!-- 6 Streaming Tasks 点"New" or "edit" -->
-    <el-dialog title="Add New Task" :visible.sync="TaskVisible" width="600px">
-        <span style="font-weight:bold;margin-right:5px;margin-left:20px">Name:</span><el-input v-model="task_name" style="width:450px;margin-right:10px" placeholder="Input task name"></el-input><br/><br/>
-        <span style="font-weight:bold;margin-right:5px;margin-left:15px">Preset:</span><el-select v-model="selectedpreset" placeholder="Choose a preset"><el-option v-for="item in presetdata" :key="item.id" :label="item.name" :value="item.id"></el-option></el-select><br/><br/>
-        <span style="font-weight:bold;margin-right:5px;margin-left:10px">Sample:</span><el-select v-model="selectedsample" placeholder="Choose a sample"><el-option v-for="item in sampledata" :key="item.id" :label="item.name" :value="item.id"></el-option></el-select><br/><br/>
-        <span style="font-weight:bold;margin-right:5px;margin-left:5px">Platform:</span><el-select v-model="selectedplatform" placeholder="Choose a platform"><el-option v-for="item in platform" :key="item.id" :label="item.name" :value="item.id"></el-option></el-select><br/><br/><br/>
-        <div align="center">
-            <el-button @click="submittask">Submit</el-button>
-        </div> 
+    <el-dialog
+      title="Add New Task"
+      :visible.sync="TaskVisible"
+      width="600px"
+    >
+      <span style="font-weight:bold;margin-right:5px;margin-left:20px">Name:</span>
+      <el-input
+        v-model="task_name"
+        style="width:450px;margin-right:10px"
+        placeholder="Input task name"
+      ></el-input><br /><br />
+      <span style="font-weight:bold;margin-right:5px;margin-left:15px">Preset:</span>
+      <el-select
+        v-model="selectedpreset"
+        placeholder="Choose a preset"
+      >
+        <el-option
+          v-for="item in presetdata"
+          :key="item.id"
+          :label="item.name"
+          :value="item.id"
+        ></el-option>
+      </el-select><br /><br />
+      <span style="font-weight:bold;margin-right:5px;margin-left:10px">Sample:</span>
+      <el-select
+        v-model="selectedsample"
+        placeholder="Choose a sample"
+      >
+        <el-option
+          v-for="item in sampledata"
+          :key="item.id"
+          :label="item.name"
+          :value="item.id"
+        ></el-option>
+      </el-select><br /><br />
+      <span style="font-weight:bold;margin-right:5px;margin-left:5px">Platform:</span>
+      <el-select
+        v-model="selectedplatform"
+        placeholder="Choose a platform"
+      >
+        <el-option
+          v-for="item in platform"
+          :key="item.id"
+          :label="item.name"
+          :value="item.id"
+        ></el-option>
+      </el-select><br /><br /><br />
+      <div align="center">
+        <el-button @click="submittask">Submit</el-button>
+      </div>
     </el-dialog>
     <!--end of 6 Streaming Tasks 点"New" or "edit" -->
 
-</div>
+  </div>
 </template>
 
 <script>
