@@ -1,5 +1,20 @@
 <template>
   <div class="content">
+
+    <!-- <video
+      id="example_video"
+      width="800"
+      height="500"
+      class="video-js vjs-default-skin "
+      controls
+      poster=""
+    >
+
+      <source
+        src="../../public/testVideo.mp4"
+        type="video/mp4"
+      >
+    </video> -->
     <!--3 Compare Videos -->
     <!-- images -->
     <viewer
@@ -21,6 +36,7 @@
       </div>
     </viewer>
     <!-- end of images -->
+
     <!-- btns -->
     <div class="compareVideo_btns">
       <a-button
@@ -101,6 +117,7 @@
         </div>
       </div>
       <!-- end of two videos -->
+
       <!-- tabs of VMAF,PSNR,SSIM,MS-SSIM -->
       <div>
         <a-tabs
@@ -156,8 +173,7 @@
               <canvas
                 ref="vmafline"
                 v-on:dblclick="clickcanvas($event,0)"
-              >
-              </canvas>
+              ></canvas>
             </div>
             <!-- end of draw VMAF -->
             <!-- prev_next btns -->
@@ -165,6 +181,7 @@
               class="prev_next_btns"
               v-if="selectedbutton==true"
             >
+              <!-- previous/next page btn -->
               <a-button-group>
                 <a-button
                   type="primary"
@@ -181,6 +198,9 @@
                   <a-icon type="caret-right" />
                 </a-button>
               </a-button-group>
+              <!-- end of previous/next page btn -->
+
+              <!-- previous/next frame btn -->
               <a-button-group style="margin-left:100px;">
                 <a-button
                   type="primary"
@@ -197,6 +217,7 @@
                   <a-icon type="caret-right" />
                 </a-button>
               </a-button-group>
+              <!-- end of previous/next point btn -->
             </div>
             <!-- end of prev_next btns -->
 
@@ -221,15 +242,16 @@
               <canvas
                 ref="psnrline"
                 v-on:dblclick="clickcanvas($event,1)"
-              >
-              </canvas>
+              ></canvas>
             </div>
           </a-tab-pane>
           <!-- end of PSNR -->
+
           <!-- SSIM -->
           <a-tab-pane
             key="third"
             tab="SSIM"
+            force-render
           >
             <div ref="ssimdiv">
               <div class="center_middle">
@@ -251,6 +273,7 @@
           <a-tab-pane
             key="fourth"
             tab="MS-SSIM"
+            force-render
           >
             <div ref="msssimdiv">
               <div class="center_middle">
@@ -271,6 +294,7 @@
         </a-tabs>
       </div>
       <!-- end of tabs of VMAF,PSNR,SSIM,MS-SSIM -->
+
       <div>
         <canvas
           v-show="chosencanvas=='first'"
@@ -1248,12 +1272,11 @@ export default {
         datasets: [],
       };
 
-      var chartvmaf = this.$refs.vmafline;
-      var chartpsnr = this.$refs.psnrline;
-      var chartssim = this.$refs.ssimline;
-      var chartmsssim = this.$refs.msssimline;
-      var legend = this.$refs.legend;
-
+      let chartvmaf = this.$refs.vmafline;
+      let chartpsnr = this.$refs.psnrline;
+      let chartssim = this.$refs.ssimline;
+      let chartmsssim = this.$refs.msssimline;
+      let legend = this.$refs.legend;
       var ctxv = chartvmaf.getContext("2d");
       var ctxp = chartpsnr.getContext("2d");
       var ctxs = chartssim.getContext("2d");
@@ -1820,15 +1843,18 @@ export default {
         params.append("checkednames", this.checkednames);
       }
       if (this.choosefiletab == "byassetid") {
-        if (this.checkedassetname.length == 0) {
+        if (this.checkedassetname[this.currentID].length == 0) {
           this.$message("no file selected");
           return;
         }
         this.checkednames = [];
-        for (var i = 0; i < this.checkedassetname.length; i++) {
-          var cur_checked_list = this.checkedassetname[i].split("&");
-          this.checkednames.push(cur_checked_list[0]);
-        }
+        // for (var i = 0; i < this.checkedassetname[this.currentID].length; i++) {
+        //   var cur_checked_list =
+        //     this.checkedassetname[this.currentID][i].split("&");
+        //   this.checkednames.push(cur_checked_list[0]);
+        // }
+        // console.log(this.checkednames);
+        this.checkednames = this.checkedassetname[this.currentID];
         params.append("type", "byassetid");
         params.append("name", this.assetradio);
         params.append("checkednames", this.checkednames);
@@ -1836,6 +1862,7 @@ export default {
       this.loadcanvas = true;
       this.$http.post(config.hostdev + "/v1/compare/scorefiles", params).then(
         (response) => {
+          console.log(response);
           if (JSON.parse(response.data)["status"] == "fail") {
             this.$message(JSON.parse(response.data)["message"]);
           } else if (
@@ -1851,6 +1878,7 @@ export default {
             // for (var i = 0; i < this.checkednames.length; i++) {
             //   this.checked_names.push(this.scores[i]);
             // }
+            console.log(this.scores);
             this.vmaf = this.scores["vmaf"]; //[0];
             this.psnr = this.scores["psnr"]; //[1];
             this.ssim = this.scores["ssim"]; //[2];
