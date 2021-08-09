@@ -696,7 +696,7 @@ export default {
     },
 
     getfileroot: function () {
-      this.$http.get(config.hostdev + "/v1/compare/fileroot").then(
+      this.$axios.get(config.hostdev + "/v1/compare/fileroot").then(
         (response) => {
           this.fileroot = JSON.parse(response.data)["value"];
         },
@@ -718,7 +718,7 @@ export default {
         this.updatescorefiles = true;
         var params = new URLSearchParams();
         params.append("fileroot", this.fileroot);
-        this.$http.put(config.hostdev + "/v1/compare/fileroot", params).then(
+        this.$axios.put(config.hostdev + "/v1/compare/fileroot", params).then(
           (response) => {
             if (JSON.parse(response.data)["status"] == "fail") {
               if (
@@ -785,7 +785,7 @@ export default {
           config.hostdev + "/v1/compare/image/" + file_name + "&" + frameindex;
         if (img_url in _this.imgloading) return;
         _this.imgloading[img_url] = true;
-        _this.$http.get(img_url, { responseType: "arraybuffer" }).then(
+        _this.$axios.get(img_url, { responseType: "arraybuffer" }).then(
           (response) => {
             delete _this.imgloading[img_url];
             var arrayBufferView = new Uint8Array(response.data);
@@ -817,7 +817,7 @@ export default {
           frameindex;
         if (img_url in _this.imgloading) return;
         _this.imgloading[img_url] = true;
-        _this.$http.get(img_url, { responseType: "arraybuffer" }).then(
+        _this.$axios.get(img_url, { responseType: "arraybuffer" }).then(
           (response) => {
             delete _this.imgloading[img_url];
             var arrayBufferView = new Uint8Array(response.data);
@@ -1737,7 +1737,7 @@ export default {
       console.log("score file list.");
       this.tablescorefiles = [];
       this.loadscorefiles = true;
-      this.$http.get(config.hostdev + "/v1/compare/scorefiles").then(
+      this.$axios.get(config.hostdev + "/v1/compare/scorefiles").then(
         (response) => {
           this.jsonscores = JSON.parse(response.data)["value"];
           console.log("get scorefiles");
@@ -1765,7 +1765,7 @@ export default {
       console.log("get asset files.");
       this.assetfilelist = [];
       this.assetnamelist = [];
-      this.$http.get(config.hostdev + "/v1/compare/assetfiles").then(
+      this.$axios.get(config.hostdev + "/v1/compare/assetfiles").then(
         (response) => {
           if (response.data["status"] == "fail") {
             this.$message("fail to get assets");
@@ -1834,7 +1834,7 @@ export default {
         params.append("checkednames", this.checkednames);
       }
       this.loadcanvas = true;
-      this.$http.post(config.hostdev + "/v1/compare/scorefiles", params).then(
+      this.$axios.post(config.hostdev + "/v1/compare/scorefiles", params).then(
         (response) => {
           if (JSON.parse(response.data)["status"] == "fail") {
             this.$message(JSON.parse(response.data)["message"]);

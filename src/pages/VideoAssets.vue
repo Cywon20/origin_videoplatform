@@ -364,7 +364,7 @@ export default {
       this.assetedfiles = assetinfo.stringfilenames.split(",");
       var params = new URLSearchParams();
       params.append("assetname", assetinfo.radio);
-      this.$http
+      this.$axios
         .post(config.hostdev + "/v1/compare/assetfile2path", params)
         .then(
           (response) => {
@@ -396,7 +396,7 @@ export default {
     deleteasset: function (assetname) {
       var params = new URLSearchParams();
       params.append("assetname", assetname);
-      this.$http
+      this.$axios
         .delete(config.hostdev + "/v1/compare/assetfiles", { data: params })
         .then(
           (response) => {
@@ -457,7 +457,7 @@ export default {
       params.append("assetedfiles", allassetfiles);
       params.append("assetname", this.assetname);
       params.append("assetfilefolder", this.assetfolders);
-      this.$http.post(config.hostdev + "/v1/compare/assetfiles", params).then(
+      this.$axios.post(config.hostdev + "/v1/compare/assetfiles", params).then(
         (response) => {
           // loadfiles=response.data;
           if (JSON.parse(response.data)["status"] == "success") {
@@ -505,7 +505,7 @@ export default {
         this.lastassetfolder = this.assetfilefolder;
         var params = new URLSearchParams();
         params.append("assetfilefolder", this.assetfilefolder);
-        this.$http
+        this.$axios
           .post(config.hostdev + "/v1/compare/assetpath2file", params)
           .then(
             (response) => {
@@ -544,7 +544,7 @@ export default {
       console.log("get asset files.");
       this.assetfilelist = [];
       this.assetnamelist = [];
-      this.$http.get(config.hostdev + "/v1/compare/assetfiles").then(
+      this.$axios.get(config.hostdev + "/v1/compare/assetfiles").then(
         (response) => {
           if (response.data["status"] == "fail") {
             this.$message("fail to get assets");
