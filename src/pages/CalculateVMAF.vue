@@ -57,10 +57,7 @@
               ref="choosetranscoded"
               @search="choosetranscodedvideo"
             >
-              <a-icon
-                slot="prefix"
-                type="edit"
-              />
+              <a-icon slot="prefix" type="edit"/>
             </a-input-search>
 
           </div>
@@ -351,7 +348,7 @@ export default {
     uploadmetadatajson: function (file, filelist) {
       console.log(file);
       console.log(filelist);
-      console.log(filelist.url);
+      console.log("GET URL: " + filelist.url);
       this.$axios.get(filelist.url).then(
         (response) => {
           var metadata = response.data;
