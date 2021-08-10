@@ -65,6 +65,16 @@
       >
         zoom out video
       </a-button>
+      <a-button
+        v-show="loadVideo"
+        type="primary"
+        icon="play-square"
+        style="display: flex; align-items: center;justify-content: center; margin-left:5%"
+        v-on:click="openVideoWeb"
+      >
+        compare in website
+
+      </a-button>
     </div>
     <!-- end of btns -->
 
@@ -483,6 +493,8 @@ export default {
   name: "CompareVideo",
   data() {
     return {
+      videoCompareURL: "http://localhost:3000/",
+      loadVideo: false,
       selectedRowKeys: [],
       currentID: -1,
       tabledata: [],
@@ -526,7 +538,9 @@ export default {
       h_meanlist: [],
       videoNum: [],
       len: [],
-      imgsrcs: ["1.jpeg", "2.jpeg", "3.jpeg", "4.jpeg"],
+      imgsrcs: [
+        // "1.jpeg", "2.jpeg", "3.jpeg", "4.jpeg"
+      ],
       imgblobs: [],
       imgloading: {},
       clickedIndex: [],
@@ -601,6 +615,15 @@ export default {
     console.log(this.tabledata);
   },
   methods: {
+    openVideoWeb() {
+      window.open(
+        this.videoCompareURL +
+          "?leftVideoUrl=" +
+          escape(this.video1) +
+          "&rightVideoUrl=" +
+          escape(this.video2)
+      );
+    },
     onSelectChange(selectedRowKeys) {
       console.log(selectedRowKeys);
       this.selectedRowKeys = selectedRowKeys;
@@ -1235,6 +1258,7 @@ export default {
       this.player1.on("play", function () {
         _this1.player2.play();
       });
+      this.loadVideo = true;
     },
 
     drawline: function () {
