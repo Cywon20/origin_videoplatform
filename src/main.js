@@ -9,7 +9,11 @@ import 'element-ui/lib/theme-chalk/index.css'
 // ant design
 import Antd from 'ant-design-vue'
 import 'ant-design-vue/dist/antd.css'
+// axios
+import Axios from "axios";
+
 Vue.config.productionTip = false
+Vue.prototype.$axios = Axios
 Vue.use(Antd)
 
 // LightBootstrap plugin
@@ -54,8 +58,8 @@ import clipboard from 'clipboard'
 //import 'videojs-contrib-hls'
 
 Vue.prototype.clipboard = clipboard;
-axios.defaults.headers.post['Content-Type'] = 'application/x-www-form-urlencoded';
-Vue.prototype.$http = axios
+// axios.defaults.headers.post['Content-Type'] = 'application/x-www-form-urlencoded';
+// Vue.prototype.$http = axios
 Vue.prototype.$echarts = echarts
 Vue.use(ElementUI, { locale })
 Vue.use(Viewer, {

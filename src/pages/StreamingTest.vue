@@ -914,7 +914,7 @@ export default {
             this.taskset[this.runtaskid]["start_id"]
         );
         params0.append("params", this.runparams);
-        this.$http
+        this.$axios
           .post(config.hostdev + "/v1/streaming/simulation/runtaskset", params0)
           .then(
             (response) => {
@@ -929,7 +929,7 @@ export default {
           i < this.taskset[this.runtaskid]["end_id"] + 1;
           i++
         ) {
-          this.$http
+          this.$axios
             .get(
               config.hostdev + "/v1/streaming/simulation/task/" + i.toString()
             )
@@ -951,7 +951,7 @@ export default {
                   response_value["content_stream"]
                 );
                 params.append("ad_breaks", response_value["ad_breaks"]);
-                this.$http
+                this.$axios
                   .post(
                     config.hostdev + "/v1/streaming/simulation/task",
                     params
@@ -987,7 +987,7 @@ export default {
         i < this.runsets[this.selectedrunset]["end_id"] + 1;
         i++
       ) {
-        this.$http
+        this.$axios
           .get(config.hostdev + "/v1/streaming/simulation/task/" + i.toString())
           .then(
             (response) => {
@@ -1035,7 +1035,7 @@ export default {
       this.sessionSummaries = [];
       var params = new URLSearchParams();
       params.append("task_set", setname);
-      this.$http
+      this.$axios
         .post(
           config.hostdev + "/v1/streaming/simulation/selectruntaskset",
           params
@@ -1067,7 +1067,7 @@ export default {
       this.runparams = "";
     },
     gettaskset: function () {
-      this.$http.get(config.hostdev + "/v1/streaming/simulation/taskset").then(
+      this.$axios.get(config.hostdev + "/v1/streaming/simulation/taskset").then(
         (response) => {
           var sets = JSON.parse(response.data)["value"];
           for (var i = 0; i < sets.length; i++) {
@@ -1108,7 +1108,7 @@ export default {
         params.append("set_name", this.tasksetname);
         params.append("start_id", this.setstartid);
         params.append("end_id", this.setendid);
-        this.$http
+        this.$axios
           .post(config.hostdev + "/v1/streaming/simulation/taskset", params)
           .then(
             (response) => {
@@ -1151,7 +1151,7 @@ export default {
       }
     },
     importtasksucess: function (file, filelist) {
-      this.$http.get(filelist.url).then(
+      this.$axios.get(filelist.url).then(
         (response) => {
           var tasks = response.data;
           for (var i = 0; i < tasks.length; i++) {
@@ -1206,7 +1206,7 @@ export default {
             if (tasks[i].hasOwnProperty("mem_usage")) {
               postparams.append("mem_usage", tasks[i]["mem_usage"]);
             }
-            this.$http
+            this.$axios
               .post(
                 config.hostdev + "/v1/streaming/simulation/task",
                 postparams
@@ -1235,7 +1235,7 @@ export default {
 
     importpresetsucess: function (file, filelist) {
       // console.log(filelist.raw);
-      this.$http.get(filelist.url).then(
+      this.$axios.get(filelist.url).then(
         (response) => {
           var presets = response.data;
           for (var i = 0; i < presets.length; i++) {
@@ -1245,7 +1245,7 @@ export default {
               "bandwidth_preset",
               presets[i]["bandwidth_preset"]
             );
-            this.$http
+            this.$axios
               .post(
                 config.hostdev + "/v1/streaming/bandwidth/preset",
                 postparams
@@ -1273,7 +1273,7 @@ export default {
     },
 
     previewpreset: function () {
-      this.$http
+      this.$axios
         .get(
           config.hostdev +
             "/v1/streaming/bandwidth/preset/" +
@@ -1390,7 +1390,7 @@ export default {
       }
       var params = new URLSearchParams();
       params.append("task_id", tasksid);
-      this.$http
+      this.$axios
         .post(config.hostdev + "/v1/streaming/simulation/exporttasks", params)
         .then(
           (response) => {
@@ -1414,7 +1414,7 @@ export default {
       }
       var params = new URLSearchParams();
       params.append("preset_id", presetsid);
-      this.$http
+      this.$axios
         .post(config.hostdev + "/v1/streaming/simulation/exportpresets", params)
         .then(
           (response) => {
@@ -1491,7 +1491,7 @@ export default {
       params.append("bandwidth_preset", this.preset_actual);
       params.append("preset_name", this.preset_name);
       if (this.presetflag == "add") {
-        this.$http
+        this.$axios
           .post(config.hostdev + "/v1/streaming/bandwidth/preset", params)
           .then(
             (response) => {
@@ -1509,7 +1509,7 @@ export default {
           );
       } else {
         params.append("id", this.preset_id);
-        this.$http
+        this.$axios
           .put(config.hostdev + "/v1/streaming/bandwidth/preset", params)
           .then(
             (response) => {
@@ -1533,7 +1533,7 @@ export default {
       var params = new URLSearchParams();
       console.log(presetid);
       params.append("id", presetid);
-      this.$http
+      this.$axios
         .delete(config.hostdev + "/v1/streaming/bandwidth/preset", {
           data: params,
         })
@@ -1564,7 +1564,7 @@ export default {
       params.append("content_stream", this.sample_content);
       params.append("sample_name", this.sample_name);
       if (this.sampleflag == "add") {
-        this.$http
+        this.$axios
           .post(config.hostdev + "/v1/streaming/simulation/sample", params)
           .then(
             (response) => {
@@ -1582,7 +1582,7 @@ export default {
           );
       } else {
         params.append("id", this.sample_id);
-        this.$http
+        this.$axios
           .put(config.hostdev + "/v1/streaming/simulation/sample", params)
           .then(
             (response) => {
@@ -1605,7 +1605,7 @@ export default {
     deletesample: function (sampleid) {
       var params = new URLSearchParams();
       params.append("id", sampleid);
-      this.$http
+      this.$axios
         .delete(config.hostdev + "/v1/streaming/simulation/sample", {
           data: params,
         })
@@ -1632,7 +1632,7 @@ export default {
       this.sampleflag = "edit";
     },
     loadpreset: function () {
-      this.$http.get(config.hostdev + "/v1/streaming/bandwidth/preset").then(
+      this.$axios.get(config.hostdev + "/v1/streaming/bandwidth/preset").then(
         (response) => {
           var response_value = JSON.parse(response.data)["value"];
           for (var i = 0; i < response_value.length; i++) {
@@ -1667,7 +1667,7 @@ export default {
     },
 
     loadsample: function () {
-      this.$http.get(config.hostdev + "/v1/streaming/simulation/sample").then(
+      this.$axios.get(config.hostdev + "/v1/streaming/simulation/sample").then(
         (response) => {
           var response_value = JSON.parse(response.data)["value"];
           for (var i = 0; i < response_value.length; i++) {
@@ -1688,7 +1688,7 @@ export default {
     deletetask: function (id) {
       var params = new URLSearchParams();
       params.append("id", id);
-      this.$http
+      this.$axios
         .delete(config.hostdev + "/v1/streaming/simulation/task", {
           data: params,
         })
@@ -1734,7 +1734,7 @@ export default {
           id.toString() +
           ">",
       });
-      // this.$http.get(config.hostdev+'/v1/streaming/simulation/qrcode/'+id.toString()).then(response=>{
+      // this.$axios.get(config.hostdev+'/v1/streaming/simulation/qrcode/'+id.toString()).then(response=>{
 
       // },response=>{
       //     this.$message('fail to load QR code');
@@ -1777,7 +1777,7 @@ export default {
         }
       }
       if (this.tasksubmitway == "new") {
-        this.$http
+        this.$axios
           .post(config.hostdev + "/v1/streaming/simulation/task", params)
           .then(
             (response) => {
@@ -1795,7 +1795,7 @@ export default {
           );
       } else {
         params.append("id", this.edittaskid);
-        this.$http
+        this.$axios
           .put(config.hostdev + "/v1/streaming/simulation/task", params)
           .then(
             (response) => {
@@ -1822,7 +1822,7 @@ export default {
       this.TaskVisible = true;
     },
     loadtasks: function () {
-      this.$http.get(config.hostdev + "/v1/streaming/simulation/task").then(
+      this.$axios.get(config.hostdev + "/v1/streaming/simulation/task").then(
         (response) => {
           var response_value = JSON.parse(response.data)["value"];
           for (var i = response_value.length - 1; i >= 0; i--) {
@@ -1937,7 +1937,7 @@ export default {
     showsummary: function () {
       this.sessionSummaries = [];
       for (var i = 0; i < this.checkedtasks.length; i++) {
-        this.$http
+        this.$axios
           .get(
             config.hostdev +
               "/v1/streaming/simulation/task/" +
@@ -1988,7 +1988,7 @@ export default {
     },
 
     drawbitchart: function (id) {
-      return this.$http
+      return this.$axios
         .get(config.hostdev + "/v1/streaming/simulation/task/" + id.toString())
         .then(
           (response) => {
@@ -2006,7 +2006,7 @@ export default {
             var db = JSON.parse(response_value["download_bitrate"]);
             // var r=JSON.parse(response_value['player_event']);
             // });
-            // this.$http.get(config.hostdev+'/streamingdata').then(response=>{
+            // this.$axios.get(config.hostdev+'/streamingdata').then(response=>{
             // var be=response.data['bandwidth_estimation'];
             // var ab=response.data['actual_bandwidth'];
             // var vl=response.data['video_layer'];

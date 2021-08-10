@@ -57,10 +57,7 @@
               ref="choosetranscoded"
               @search="choosetranscodedvideo"
             >
-              <a-icon
-                slot="prefix"
-                type="edit"
-              />
+              <a-icon slot="prefix" type="edit"/>
             </a-input-search>
 
           </div>
@@ -351,8 +348,8 @@ export default {
     uploadmetadatajson: function (file, filelist) {
       console.log(file);
       console.log(filelist);
-      console.log(filelist.url);
-      this.$http.get(filelist.url).then(
+      console.log("GET URL: " + filelist.url);
+      this.$axios.get(filelist.url).then(
         (response) => {
           var metadata = response.data;
           var non_ad_time_intervals = metadata["non_ad_time_intervals"];
@@ -403,7 +400,7 @@ export default {
           var params = new URLSearchParams();
           params.append("videoname", videoname);
           params.append("num", "one");
-          this.$http
+          this.$axios
             .delete(config.hostdev + "/v1/calculate/history", { data: params })
             .then(
               (response) => {
@@ -429,7 +426,7 @@ export default {
         .then(() => {
           var params = new URLSearchParams();
           params.append("num", "all");
-          this.$http
+          this.$axios
             .delete(config.hostdev + "/v1/calculate/history", { data: params })
             .then(
               (response) => {
@@ -447,7 +444,8 @@ export default {
     },
 
     loadrunningtask: function () {
-      this.$http.get(config.hostdev + "/v1/calculate/running").then(
+      console.log(this.$refs)
+      this.$axios.get(config.hostdev + "/v1/calculate/running").then(
         (response) => {
           var runningtasks = JSON.parse(response.data)["value"];
           // for(var i=0;i<runningtasks.length;i++){
@@ -486,7 +484,7 @@ export default {
     },
 
     loadhistory: function () {
-      this.$http.get(config.hostdev + "/v1/calculate/history").then(
+      this.$axios.get(config.hostdev + "/v1/calculate/history").then(
         (response) => {
           console.log(response);
           var msgarray = JSON.parse(response.data)["value"];
@@ -514,7 +512,7 @@ export default {
       console.log(videoname);
       var params = new URLSearchParams();
       params.append("logname", videoname);
-      this.$http.post(config.hostdev + "/v1/calculate/logfile", params).then(
+      this.$axios.post(config.hostdev + "/v1/calculate/logfile", params).then(
         (response) => {
           this.$refs.logfile.value = response.data;
         },
@@ -547,7 +545,7 @@ export default {
           this.subsample;
         var params = new URLSearchParams();
         params.append("ffmpeginfo", ffmpeginfo);
-        this.$http.post(config.hostdev + "/v1/calculate/running", params).then(
+        this.$axios.post(config.hostdev + "/v1/calculate/running", params).then(
           (response) => {
             this.caltab = "running";
             // this.calcdata.pop();
@@ -608,8 +606,6 @@ export default {
   },
 };
 </script>
-
-<style>
-</style>
 <style lang="scss">
+
 </style>

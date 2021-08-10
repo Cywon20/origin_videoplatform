@@ -461,7 +461,7 @@ export default {
       // var usertags=this.checkedtag.split(',');
       var params = new URLSearchParams();
       params.append("usertags", this.checkedtag);
-      this.$http.post(config.hostdev + "/v1/statistic/visualize", params).then(
+      this.$axios.post(config.hostdev + "/v1/statistic/visualize", params).then(
         (response) => {
           var responsemsg = JSON.parse(response.data)["value"].split("&");
           var echartx = responsemsg[0].split("+");
@@ -673,7 +673,7 @@ export default {
 
     refreshstatistic: function () {
       var aspects = ["show", "genre", "channel", "video type"];
-      this.$http.get(config.hostdev + "/v1/statistic/count").then(
+      this.$axios.get(config.hostdev + "/v1/statistic/count").then(
         (response) => {
           var responsedata = JSON.parse(response.data)["value"].split("&");
           responsedata[0] = responsedata[0].split("+");
@@ -695,7 +695,7 @@ export default {
 
     gettagstatistic: function () {
       // var aspects=['show','genre','channel','video type']
-      this.$http.get(config.hostdev + "/v1/statistic/count").then(
+      this.$axios.get(config.hostdev + "/v1/statistic/count").then(
         (response) => {
           var responsedata = JSON.parse(response.data)["value"];
           // responsedata[0]=responsedata[0].split('+');
@@ -739,7 +739,7 @@ export default {
         .then(() => {
           var params = new URLSearchParams();
           params.append("id", tagid);
-          this.$http
+          this.$axios
             .delete(config.hostdev + "/v1/statistic/usertag", { data: params })
             .then(
               (response) => {
@@ -782,7 +782,7 @@ export default {
         params.append("minave", this.minave);
         params.append("maxave", this.maxave);
         params.append("video_number", this.videonum);
-        this.$http.post(config.hostdev + "/v1/statistic/usertag", params).then(
+        this.$axios.post(config.hostdev + "/v1/statistic/usertag", params).then(
           (response) => {
             console.log(response.data);
             this.loadtags();
@@ -796,7 +796,7 @@ export default {
     },
 
     loadtags: function () {
-      this.$http.get(config.hostdev + "/v1/statistic/usertag").then(
+      this.$axios.get(config.hostdev + "/v1/statistic/usertag").then(
         (response) => {
           var tagdata = JSON.parse(response.data)["value"];
           console.log(tagdata);
@@ -912,7 +912,7 @@ export default {
         params.append("channel", this.channeltype);
         params.append("video_type", this.videotype);
         params.append("height", this.videoheight);
-        this.$http
+        this.$axios
           .post(config.hostdev + "/v1/statistic/videodata", params)
           .then(
             (response) => {
