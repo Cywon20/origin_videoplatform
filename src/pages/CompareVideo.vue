@@ -1,5 +1,20 @@
 <template>
   <div class="content">
+
+    <!-- <video
+      id="example_video"
+      width="800"
+      height="500"
+      class="video-js vjs-default-skin "
+      controls
+      poster=""
+    >
+
+      <source
+        src="../../public/testVideo.mp4"
+        type="video/mp4"
+      >
+    </video> -->
     <!--3 Compare Videos -->
     <!-- images -->
     <viewer
@@ -21,6 +36,7 @@
       </div>
     </viewer>
     <!-- end of images -->
+
     <!-- btns -->
     <div class="compareVideo_btns">
       <a-button
@@ -48,6 +64,16 @@
         v-on:click="zoominvideo"
       >
         zoom out video
+      </a-button>
+      <a-button
+        v-show="loadVideo"
+        type="primary"
+        icon="play-square"
+        style="display: flex; align-items: center;justify-content: center; margin-left:5%"
+        v-on:click="openVideoWeb"
+      >
+        compare in website
+
       </a-button>
     </div>
     <!-- end of btns -->
@@ -101,6 +127,7 @@
         </div>
       </div>
       <!-- end of two videos -->
+
       <!-- tabs of VMAF,PSNR,SSIM,MS-SSIM -->
       <div>
         <a-tabs
@@ -156,8 +183,7 @@
               <canvas
                 ref="vmafline"
                 v-on:dblclick="clickcanvas($event,0)"
-              >
-              </canvas>
+              ></canvas>
             </div>
             <!-- end of draw VMAF -->
             <!-- prev_next btns -->
@@ -165,6 +191,7 @@
               class="prev_next_btns"
               v-if="selectedbutton==true"
             >
+              <!-- previous/next page btn -->
               <a-button-group>
                 <a-button
                   type="primary"
@@ -181,6 +208,9 @@
                   <a-icon type="caret-right" />
                 </a-button>
               </a-button-group>
+              <!-- end of previous/next page btn -->
+
+              <!-- previous/next frame btn -->
               <a-button-group style="margin-left:100px;">
                 <a-button
                   type="primary"
@@ -197,6 +227,7 @@
                   <a-icon type="caret-right" />
                 </a-button>
               </a-button-group>
+              <!-- end of previous/next point btn -->
             </div>
             <!-- end of prev_next btns -->
 
@@ -221,15 +252,16 @@
               <canvas
                 ref="psnrline"
                 v-on:dblclick="clickcanvas($event,1)"
-              >
-              </canvas>
+              ></canvas>
             </div>
           </a-tab-pane>
           <!-- end of PSNR -->
+
           <!-- SSIM -->
           <a-tab-pane
             key="third"
             tab="SSIM"
+            force-render
           >
             <div ref="ssimdiv">
               <div class="center_middle">
@@ -251,6 +283,7 @@
           <a-tab-pane
             key="fourth"
             tab="MS-SSIM"
+            force-render
           >
             <div ref="msssimdiv">
               <div class="center_middle">
@@ -271,6 +304,7 @@
         </a-tabs>
       </div>
       <!-- end of tabs of VMAF,PSNR,SSIM,MS-SSIM -->
+
       <div>
         <canvas
           v-show="chosencanvas=='first'"
@@ -459,6 +493,8 @@ export default {
   name: "CompareVideo",
   data() {
     return {
+      videoCompareURL: "http://localhost:3000/",
+      loadVideo: false,
       selectedRowKeys: [],
       currentID: -1,
       tabledata: [],
@@ -502,7 +538,9 @@ export default {
       h_meanlist: [],
       videoNum: [],
       len: [],
-      imgsrcs: ["1.jpeg", "2.jpeg", "3.jpeg", "4.jpeg"],
+      imgsrcs: [
+        // "1.jpeg", "2.jpeg", "3.jpeg", "4.jpeg"
+      ],
       imgblobs: [],
       imgloading: {},
       clickedIndex: [],
@@ -577,6 +615,15 @@ export default {
     console.log(this.tabledata);
   },
   methods: {
+    openVideoWeb() {
+      window.open(
+        this.videoCompareURL +
+          "?leftVideoUrl=" +
+          escape(this.video1) +
+          "&rightVideoUrl=" +
+          escape(this.video2)
+      );
+    },
     onSelectChange(selectedRowKeys) {
       console.log(selectedRowKeys);
       this.selectedRowKeys = selectedRowKeys;
@@ -696,7 +743,7 @@ export default {
     },
 
     getfileroot: function () {
-      this.$http.get(config.hostdev + "/v1/compare/fileroot").then(
+      this.$axios.get(config.hostdev + "/v1/compare/fileroot").then(
         (response) => {
           this.fileroot = JSON.parse(response.data)["value"];
         },
@@ -718,7 +765,7 @@ export default {
         this.updatescorefiles = true;
         var params = new URLSearchParams();
         params.append("fileroot", this.fileroot);
-        this.$http.put(config.hostdev + "/v1/compare/fileroot", params).then(
+        this.$axios.put(config.hostdev + "/v1/compare/fileroot", params).then(
           (response) => {
             if (JSON.parse(response.data)["status"] == "fail") {
               if (
@@ -785,7 +832,7 @@ export default {
           config.hostdev + "/v1/compare/image/" + file_name + "&" + frameindex;
         if (img_url in _this.imgloading) return;
         _this.imgloading[img_url] = true;
-        _this.$http.get(img_url, { responseType: "arraybuffer" }).then(
+        _this.$axios.get(img_url, { responseType: "arraybuffer" }).then(
           (response) => {
             delete _this.imgloading[img_url];
             var arrayBufferView = new Uint8Array(response.data);
@@ -817,7 +864,7 @@ export default {
           frameindex;
         if (img_url in _this.imgloading) return;
         _this.imgloading[img_url] = true;
-        _this.$http.get(img_url, { responseType: "arraybuffer" }).then(
+        _this.$axios.get(img_url, { responseType: "arraybuffer" }).then(
           (response) => {
             delete _this.imgloading[img_url];
             var arrayBufferView = new Uint8Array(response.data);
@@ -1211,6 +1258,7 @@ export default {
       this.player1.on("play", function () {
         _this1.player2.play();
       });
+      this.loadVideo = true;
     },
 
     drawline: function () {
@@ -1248,12 +1296,11 @@ export default {
         datasets: [],
       };
 
-      var chartvmaf = this.$refs.vmafline;
-      var chartpsnr = this.$refs.psnrline;
-      var chartssim = this.$refs.ssimline;
-      var chartmsssim = this.$refs.msssimline;
-      var legend = this.$refs.legend;
-
+      let chartvmaf = this.$refs.vmafline;
+      let chartpsnr = this.$refs.psnrline;
+      let chartssim = this.$refs.ssimline;
+      let chartmsssim = this.$refs.msssimline;
+      let legend = this.$refs.legend;
       var ctxv = chartvmaf.getContext("2d");
       var ctxp = chartpsnr.getContext("2d");
       var ctxs = chartssim.getContext("2d");
@@ -1737,7 +1784,7 @@ export default {
       console.log("score file list.");
       this.tablescorefiles = [];
       this.loadscorefiles = true;
-      this.$http.get(config.hostdev + "/v1/compare/scorefiles").then(
+      this.$axios.get(config.hostdev + "/v1/compare/scorefiles").then(
         (response) => {
           this.jsonscores = JSON.parse(response.data)["value"];
           console.log("get scorefiles");
@@ -1765,7 +1812,7 @@ export default {
       console.log("get asset files.");
       this.assetfilelist = [];
       this.assetnamelist = [];
-      this.$http.get(config.hostdev + "/v1/compare/assetfiles").then(
+      this.$axios.get(config.hostdev + "/v1/compare/assetfiles").then(
         (response) => {
           if (response.data["status"] == "fail") {
             this.$message("fail to get assets");
@@ -1820,22 +1867,26 @@ export default {
         params.append("checkednames", this.checkednames);
       }
       if (this.choosefiletab == "byassetid") {
-        if (this.checkedassetname.length == 0) {
+        if (this.checkedassetname[this.currentID].length == 0) {
           this.$message("no file selected");
           return;
         }
         this.checkednames = [];
-        for (var i = 0; i < this.checkedassetname.length; i++) {
-          var cur_checked_list = this.checkedassetname[i].split("&");
-          this.checkednames.push(cur_checked_list[0]);
-        }
+        // for (var i = 0; i < this.checkedassetname[this.currentID].length; i++) {
+        //   var cur_checked_list =
+        //     this.checkedassetname[this.currentID][i].split("&");
+        //   this.checkednames.push(cur_checked_list[0]);
+        // }
+        // console.log(this.checkednames);
+        this.checkednames = this.checkedassetname[this.currentID];
         params.append("type", "byassetid");
         params.append("name", this.assetradio);
         params.append("checkednames", this.checkednames);
       }
       this.loadcanvas = true;
-      this.$http.post(config.hostdev + "/v1/compare/scorefiles", params).then(
+      this.$axios.post(config.hostdev + "/v1/compare/scorefiles", params).then(
         (response) => {
+          console.log(response);
           if (JSON.parse(response.data)["status"] == "fail") {
             this.$message(JSON.parse(response.data)["message"]);
           } else if (
@@ -1851,6 +1902,7 @@ export default {
             // for (var i = 0; i < this.checkednames.length; i++) {
             //   this.checked_names.push(this.scores[i]);
             // }
+            console.log(this.scores);
             this.vmaf = this.scores["vmaf"]; //[0];
             this.psnr = this.scores["psnr"]; //[1];
             this.ssim = this.scores["ssim"]; //[2];
