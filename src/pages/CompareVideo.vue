@@ -51,7 +51,6 @@
         type="primary"
         icon="zoom-in"
         style="display: flex; align-items: center;justify-content: center; margin-left:5%"
-        v-if="zoomflag=='zoomin'"
         v-on:click="zoominvideo"
       >
         zoom in video
@@ -60,8 +59,7 @@
         type="primary"
         icon="zoom-out"
         style="display: flex; align-items: center;justify-content: center; margin-left:5%"
-        v-if="zoomflag=='zoomout'"
-        v-on:click="zoominvideo"
+        v-on:click="zoomoutvideo"
       >
         zoom out video
       </a-button>
@@ -512,7 +510,6 @@ export default {
   data() {
     return {
       compareTwoVideoSrc: "http://18.162.96.177:8022/",
-      videoCompareURL: "http://18.162.96.177:8022/",
       loadVideo: false,
       selectedRowKeys: [],
       currentID: -1,
@@ -636,7 +633,7 @@ export default {
   methods: {
     openVideoWeb() {
       let videoURL =
-        this.videoCompareURL +
+        this.compareTwoVideoSrc +
         "?leftVideoUrl=" +
         escape(this.video1) +
         "&rightVideoUrl=" +
@@ -707,26 +704,28 @@ export default {
     loadvideoerror: function () {
       this.$message("can not load video");
     },
-
     zoominvideo: function () {
-      if (this.$refs.videodiv1.className == "video") {
-        this.$refs.videodiv1.className = "video_change";
-        this.$refs.videodiv2.className = "video_change";
-        this.player1.width("896");
-        this.player1.height("504");
-        this.player2.width("896");
-        this.player2.height("504");
-        this.zoomflag = "zoomout";
-      } else {
-        this.$refs.videodiv1.className = "video";
-        this.$refs.videodiv2.className = "video";
-        this.player1.width("404");
-        this.player1.height("227");
-        this.player2.width("404");
-        this.player2.height("227");
-        this.zoomflag = "zoomin";
+      let videoIframe = this.$refs.compareTwoVideo;
+      let width = Number(videoIframe.width.split("px")[0]);
+      width = width * 1.1;
+      let height = width / 1.779;
+      if (width <= document.body.clientWidth) {
+        videoIframe.width = width + "px";
+        videoIframe.height = height + "px";
       }
-      // videodialogvisible=true;
+
+      console.log(videoIframe.width);
+      console.log(videoIframe.height);
+    },
+    zoomoutvideo: function () {
+      let videoIframe = this.$refs.compareTwoVideo;
+      let width = Number(videoIframe.width.split("px")[0]);
+      width = width * 0.85;
+      let height = width / 1.779;
+      videoIframe.width = width + "px";
+      videoIframe.height = height + "px";
+      console.log(videoIframe.width);
+      console.log(videoIframe.height);
     },
 
     clickradio: function (clickedradio, radiofiles) {
@@ -1279,7 +1278,7 @@ export default {
       //   _this1.player2.play();
       // });
       let videoURL =
-        this.videoCompareURL +
+        this.compareTwoVideoSrc +
         "?leftVideoUrl=" +
         escape(this.video1) +
         "&rightVideoUrl=" +
