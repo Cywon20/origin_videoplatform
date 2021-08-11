@@ -9,42 +9,30 @@
         icon="plus-circle"
         class="center_middle"
         @click="addasset"
-        style="display: flex; align-items: center;justify-content: center;"
-      >New</a-button>
+        style="display: flex; align-items: center; justify-content: center"
+        >New</a-button
+      >
     </div>
     <!-- end of 1的顶部按钮 -->
     <!-- Assets List -->
-    <a-table
-      :columns="columns"
-      :data-source="tabledata"
-      rowKey="id"
-    >
-      <a
-        slot="asset_name"
-        slot-scope="asset_name"
-      >{{ asset_name }}</a>
-      <span slot="customTitle">
-        <a-icon type="smile-o" /> Asset Name
-      </span>
-      <span
-        slot="action"
-        slot-scope="text, record"
-      >
+    <a-table :columns="columns" :data-source="tabledata" rowKey="id">
+      <a slot="asset_name" slot-scope="asset_name">{{ asset_name }}</a>
+      <span slot="customTitle"> <a-icon type="smile-o" /> Asset Name </span>
+      <span slot="action" slot-scope="text, record">
         <a @click="editasset(record)">
           <a-icon
             type="edit"
-            style="margin-right:10px;vertical-align: initial;"
+            style="margin-right: 10px; vertical-align: initial"
           />Edit
         </a>
         <a-divider type="vertical" />
         <a @click="deleteasset(record.radio)">
           <a-icon
             type="delete"
-            style="margin-right:10px;vertical-align: initial;"
+            style="margin-right: 10px; vertical-align: initial"
           />Delete
         </a>
         <a-divider type="vertical" />
-
       </span>
     </a-table>
     <!-- end of Assets List -->
@@ -60,6 +48,7 @@
       <div class="">
         <a-input-search
           id="assetfolderid"
+          ref="assetinput"
           v-on:focus="showchooseasset"
           placeholder="search asset file"
           :enter-button="assetdirstate"
@@ -69,22 +58,19 @@
           :loading="searchremotedir"
         />
         <div
-          v-show="divassetVisible==true"
-          style="margin-left:50px;margin-top:20px"
+          v-show="divassetVisible == true"
+          style="margin-left: 0px; margin-top: 20px"
         >
           <iframe
             id="assetiframe"
             ref="assetiframe"
             name="assetiframe"
-            width="785px"
+            width="100%"
             height="620px"
             :src="assetsrc"
           ></iframe>
         </div>
-        <div
-          v-show="assetresult==true"
-          class="assetfilediv"
-        >
+        <div v-show="assetresult == true" class="assetfilediv">
           <div class="assetpdiv">
             <p>Search Results</p>
           </div>
@@ -92,7 +78,7 @@
             <a-spin
               tip="Loading..."
               :spinning="loadsearchresult"
-              style="margin-top:30px;margin-bottom:20px;"
+              style="margin-top: 30px; margin-bottom: 20px"
             >
             </a-spin>
           </div>
@@ -102,17 +88,14 @@
             v-if="tablesearchresult.length == 0"
           >
             <div class="ant-empty ant-empty-normal">
-              <div class="ant-empty-image"><svg
+              <div class="ant-empty-image">
+                <svg
                   width="64"
                   height="41"
                   viewBox="0 0 64 41"
                   xmlns="http://www.w3.org/2000/svg"
                 >
-                  <g
-                    transform="translate(0 1)"
-                    fill="none"
-                    fillRule="evenodd"
-                  >
+                  <g transform="translate(0 1)" fill="none" fillRule="evenodd">
                     <ellipse
                       fill="#F5F5F5"
                       cx="32"
@@ -120,18 +103,18 @@
                       rx="32"
                       ry="7"
                     ></ellipse>
-                    <g
-                      fillRule="nonzero"
-                      stroke="#D9D9D9"
-                    >
-                      <path d="M55 12.76L44.854 1.258C44.367.474 43.656 0 42.907 0H21.093c-.749 0-1.46.474-1.947 1.257L9 12.761V22h46v-9.24z"></path>
+                    <g fillRule="nonzero" stroke="#D9D9D9">
+                      <path
+                        d="M55 12.76L44.854 1.258C44.367.474 43.656 0 42.907 0H21.093c-.749 0-1.46.474-1.947 1.257L9 12.761V22h46v-9.24z"
+                      ></path>
                       <path
                         d="M41.613 15.931c0-1.605.994-2.93 2.227-2.931H55v18.137C55 33.26 53.68 35 52.05 35h-40.1C10.32 35 9 33.259 9 31.137V13h11.16c1.233 0 2.227 1.323 2.227 2.928v.022c0 1.605 1.005 2.901 2.237 2.901h14.752c1.232 0 2.237-1.308 2.237-2.913v-.007z"
                         fill="#FAFAFA"
                       ></path>
                     </g>
                   </g>
-                </svg></div>
+                </svg>
+              </div>
               <p class="ant-empty-description">No Data</p>
             </div>
           </div>
@@ -141,19 +124,14 @@
             :options="tablesearchresult"
             v-on:change="changeassetfile"
           >
-            　　<span
-              slot="label"
-              :title="option.files"
-              slot-scope="option"
-            >{{option.files}}</span>
+            　　<span slot="label" :title="option.files" slot-scope="option">{{
+              option.files
+            }}</span>
           </a-checkbox-group>
         </div>
-        <div
-          v-show="assetresult==true"
-          class="assetedfilediv"
-        >
+        <div v-show="assetresult == true" class="assetedfilediv">
           <div class="assetpdiv">
-            <p style="width:100px;float:left;">Asset Files</p>
+            <p style="width: 100px; float: left">Asset Files</p>
           </div>
           <div class="assetnamediv">
             <a-input
@@ -161,10 +139,7 @@
               v-model="assetname"
               :disabled="inputassetname"
             >
-              <a-icon
-                slot="prefix"
-                type="edit"
-              />
+              <a-icon slot="prefix" type="edit" />
             </a-input>
           </div>
 
@@ -172,7 +147,7 @@
             <a-spin
               tip="Loading..."
               :spinning="loadassetfile"
-              style="margin-top:30px;margin-bottom:20px;"
+              style="margin-top: 30px; margin-bottom: 20px"
             >
             </a-spin>
           </div>
@@ -182,17 +157,14 @@
             v-if="tableassetedfiles.length == 0"
           >
             <div class="ant-empty ant-empty-normal">
-              <div class="ant-empty-image"><svg
+              <div class="ant-empty-image">
+                <svg
                   width="64"
                   height="41"
                   viewBox="0 0 64 41"
                   xmlns="http://www.w3.org/2000/svg"
                 >
-                  <g
-                    transform="translate(0 1)"
-                    fill="none"
-                    fillRule="evenodd"
-                  >
+                  <g transform="translate(0 1)" fill="none" fillRule="evenodd">
                     <ellipse
                       fill="#F5F5F5"
                       cx="32"
@@ -200,18 +172,18 @@
                       rx="32"
                       ry="7"
                     ></ellipse>
-                    <g
-                      fillRule="nonzero"
-                      stroke="#D9D9D9"
-                    >
-                      <path d="M55 12.76L44.854 1.258C44.367.474 43.656 0 42.907 0H21.093c-.749 0-1.46.474-1.947 1.257L9 12.761V22h46v-9.24z"></path>
+                    <g fillRule="nonzero" stroke="#D9D9D9">
+                      <path
+                        d="M55 12.76L44.854 1.258C44.367.474 43.656 0 42.907 0H21.093c-.749 0-1.46.474-1.947 1.257L9 12.761V22h46v-9.24z"
+                      ></path>
                       <path
                         d="M41.613 15.931c0-1.605.994-2.93 2.227-2.931H55v18.137C55 33.26 53.68 35 52.05 35h-40.1C10.32 35 9 33.259 9 31.137V13h11.16c1.233 0 2.227 1.323 2.227 2.928v.022c0 1.605 1.005 2.901 2.237 2.901h14.752c1.232 0 2.237-1.308 2.237-2.913v-.007z"
                         fill="#FAFAFA"
                       ></path>
                     </g>
                   </g>
-                </svg></div>
+                </svg>
+              </div>
               <p class="ant-empty-description">No Data</p>
             </div>
           </div>
@@ -223,9 +195,9 @@
             >
               <a-tooltip>
                 <template slot="title">
-                  {{item.filepath}}
+                  {{ item.filepath }}
                 </template>
-                {{item.files}}
+                {{ item.files }}
               </a-tooltip>
               <a-button
                 type="primary"
@@ -237,10 +209,11 @@
           </div>
         </div>
         <a-button
-          v-show="assetresult==true"
-          style="position: absolute;right: 4%; bottom: 2%; width: 10%;"
+          v-show="assetresult == true"
+          style="position: absolute; right: 4%; bottom: 2%; width: 10%"
           v-on:click="changeassetname"
-        >Save</a-button>
+          >Save</a-button
+        >
       </div>
     </a-drawer>
     <!-- end of Edit Asset File -->
@@ -312,6 +285,7 @@ export default {
     if (this.tabledata.length == 0) {
       this.getassetfiles();
     }
+    window.addEventListener("message", this.handelIframe);
   },
   methods: {
     showchooseasset: function () {
@@ -386,11 +360,19 @@ export default {
         );
     },
     closechooseasset: function () {
+      console.log("closing remote dir");
       this.assetdirstate = "Choose Remote Dir";
       this.divassetVisible = false;
       this.assetresult = true;
-      this.assetfilefolder = assetiframe.window.clickconfirm();
+      // this.assetfilefolder = assetiframe.window.clickconfirm();
       // this.searchremotedir = true;
+    },
+
+    handelIframe: function (msg) {
+      // console.log(this.$refs.assetinput);
+      this.assetfilefolder = msg.data;
+      // document.querySelector("#assetfolderid").value = msg.data;
+      this.closechooseasset();
     },
 
     deleteasset: function (assetname) {

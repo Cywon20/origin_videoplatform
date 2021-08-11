@@ -4,8 +4,8 @@
     <div>
       <iframe
         ref="transfervideo"
-        width="920"
-        height="2000"
+        width="100%"
+        height="1000"
         src=""
         frameborder="no"
       ></iframe>
@@ -14,6 +14,11 @@
     <!-- end of menuselected==2 Transfer Video -->
   </div>
 </template>
+<style scoped>
+.content {
+  padding: 0 !important;
+}
+</style>
 <script>
 import config from "../config";
 export default {
