@@ -129,16 +129,13 @@
       <!-- end of two videos -->
 
       <!-- tabs of VMAF,PSNR,SSIM,MS-SSIM -->
-      <div>
-        <a-tabs
+      <div class="tabs_VPSM">
+        <a-tabs type="card"
           default-active-key="first"
           v-model="chosencanvas"
         >
           <!-- VMAF -->
-          <a-tab-pane
-            key="first"
-            tab="VMAF"
-          >
+          <a-tab-pane key="first" tab="VMAF">
             <div
               class="input_number"
               v-show="selectnumber==true"
@@ -230,7 +227,6 @@
               <!-- end of previous/next point btn -->
             </div>
             <!-- end of prev_next btns -->
-
           </a-tab-pane>
           <!-- end of VMAF -->
 
@@ -1939,7 +1935,32 @@ export default {
   width: 45%;
   border-bottom: none;
 }
-</style>
+.tabs_VPSM {
+  background: #f5f5f5;
+  overflow: hidden;
+  padding: 24px;
+}
+.tabs_VPSM > .ant-tabs-card > .ant-tabs-content {
+  height: 120px;
+  margin-top: -16px;
+}
 
-<style lang="scss">
+.tabs_VPSM > .ant-tabs-card > .ant-tabs-content > .ant-tabs-tabpane {
+  background: #fff;
+  padding: 16px;
+}
+
+.tabs_VPSM > .ant-tabs-card > .ant-tabs-bar {
+  border-color: #fff;
+}
+
+.tabs_VPSM > .ant-tabs-card > .ant-tabs-bar .ant-tabs-tab {
+  border-color: transparent;
+  background: transparent;
+}
+
+.tabs_VPSM > .ant-tabs-card > .ant-tabs-bar .ant-tabs-tab-active {
+  border-color: #fff;
+  background: #fff;
+}
 </style>
