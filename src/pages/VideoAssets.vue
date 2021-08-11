@@ -258,9 +258,9 @@ export default {
       tableassetedfiles: [],
 
       tablesearchresult: [
-        { value: "abc", files: "abc" },
-        { value: "e", files: "e" },
-        { value: "asdsfbc", files: "asdfdsbc" },
+        // { value: "abc", files: "abc" },
+        // { value: "e", files: "e" },
+        // { value: "asdsfbc", files: "asdfdsbc" },
       ],
 
       assetnamelist: [],
@@ -299,9 +299,9 @@ export default {
     addasset: function () {
       this.assetfilefolder = "";
       this.tablesearchresult = [
-        { value: "abc", files: "abc" },
-        { value: "e", files: "e" },
-        { value: "asdsfbc", files: "asdfdsbc" },
+        // { value: "abc", files: "abc" },
+        // { value: "e", files: "e" },
+        // { value: "asdsfbc", files: "asdfdsbc" },
       ];
 
       this.addassetfiledialog = true;
