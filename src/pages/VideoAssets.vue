@@ -544,8 +544,13 @@ export default {
       console.log("get asset files.");
       this.assetfilelist = [];
       this.assetnamelist = [];
-      this.$http.get(config.hostdev + "/v1/compare/assetfiles").then(
+      console.log("hihih");
+      console.log(config.hostdev);
+      let url = config.hostdev + "/v1/compare/assetfiles";
+      console.log(url);
+      this.$http.get(url).then(
         (response) => {
+          console.log(response);
           if (response.data["status"] == "fail") {
             this.$message("fail to get assets");
           } else {
