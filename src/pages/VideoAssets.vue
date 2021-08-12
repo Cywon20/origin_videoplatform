@@ -49,12 +49,11 @@
         <a-input-search
           id="assetfolderid"
           ref="assetinput"
-          v-on:focus="showchooseasset"
-          placeholder="search asset file"
+          placeholder="Click here to find asset file"
           :enter-button="assetdirstate"
           v-model="assetfilefolder"
           size="large"
-          @search="changeassetfilefolder"
+          @search="searchassetfile"
           :loading="searchremotedir"
         />
         <div
@@ -221,6 +220,7 @@
   </div>
 </template>
 <script>
+// choose->关闭divasset，从后端拿到文件数据
 import config from "../config";
 export default {
   name: "VideoAssets",
@@ -246,14 +246,17 @@ export default {
         },
       ],
       tabledata: [],
-      assetdirstate: "Choose Remote Dir",
+      // assetdirstate: "Choose Remote Dir",
+      assetdirstate: "Search Dir",
       assetresult: true,
       assetsrc: "",
+      //show the minio
       divassetVisible: false,
       inputassetname: false,
       searchremotedir: false,
       loadsearchresult: false,
       loadassetfile: false,
+      //show the dialog
       addassetfiledialog: false,
       tableassetedfiles: [],
 
@@ -280,7 +283,8 @@ export default {
     console.log(parentDomain);
     document.domain = parentDomain;
 
-    this.assetsrc = config.hostdev + "/chooseassetapp";
+    // this.assetsrc = config.hostdev + "/chooseassetapp";
+    this.assetsrc = config.hostminio;
     window.vue = this;
     if (this.tabledata.length == 0) {
       this.getassetfiles();
@@ -288,12 +292,12 @@ export default {
     window.addEventListener("message", this.handelIframe);
   },
   methods: {
+    //点击输入框，显示minio
     showchooseasset: function () {
-      if (this.divassetVisible == false) {
-        this.assetfilefolder = "/large";
-      }
+      // open div and
       this.divassetVisible = true;
       this.assetresult = false;
+      // console.log("hit");
     },
 
     addasset: function () {
@@ -361,7 +365,7 @@ export default {
     },
     closechooseasset: function () {
       console.log("closing remote dir");
-      this.assetdirstate = "Choose Remote Dir";
+      // this.assetdirstate = "Choose Remote Dir";
       this.divassetVisible = false;
       this.assetresult = true;
       // this.assetfilefolder = assetiframe.window.clickconfirm();
@@ -370,9 +374,8 @@ export default {
 
     handelIframe: function (msg) {
       // console.log(this.$refs.assetinput);
-      this.assetfilefolder = msg.data;
-      // document.querySelector("#assetfolderid").value = msg.data;
-      this.closechooseasset();
+      this.assetfilefolder = "/large" + msg.data;
+      // this.closechooseasset();
     },
 
     deleteasset: function (assetname) {
@@ -402,7 +405,7 @@ export default {
     },
 
     changeassetfile: function () {
-      console.log(this.assetedfiles);
+      // console.log(this.assetedfiles);
       this.tableassetedfiles = [];
       for (var i = 0; i < this.assetedfiles.length; i++) {
         this.tableassetedfiles.push({
@@ -462,21 +465,28 @@ export default {
       );
       this.addassetfiledialog = false;
     },
-
-    changeassetfilefolder: function () {
+    // 打开对应的
+    searchassetfile: function () {
       if (this.divassetVisible == false) {
         // 点了"Choose Remote Dir"
         this.divassetVisible = true;
         this.assetresult = false;
-        this.assetdirstate = "Search Remote Dir";
+        this.assetdirstate = "Confirm Dir";
+        // console.log("open minio");
       } else {
-        // 点了"Search Remote Dir"
-        this.assetfilefolder = assetiframe.clickconfirm();
-        this.assetdirstate = "Choose Remote Dir";
+        // 点了"Search Remote Dir"，
+        // 改成点击确认事件
+        //返回选中的文件名
+        // this.assetfilefolder = assetiframe.clickconfirm();
+        this.assetdirstate = "Search Dir";
         this.divassetVisible = false;
         this.assetresult = true;
-        this.searchremotedir = true;
+        //-----换窗口结束
+        // this.searchremotedir = true;
+        //在表格中显示loading
         this.loadsearchresult = true;
+        // console.log("in confirm file");
+        // console.log(this.lastassetfolder);
         for (
           var i = this.assetfolders.length;
           i < this.tableassetedfiles.length;
@@ -501,6 +511,7 @@ export default {
               this.filetobeasseted = JSON.parse(response.data)["value"].split(
                 ","
               );
+              console.log("filetobeasseted");
               this.filetobeasseted.pop();
               this.filetobeasseted.sort();
               for (var i = 0; i < this.filetobeasseted.length; i++) {
@@ -509,6 +520,7 @@ export default {
                   files: this.filetobeasseted[i],
                 });
               }
+
               this.loadsearchresult = false;
               this.searchremotedir = false;
             },
@@ -521,7 +533,7 @@ export default {
           );
       }
     },
-
+    //asset之后的数据
     getassetfiles: function () {
       console.log("get asset files.");
       this.assetfilelist = [];
@@ -532,7 +544,7 @@ export default {
             this.$message("fail to get assets");
           } else {
             var responselist = JSON.parse(response.data)["value"];
-            console.log(responselist);
+            // console.log(responselist);
             if (typeof responselist != "undefined") {
               for (var i = 0; i < responselist.length; i++) {
                 this.assetnamelist.push(responselist[i]["assetname"]);
@@ -559,7 +571,7 @@ export default {
             }
           }
         },
-        (response) => {
+        (error) => {
           this.$message("get asset file error");
         }
       );
@@ -580,7 +592,7 @@ export default {
 .each_assetedfile {
   padding: 22px;
   border-bottom: 1px solid #ebeef5;
-  width: 100%;
+  width: 100% !important;
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;

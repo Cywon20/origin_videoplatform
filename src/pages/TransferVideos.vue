@@ -30,7 +30,8 @@ export default {
   mounted: function () {
     let parentDomain = window.location.hostname;
     document.domain = parentDomain;
-    this.$refs.transfervideo.src = config.hostdev + "/browsepy";
+    // this.$refs.transfervideo.src = config.hostdev + "/browsepy";
+    this.$refs.transfervideo.src = config.hostminio;
   },
   methods: {},
 };
