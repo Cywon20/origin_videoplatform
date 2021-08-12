@@ -51,7 +51,6 @@
         type="primary"
         icon="zoom-in"
         style="display: flex; align-items: center;justify-content: center; margin-left:5%"
-        v-if="zoomflag=='zoomin'"
         v-on:click="zoominvideo"
       >
         zoom in video
@@ -60,8 +59,7 @@
         type="primary"
         icon="zoom-out"
         style="display: flex; align-items: center;justify-content: center; margin-left:5%"
-        v-if="zoomflag=='zoomout'"
-        v-on:click="zoominvideo"
+        v-on:click="zoomoutvideo"
       >
         zoom out video
       </a-button>
@@ -80,7 +78,7 @@
 
     <div class="tabdiv">
       <!-- two videos -->
-      <div
+      <!-- <div
         ref="videodiv"
         class="videodiv"
       >
@@ -125,9 +123,27 @@
           >
           </video>
         </div>
-      </div>
+      </div> -->
       <!-- end of two videos -->
+      <div class="center_middle">
 
+        <!-- <a-spin
+          tip="Loading..."
+          :spinning="!loadVideo"
+          style="margin-bottom:20px;"
+        >
+        </a-spin> -->
+
+        <iframe
+          id="compareTwoVideo"
+          ref="compareTwoVideo"
+          name="compareTwoVideo"
+          width="1000px"
+          height="562px"
+          :src="compareTwoVideoSrc"
+        ></iframe>
+
+      </div>
       <!-- tabs of VMAF,PSNR,SSIM,MS-SSIM -->
       <div>
         <a-tabs
@@ -493,7 +509,7 @@ export default {
   name: "CompareVideo",
   data() {
     return {
-      videoCompareURL: "http://localhost:3000/",
+      compareTwoVideoSrc: "http://18.162.96.177:8022/",
       loadVideo: false,
       selectedRowKeys: [],
       currentID: -1,
@@ -563,8 +579,8 @@ export default {
   mounted: function () {
     let parentDomain = window.location.hostname;
     document.domain = parentDomain;
-    this.player1 = videojs("videoa");
-    this.player2 = videojs("videob");
+    // this.player1 = videojs("videoa");
+    // this.player2 = videojs("videob");
 
     this.choosefilesrc = config.hostdev + "/choosefileapp";
     this.getfileroot();
@@ -616,13 +632,14 @@ export default {
   },
   methods: {
     openVideoWeb() {
-      window.open(
-        this.videoCompareURL +
-          "?leftVideoUrl=" +
-          escape(this.video1) +
-          "&rightVideoUrl=" +
-          escape(this.video2)
-      );
+      let videoURL =
+        this.compareTwoVideoSrc +
+        "?leftVideoUrl=" +
+        escape(this.video1) +
+        "&rightVideoUrl=" +
+        escape(this.video2);
+
+      window.open(videoURL);
     },
     onSelectChange(selectedRowKeys) {
       console.log(selectedRowKeys);
@@ -687,26 +704,28 @@ export default {
     loadvideoerror: function () {
       this.$message("can not load video");
     },
-
     zoominvideo: function () {
-      if (this.$refs.videodiv1.className == "video") {
-        this.$refs.videodiv1.className = "video_change";
-        this.$refs.videodiv2.className = "video_change";
-        this.player1.width("896");
-        this.player1.height("504");
-        this.player2.width("896");
-        this.player2.height("504");
-        this.zoomflag = "zoomout";
-      } else {
-        this.$refs.videodiv1.className = "video";
-        this.$refs.videodiv2.className = "video";
-        this.player1.width("404");
-        this.player1.height("227");
-        this.player2.width("404");
-        this.player2.height("227");
-        this.zoomflag = "zoomin";
+      let videoIframe = this.$refs.compareTwoVideo;
+      let width = Number(videoIframe.width.split("px")[0]);
+      width = width * 1.1;
+      let height = width / 1.779;
+      if (width <= document.body.clientWidth) {
+        videoIframe.width = width + "px";
+        videoIframe.height = height + "px";
       }
-      // videodialogvisible=true;
+
+      console.log(videoIframe.width);
+      console.log(videoIframe.height);
+    },
+    zoomoutvideo: function () {
+      let videoIframe = this.$refs.compareTwoVideo;
+      let width = Number(videoIframe.width.split("px")[0]);
+      width = width * 0.85;
+      let height = width / 1.779;
+      videoIframe.width = width + "px";
+      videoIframe.height = height + "px";
+      console.log(videoIframe.width);
+      console.log(videoIframe.height);
     },
 
     clickradio: function (clickedradio, radiofiles) {
@@ -1237,27 +1256,34 @@ export default {
           }
         }
       }
-      this.player1 = videojs("videoa");
-      this.player1.src(this.video1);
-      this.player2 = videojs("videob");
-      this.player2.src(this.video2);
+      // this.player1 = videojs("videoa");
+      // this.player1.src(this.video1);
+      // this.player2 = videojs("videob");
+      // this.player2.src(this.video2);
 
-      var _this1 = this;
+      // var _this1 = this;
 
-      this.player1.on("seeking", function () {
-        _this1.player2.currentTime(_this1.player1.currentTime());
-        if (_this1.getimageflag == 1) {
-          _this1.imgsrcs = [];
-          _this1.getimage(_this1.player1.currentTime());
-        }
-        _this1.getimageflag = 1;
-      });
-      this.player1.on("pause", function () {
-        _this1.player2.pause();
-      });
-      this.player1.on("play", function () {
-        _this1.player2.play();
-      });
+      // this.player1.on("seeking", function () {
+      //   _this1.player2.currentTime(_this1.player1.currentTime());
+      //   if (_this1.getimageflag == 1) {
+      //     _this1.imgsrcs = [];
+      //     _this1.getimage(_this1.player1.currentTime());
+      //   }
+      //   _this1.getimageflag = 1;
+      // });
+      // this.player1.on("pause", function () {
+      //   _this1.player2.pause();
+      // });
+      // this.player1.on("play", function () {
+      //   _this1.player2.play();
+      // });
+      let videoURL =
+        this.compareTwoVideoSrc +
+        "?leftVideoUrl=" +
+        escape(this.video1) +
+        "&rightVideoUrl=" +
+        escape(this.video2);
+      this.compareTwoVideoSrc = videoURL;
       this.loadVideo = true;
     },
 
