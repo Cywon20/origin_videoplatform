@@ -10,15 +10,26 @@
         class="center_middle"
         @click="addasset"
         style="display: flex; align-items: center; justify-content: center"
-        >New</a-button
-      >
+      >New</a-button>
     </div>
     <!-- end of 1的顶部按钮 -->
     <!-- Assets List -->
-    <a-table :columns="columns" :data-source="tabledata" rowKey="id">
-      <a slot="asset_name" slot-scope="asset_name">{{ asset_name }}</a>
-      <span slot="customTitle"> <a-icon type="smile-o" /> Asset Name </span>
-      <span slot="action" slot-scope="text, record">
+    <a-table
+      :columns="columns"
+      :data-source="tabledata"
+      rowKey="id"
+    >
+      <a
+        slot="asset_name"
+        slot-scope="asset_name"
+      >{{ asset_name }}</a>
+      <span slot="customTitle">
+        <a-icon type="smile-o" /> Asset Name
+      </span>
+      <span
+        slot="action"
+        slot-scope="text, record"
+      >
         <a @click="editasset(record)">
           <a-icon
             type="edit"
@@ -69,7 +80,10 @@
             :src="assetsrc"
           ></iframe>
         </div>
-        <div v-show="assetresult == true" class="assetfilediv">
+        <div
+          v-show="assetresult == true"
+          class="assetfilediv"
+        >
           <div class="assetpdiv">
             <p>Search Results</p>
           </div>
@@ -94,7 +108,11 @@
                   viewBox="0 0 64 41"
                   xmlns="http://www.w3.org/2000/svg"
                 >
-                  <g transform="translate(0 1)" fill="none" fillRule="evenodd">
+                  <g
+                    transform="translate(0 1)"
+                    fill="none"
+                    fillRule="evenodd"
+                  >
                     <ellipse
                       fill="#F5F5F5"
                       cx="32"
@@ -102,10 +120,11 @@
                       rx="32"
                       ry="7"
                     ></ellipse>
-                    <g fillRule="nonzero" stroke="#D9D9D9">
-                      <path
-                        d="M55 12.76L44.854 1.258C44.367.474 43.656 0 42.907 0H21.093c-.749 0-1.46.474-1.947 1.257L9 12.761V22h46v-9.24z"
-                      ></path>
+                    <g
+                      fillRule="nonzero"
+                      stroke="#D9D9D9"
+                    >
+                      <path d="M55 12.76L44.854 1.258C44.367.474 43.656 0 42.907 0H21.093c-.749 0-1.46.474-1.947 1.257L9 12.761V22h46v-9.24z"></path>
                       <path
                         d="M41.613 15.931c0-1.605.994-2.93 2.227-2.931H55v18.137C55 33.26 53.68 35 52.05 35h-40.1C10.32 35 9 33.259 9 31.137V13h11.16c1.233 0 2.227 1.323 2.227 2.928v.022c0 1.605 1.005 2.901 2.237 2.901h14.752c1.232 0 2.237-1.308 2.237-2.913v-.007z"
                         fill="#FAFAFA"
@@ -123,12 +142,19 @@
             :options="tablesearchresult"
             v-on:change="changeassetfile"
           >
-            　　<span slot="label" :title="option.files" slot-scope="option">{{
+            　　<span
+              slot="label"
+              :title="option.files"
+              slot-scope="option"
+            >{{
               option.files
             }}</span>
           </a-checkbox-group>
         </div>
-        <div v-show="assetresult == true" class="assetedfilediv">
+        <div
+          v-show="assetresult == true"
+          class="assetedfilediv"
+        >
           <div class="assetpdiv">
             <p style="width: 100px; float: left">Asset Files</p>
           </div>
@@ -138,7 +164,10 @@
               v-model="assetname"
               :disabled="inputassetname"
             >
-              <a-icon slot="prefix" type="edit" />
+              <a-icon
+                slot="prefix"
+                type="edit"
+              />
             </a-input>
           </div>
 
@@ -163,7 +192,11 @@
                   viewBox="0 0 64 41"
                   xmlns="http://www.w3.org/2000/svg"
                 >
-                  <g transform="translate(0 1)" fill="none" fillRule="evenodd">
+                  <g
+                    transform="translate(0 1)"
+                    fill="none"
+                    fillRule="evenodd"
+                  >
                     <ellipse
                       fill="#F5F5F5"
                       cx="32"
@@ -171,10 +204,11 @@
                       rx="32"
                       ry="7"
                     ></ellipse>
-                    <g fillRule="nonzero" stroke="#D9D9D9">
-                      <path
-                        d="M55 12.76L44.854 1.258C44.367.474 43.656 0 42.907 0H21.093c-.749 0-1.46.474-1.947 1.257L9 12.761V22h46v-9.24z"
-                      ></path>
+                    <g
+                      fillRule="nonzero"
+                      stroke="#D9D9D9"
+                    >
+                      <path d="M55 12.76L44.854 1.258C44.367.474 43.656 0 42.907 0H21.093c-.749 0-1.46.474-1.947 1.257L9 12.761V22h46v-9.24z"></path>
                       <path
                         d="M41.613 15.931c0-1.605.994-2.93 2.227-2.931H55v18.137C55 33.26 53.68 35 52.05 35h-40.1C10.32 35 9 33.259 9 31.137V13h11.16c1.233 0 2.227 1.323 2.227 2.928v.022c0 1.605 1.005 2.901 2.237 2.901h14.752c1.232 0 2.237-1.308 2.237-2.913v-.007z"
                         fill="#FAFAFA"
@@ -211,8 +245,7 @@
           v-show="assetresult == true"
           style="position: absolute; right: 4%; bottom: 2%; width: 10%"
           v-on:click="changeassetname"
-          >Save</a-button
-        >
+        >Save</a-button>
       </div>
     </a-drawer>
     <!-- end of Edit Asset File -->
@@ -261,9 +294,9 @@ export default {
       tableassetedfiles: [],
 
       tablesearchresult: [
-        { value: "abc", files: "abc" },
-        { value: "e", files: "e" },
-        { value: "asdsfbc", files: "asdfdsbc" },
+        // { value: "abc", files: "abc" },
+        // { value: "e", files: "e" },
+        // { value: "asdsfbc", files: "asdfdsbc" },
       ],
 
       assetnamelist: [],
@@ -303,9 +336,9 @@ export default {
     addasset: function () {
       this.assetfilefolder = "";
       this.tablesearchresult = [
-        { value: "abc", files: "abc" },
-        { value: "e", files: "e" },
-        { value: "asdsfbc", files: "asdfdsbc" },
+        // { value: "abc", files: "abc" },
+        // { value: "e", files: "e" },
+        // { value: "asdsfbc", files: "asdfdsbc" },
       ];
 
       this.addassetfiledialog = true;
@@ -540,6 +573,7 @@ export default {
       this.assetnamelist = [];
       this.$axios.get(config.hostdev + "/v1/compare/assetfiles").then(
         (response) => {
+          console.log(response);
           if (response.data["status"] == "fail") {
             this.$message("fail to get assets");
           } else {
