@@ -1,6 +1,5 @@
 <template>
   <div class="content">
-
     <!-- <video
       id="example_video"
       width="800"
@@ -148,7 +147,7 @@
       <div class="tabs_VPSM">
         <a-tabs type="card" v-model="chosencanvas">
           <!-- VMAF -->
-          <a-tab-pane key="vmaf" tab="VMAF" forceRender=true>
+          <a-tab-pane key="vmaf" tab="VMAF" :forceRender=true>
             <div
               class="input_number"
               v-show="selectnumber==true"
@@ -244,7 +243,7 @@
           <!-- end of VMAF -->
 
           <!-- PSNR -->
-          <a-tab-pane key="psnr" tab="PSNR" forceRender=true>
+          <a-tab-pane key="psnr" tab="PSNR" :forceRender=true>
             <div ref="psnrdiv">
               <div class="center_middle">
                 <a-spin
@@ -263,7 +262,7 @@
           <!-- end of PSNR -->
 
           <!-- SSIM -->
-          <a-tab-pane key="ssim" tab="SSIM" forceRender=true>
+          <a-tab-pane key="ssim" tab="SSIM" :forceRender=true>
             <div ref="ssimdiv">
               <div class="center_middle">
                 <a-spin
@@ -281,7 +280,7 @@
           </a-tab-pane>
           <!-- end of SSIM -->
           <!-- MS-SSIM -->
-          <a-tab-pane key="ms-ssim" tab="MS-SSIM" forceRender=true>
+          <a-tab-pane key="ms-ssim" tab="MS-SSIM" :forceRender=true>
             <div ref="msssimdiv">
               <div class="center_middle">
                 <a-spin
@@ -484,6 +483,7 @@
     </div>
   </div>
 </template>
+
 <script>
 import config from "../config";
 export default {
@@ -965,6 +965,7 @@ export default {
         }
 
         if (this.len > 119) {
+          // vmaf
           if (canvasflag == 0) {
             for (var i = 0; i < this.partchartvmaf.length; i++) {
               this.partchartvmaf[i].destroy();
