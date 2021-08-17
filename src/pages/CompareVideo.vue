@@ -76,63 +76,13 @@
     <!-- end of btns -->
 
     <div class="tabdiv">
-      <!-- two videos -->
-      <!-- <div
-        ref="videodiv"
-        class="videodiv"
-      >
-        <div
-          ref="videodiv1"
-          class="video"
-        >
-          <div class="">
-            <p class="videoname">Video_01 ID:</p>
-            <p class="videoID">{{checkednames[0]}}</p>
-          </div>
-
-          <video
-            id="videoa"
-            ref="videoa"
-            class="video-js vjs-default-skin"
-            controls
-            preload="auto"
-            height="227"
-            width="404"
-            data-setup='{}'
-          >
-          </video>
-        </div>
-        <div
-          ref="videodiv2"
-          class="video"
-        >
-          <div class="">
-            <p class="videoname">Video_02 ID:</p>
-            <p class="videoID">{{checkednames[1]}}</p>
-          </div>
-
-          <video
-            id="videob"
-            ref="videob"
-            class="video-js vjs-default-skin"
-            preload="auto"
-            height="227"
-            width="404"
-            data-setup='{}'
-          >
-          </video>
-        </div>
-      </div> -->
-      <!-- end of two videos -->
       <div class="center_middle">
-
         <!-- <a-spin
           tip="Loading..."
           :spinning="!loadVideo"
           style="margin-bottom:20px;"
         >
         </a-spin> -->
-
         <iframe
           id="compareTwoVideo"
           ref="compareTwoVideo"
@@ -141,7 +91,6 @@
           height="562px"
           :src="compareTwoVideoSrc"
         ></iframe>
-
       </div>
       <!-- tabs of VMAF,PSNR,SSIM,MS-SSIM -->
       <div class="tabs_VPSM">
@@ -178,7 +127,6 @@
                 />
               </a-tooltip>
             </div>
-
             <!-- draw VMAF -->
             <div ref="vmafdiv">
               <div class="center_middle">
@@ -188,6 +136,7 @@
                   style="margin-bottom:20px;"
                 >
                 </a-spin>
+                <div id="vmaf_curve" style="width:1280px; height:720px;"></div>
               </div>
               <canvas
                 ref="vmafline"
@@ -486,6 +435,7 @@
 
 <script>
 import config from "../config";
+import * as echarts from 'echarts'
 export default {
   name: "CompareVideo",
   data() {
@@ -554,6 +504,7 @@ export default {
       partchartssim: [],
       linecolors: [],
       clickedoverall: [],
+      vmafChart:'',
     };
   },
 
@@ -610,8 +561,91 @@ export default {
 
     console.log("tabledata:");
     console.log(this.tabledata);
+
+
+    this.vmafChart = echarts.init(document.getElementById('vmaf_curve'))
+    this.vmafChart.setOption(this.getChartOption('vmaf curve', { data: [], number: 0, len: 0 }))
+    this.vmafChart.on('click', e => {
+      // if (e.componentType === 'series') {
+      //   // this.vmaf = e.data[0]
+      //   console.log(e.data)
+      //   // this.changeCrf(false)
+      // }
+      console.log("vmafChart E:")
+      console.log(e)
+    })
   },
   methods: {
+    getChartSeries(title, datas, number, len) {
+      var series = []
+      for (let i=0; i<number; i++) {
+        var data = []
+        for (let j=0; j<len; j++) {
+          data.push([ j,(datas[j+i*len]) ])
+        }
+        series.push({
+          name:title[i],
+          type:'line',
+          data:data
+        })
+      }
+      return series
+    },
+    getChartOption (title, { data, number, len }) {
+      return {
+        animation: false,
+        title: {
+          text: title
+        },
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: {
+            type: 'cross',
+            snap: true
+          }
+        },
+        toolbox: {
+          trigger: 'axis',
+          feature: {
+            dataZoom: {
+            }
+          }
+        },
+        legend: {
+          data: ['1','2']
+        },
+        xAxis: {
+          type: 'value'
+        },
+        yAxis: {
+          max: 105,
+          type: 'value'
+        },
+        dataZoom: [
+          {
+            type: 'slider',
+            xAxisIndex: 0,
+            filterMode: 'none'
+          },
+          {
+              type: 'slider',
+              yAxisIndex: 0,
+              filterMode: 'none'
+          },
+          {
+              type: 'inside',
+              xAxisIndex: 0,
+              filterMode: 'none'
+          },
+          {
+              type: 'inside',
+              yAxisIndex: 0,
+              filterMode: 'none'
+          }
+        ],
+        series: this.getChartSeries(['1','2'], data, number, len)
+      }
+    },
     openVideoWeb() {
       let videoURL =
         this.compareTwoVideoSrc +
@@ -1365,7 +1399,7 @@ export default {
           if (this.len < 120) {
             for (var j = 0; j < this.len; j++) {
               objv.data.push(this.vmaf[i * this.len + j]); // push scores to y
-              if (i == 0) datav.labels.push(j);
+              // if (i == 0) datav.labels.push(j);
             }
           } else {
             var extractnum = this.len / 120;
@@ -1393,7 +1427,7 @@ export default {
               //objv.data.push(harmonicmean);
               objv.data.push(val_min);
               if (i == 0) {
-                datav.labels.push(j * extractnum + Math.floor(extractnum / 2));
+                // datav.labels.push(j * extractnum + Math.floor(extractnum / 2));
               }
             }
 
@@ -1407,10 +1441,10 @@ export default {
                 (this.len - 120 * extractnum) / harmonicsum - 1;
               objv.data.push(harmonicmean);
               if (i == 0) {
-                datav.labels.push(
-                  120 * extractnum +
-                    Math.floor((this.len - 120 * extractnum) / 2)
-                );
+                // datav.labels.push(
+                //   120 * extractnum +
+                //     Math.floor((this.len - 120 * extractnum) / 2)
+                // );
                 // for(var k=0;k<datav.labels.length;k++){
                 //   objv.data.push(this.vmaf[i*this.len+datav.labels[k]]);
                 // }
@@ -1419,10 +1453,10 @@ export default {
           }
         } else {
           for (var j = 0; j < this.len; j++) {
-            datav.labels.push(j);
+            // datav.labels.push(j);
           }
         }
-        datav.datasets.push(objv);
+        // datav.datasets.push(objv);
 
         if (this.psnr[i * this.len] != 101) {
           if (this.len < 120) {
@@ -1858,12 +1892,11 @@ export default {
         }
       );
     },
-
     onSubmit() {
       // this.clearcanvas();
       this.video1 = "";
       this.video2 = "";
-      console.log("submit!");
+      // console.log("submit!");
       var params = new URLSearchParams();
       if (this.choosefiletab == "byremotedir") {
         if (this.checkedremotenames.length == 0) {
@@ -1919,7 +1952,8 @@ export default {
             this.h_meanlist = this.scores["h_mean"]; //[5];
             this.videoNum = this.v_meanlist.length;
             this.len = this.vmaf.length / this.videoNum;
-            console.log(this.videoNum, this.len);
+            this.vmafChart.setOption(this.getChartOption('vmaf curve', { data: this.vmaf, number: this.videoNum, len: this.len }))
+            console.log("Submit succes! Video number:" + this.videoNum +", len:"+this.len);
             this.drawline();
             this.getvideo();
           }
@@ -1938,40 +1972,40 @@ export default {
 </script>
 
 <style>
-.ant-checkbox-group-item {
-  width: 45%;
-}
-.by_assets_name_checkbox .ant-checkbox-group-item {
-  padding-left: 0;
-  padding-right: 0;
-  width: 45%;
-  border-bottom: none;
-}
-.tabs_VPSM {
-  background: #f5f5f5;
-  overflow: hidden;
-  padding: 24px;
-}
-.tabs_VPSM > .ant-tabs-card > .ant-tabs-content {
-  margin-top: -16px;
-}
+  .ant-checkbox-group-item {
+    width: 45%;
+  }
+  .by_assets_name_checkbox .ant-checkbox-group-item {
+    padding-left: 0;
+    padding-right: 0;
+    width: 45%;
+    border-bottom: none;
+  }
+  .tabs_VPSM {
+    background: #f5f5f5;
+    overflow: hidden;
+    padding: 24px;
+  }
+  .tabs_VPSM > .ant-tabs-card > .ant-tabs-content {
+    margin-top: -16px;
+  }
 
-.tabs_VPSM > .ant-tabs-card > .ant-tabs-content > .ant-tabs-tabpane {
-  background: #fff;
-  padding: 16px;
-}
+  .tabs_VPSM > .ant-tabs-card > .ant-tabs-content > .ant-tabs-tabpane {
+    background: #fff;
+    padding: 16px;
+  }
 
-.tabs_VPSM > .ant-tabs-card > .ant-tabs-bar {
-  border-color: #fff;
-}
+  .tabs_VPSM > .ant-tabs-card > .ant-tabs-bar {
+    border-color: #fff;
+  }
 
-.tabs_VPSM > .ant-tabs-card > .ant-tabs-bar .ant-tabs-tab {
-  border-color: transparent;
-  background: transparent;
-}
+  .tabs_VPSM > .ant-tabs-card > .ant-tabs-bar .ant-tabs-tab {
+    border-color: transparent;
+    background: transparent;
+  }
 
-.tabs_VPSM > .ant-tabs-card > .ant-tabs-bar .ant-tabs-tab-active {
-  border-color: #fff;
-  background: #fff;
-}
+  .tabs_VPSM > .ant-tabs-card > .ant-tabs-bar .ant-tabs-tab-active {
+    border-color: #fff;
+    background: #fff;
+  }
 </style>
