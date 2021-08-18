@@ -1,22 +1,7 @@
 <template>
   <div class="content">
-    <!-- <video
-      id="example_video"
-      width="800"
-      height="500"
-      class="video-js vjs-default-skin "
-      controls
-      poster=""
-    >
 
-      <source
-        src="../../public/testVideo.mp4"
-        type="video/mp4"
-      >
-    </video> -->
-    <!--3 Compare Videos -->
     <!-- images -->
-
     <div v-show="imgsrcs.length > 0" class="topImages">
       <viewer class="myviewer" ref="myviewer" :images="imgsrcs">
         <img
@@ -61,7 +46,6 @@
         >
       </div>
     </div>
-
     <!-- end of images -->
 
     <!-- btns -->
@@ -117,14 +101,9 @@
     </div>
     <!-- end of btns -->
 
+    <!-- compare video -->
     <div class="tabdiv">
       <div class="center_middle">
-        <!-- <a-spin
-          tip="Loading..."
-          :spinning="!loadVideo"
-          style="margin-bottom:20px;"
-        >
-        </a-spin> -->
         <iframe
           id="compareTwoVideo"
           ref="compareTwoVideo"
@@ -134,178 +113,141 @@
           :src="compareTwoVideoSrc"
         ></iframe>
       </div>
-      <!-- tabs of VMAF,PSNR,SSIM,MS-SSIM -->
-      <div class="tabs_VPSM">
-        <a-tabs default-active-key="vmaf" type="card" v-model="chosencanvas">
-          <!-- VMAF -->
-          <a-tab-pane key="vmaf" tab="VMAF" :forceRender=true>
-            <div
-              class="input_number"
-              v-show="selectnumber==true"
-            >
-              <!-- <a-tooltip>
-                <template slot="title">
-                  select subsample
-                </template>
-                <a-input-number
-                  v-model="nsubsample"
-                  @change="changesubsample"
-                  :min="1"
-                  :max="25"
-                  label="nsubsample"
-                />
-              </a-tooltip> -->
-              <!-- <span style="font-size:22px; margin:0 10px;"> / </span> -->
-              <!-- <a-tooltip>
-                <template slot="title">
-                  select fps
-                </template>
-                <a-input-number
-                  v-model="fps"
-                  @change="changefps"
-                  :min="1"
-                  :max="30"
-                  label="fps"
-                />
-              </a-tooltip> -->
-            </div>
-            <!-- draw VMAF -->
-            <div ref="vmafdiv">
-              <div class="center_middle">
-                <!-- <a-spin
-                  tip="Loading..."
-                  :spinning="loadcanvas"
-                  style="margin-bottom: 20px"
-                >
-                </a-spin> -->
-                <div id="vmaf_curve" style="width:1700px; height:720px;"></div>
-              </div>
-              <canvas
-                ref="vmafline"
-                v-on:dblclick="clickcanvas($event,0)"
-              ></canvas>
-            </div>
-            <!-- end of draw VMAF -->
-            <!-- prev_next btns -->
-            <div class="prev_next_btns" v-if="selectedbutton == true">
-              <!-- previous/next page btn -->
-              <a-button-group>
-                <a-button
-                  type="primary"
-                  style="
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                  "
-                  v-on:click="previous(0)"
-                >
-                  <a-icon type="caret-left" />previous page
-                </a-button>
-                <a-button
-                  type="primary"
-                  style="
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                  "
-                  v-on:click="next(0)"
-                >
-                  next page
-                  <a-icon type="caret-right" />
-                </a-button>
-              </a-button-group>
-              <!-- end of previous/next page btn -->
+    </div>
+    <!-- end of compare video -->
 
-              <!-- previous/next frame btn -->
-              <a-button-group style="margin-left: 100px">
-                <a-button
-                  type="primary"
-                  style="
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                  "
-                  v-on:click="previouspoint(0)"
-                >
-                  <a-icon type="caret-left" />previous frame
-                </a-button>
-                <a-button
-                  type="primary"
-                  style="
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                  "
-                  v-on:click="nextpoint(0)"
-                >
-                  next frame
-                  <a-icon type="caret-right" />
-                </a-button>
-              </a-button-group>
-              <!-- end of previous/next point btn -->
+    <!-- tabs of VMAF,PSNR,SSIM,MS-SSIM -->
+    <div class="tabs_VPSM">
+      <a-tabs default-active-key="vmaf" type="card" v-model="chosencanvas">
+        <!-- VMAF -->
+        <a-tab-pane key="vmaf" tab="VMAF" :forceRender=true>
+          <!-- draw VMAF -->
+          <div ref="vmafdiv">
+            <div class="center_middle">
+              <div id="vmaf_curve" style="width:1700px; height:720px;"></div>
             </div>
-            <!-- end of prev_next btns -->
-          </a-tab-pane>
-          <!-- end of VMAF -->
+          </div>
+          <!-- end of draw VMAF -->
+          <!-- prev_next btns -->
+          <div class="prev_next_btns" v-if="selectedbutton == true">
+            <!-- previous/next page btn -->
+            <a-button-group>
+              <a-button
+                type="primary"
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+                v-on:click="previous(0)"
+              >
+                <a-icon type="caret-left" />previous page
+              </a-button>
+              <a-button
+                type="primary"
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+                v-on:click="next(0)"
+              >
+                next page
+                <a-icon type="caret-right" />
+              </a-button>
+            </a-button-group>
+            <!-- end of previous/next page btn -->
 
-          <!-- PSNR -->
-          <a-tab-pane key="psnr" tab="PSNR" :forceRender=true>
-            <div ref="psnrdiv">
-              <div class="center_middle">
-                <a-spin
-                  tip="Loading..."
-                  :spinning="loadcanvas"
-                  style="margin-bottom: 20px"
-                >
-                </a-spin>
-              </div>
-              <canvas
-                ref="psnrline"
-                v-on:dblclick="clickcanvas($event, 1)"
-              ></canvas>
-            </div>
-          </a-tab-pane>
-          <!-- end of PSNR -->
+            <!-- previous/next frame btn -->
+            <a-button-group style="margin-left: 100px">
+              <a-button
+                type="primary"
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+                v-on:click="previouspoint(0)"
+              >
+                <a-icon type="caret-left" />previous frame
+              </a-button>
+              <a-button
+                type="primary"
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+                v-on:click="nextpoint(0)"
+              >
+                next frame
+                <a-icon type="caret-right" />
+              </a-button>
+            </a-button-group>
+            <!-- end of previous/next point btn -->
+          </div>
+          <!-- end of prev_next btns -->
+        </a-tab-pane>
+        <!-- end of VMAF -->
 
-          <!-- SSIM -->
-          <a-tab-pane key="ssim" tab="SSIM" :forceRender=true>
-            <div ref="ssimdiv">
-              <div class="center_middle">
-                <a-spin
-                  tip="Loading..."
-                  :spinning="loadcanvas"
-                  style="margin-bottom: 20px"
-                >
-                </a-spin>
-              </div>
-              <canvas
-                ref="ssimline"
-                v-on:dblclick="clickcanvas($event, 2)"
-              ></canvas>
+        <!-- PSNR -->
+        <a-tab-pane key="psnr" tab="PSNR" :forceRender=true>
+          <div ref="psnrdiv">
+            <div class="center_middle">
+              <a-spin
+                tip="Loading..."
+                :spinning="loadcanvas"
+                style="margin-bottom: 20px"
+              >
+              </a-spin>
             </div>
-          </a-tab-pane>
-          <!-- end of SSIM -->
-          <!-- MS-SSIM -->
-          <a-tab-pane key="ms-ssim" tab="MS-SSIM" :forceRender=true>
-            <div ref="msssimdiv">
-              <div class="center_middle">
-                <a-spin
-                  tip="Loading..."
-                  :spinning="loadcanvas"
-                  style="margin-bottom: 20px"
-                >
-                </a-spin>
-              </div>
-              <canvas
-                ref="msssimline"
-                v-on:dblclick="clickcanvas($event, 3)"
-              ></canvas>
+            <canvas
+              ref="psnrline"
+              v-on:dblclick="clickcanvas($event, 1)"
+            ></canvas>
+          </div>
+        </a-tab-pane>
+        <!-- end of PSNR -->
+
+        <!-- SSIM -->
+        <a-tab-pane key="ssim" tab="SSIM" :forceRender=true>
+          <div ref="ssimdiv">
+            <div class="center_middle">
+              <a-spin
+                tip="Loading..."
+                :spinning="loadcanvas"
+                style="margin-bottom: 20px"
+              >
+              </a-spin>
             </div>
-          </a-tab-pane>
-          <!-- end of MS-SSIM -->
-        </a-tabs>
-      </div>
-      <!-- end of tabs of VMAF,PSNR,SSIM,MS-SSIM -->
+            <canvas
+              ref="ssimline"
+              v-on:dblclick="clickcanvas($event, 2)"
+            ></canvas>
+          </div>
+        </a-tab-pane>
+        <!-- end of SSIM -->
+        <!-- MS-SSIM -->
+        <a-tab-pane key="ms-ssim" tab="MS-SSIM" :forceRender=true>
+          <div ref="msssimdiv">
+            <div class="center_middle">
+              <a-spin
+                tip="Loading..."
+                :spinning="loadcanvas"
+                style="margin-bottom: 20px"
+              >
+              </a-spin>
+            </div>
+            <canvas
+              ref="msssimline"
+              v-on:dblclick="clickcanvas($event, 3)"
+            ></canvas>
+          </div>
+        </a-tab-pane>
+        <!-- end of MS-SSIM -->
+      </a-tabs>
+    </div>
+    <!-- end of tabs of VMAF,PSNR,SSIM,MS-SSIM -->
 
       <div>
         <canvas
@@ -328,7 +270,6 @@
           v-on:dblclick="clickselected($event)"
         ></canvas>
       </div>
-    </div>
 
     <!-- end of 3 Compare Videos -->
 
@@ -1760,60 +1701,6 @@ export default {
         }
         datams.datasets.push(objms);
       }
-      //vmaf
-      // if (Math.min.apply(Math, this.vmaf) != 101) {
-      //   var myLineChart = new Chart(ctxv, {
-      //     type: "line",
-      //     data: datav,
-      //     options: {
-      //       title: {
-      //         display: true,
-      //         text: "Overall",
-      //         position: "top",
-      //         fontSize: 18,
-      //       },
-      //       onClick: function (e) {
-      //         var element = this.getElementAtEvent(e);
-      //         if (element.length != 0)
-      //           window.clickedIndex = element[0]["_index"];
-      //       },
-      //       tooltips: {
-      //         mode: "index",
-      //       },
-      //       legend: {
-      //         position: "top",
-      //         labels: {
-      //           usePointStyle: true,
-      //         },
-      //         onClick: function (e, legendItem) {
-      //           var index = legendItem.datasetIndex;
-      //           var ci = this.chart;
-      //           var meta = ci.getDatasetMeta(index);
-      //           // See controller.isDatasetVisible comment
-      //           meta.hidden =
-      //             meta.hidden === null ? !ci.data.datasets[index].hidden : null;
-      //           // We hid a dataset ... rerender the chart
-      //           ci.update();
-      //         },
-      //       },
-      //       scales: {
-      //         yAxes: [
-      //           {
-      //             ticks: {
-      //               min: 0,
-      //               max: 105,
-      //             },
-      //           },
-      //         ],
-      //       },
-      //     },
-      //   });
-      //   this.charts.push(myLineChart);
-      // } else {
-      //   chartvmaf.style.width = "300px";
-      //   ctxv.font = "20px Georgia";
-      //   ctxv.fillText("There are no VMAF data", 30, 70);
-      // }
       //psnr
       if (Math.min.apply(Math, this.psnr) != 101) {
         var myLineChart = new Chart(ctxp, {
