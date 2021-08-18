@@ -118,54 +118,6 @@
     <!-- end of btns -->
 
     <div class="tabdiv">
-      <!-- two videos -->
-      <!-- <div
-        ref="videodiv"
-        class="videodiv"
-      >
-        <div
-          ref="videodiv1"
-          class="video"
-        >
-          <div class="">
-            <p class="videoname">Video_01 ID:</p>
-            <p class="videoID">{{checkednames[0]}}</p>
-          </div>
-
-          <video
-            id="videoa"
-            ref="videoa"
-            class="video-js vjs-default-skin"
-            controls
-            preload="auto"
-            height="227"
-            width="404"
-            data-setup='{}'
-          >
-          </video>
-        </div>
-        <div
-          ref="videodiv2"
-          class="video"
-        >
-          <div class="">
-            <p class="videoname">Video_02 ID:</p>
-            <p class="videoID">{{checkednames[1]}}</p>
-          </div>
-
-          <video
-            id="videob"
-            ref="videob"
-            class="video-js vjs-default-skin"
-            preload="auto"
-            height="227"
-            width="404"
-            data-setup='{}'
-          >
-          </video>
-        </div>
-      </div> -->
-      <!-- end of two videos -->
       <div class="center_middle">
         <!-- <a-spin
           tip="Loading..."
@@ -173,7 +125,6 @@
           style="margin-bottom:20px;"
         >
         </a-spin> -->
-
         <iframe
           id="compareTwoVideo"
           ref="compareTwoVideo"
@@ -184,13 +135,18 @@
         ></iframe>
       </div>
       <!-- tabs of VMAF,PSNR,SSIM,MS-SSIM -->
-      <div>
-        <a-tabs default-active-key="first" v-model="chosencanvas">
+      <div class="tabs_VPSM">
+        <a-tabs type="card" v-model="chosencanvas">
           <!-- VMAF -->
-          <a-tab-pane key="first" tab="VMAF">
-            <div class="input_number" v-show="selectnumber == true">
-              <a-tooltip>
-                <template slot="title"> select subsample </template>
+          <a-tab-pane key="vmaf" tab="VMAF" :forceRender=true>
+            <div
+              class="input_number"
+              v-show="selectnumber==true"
+            >
+              <!-- <a-tooltip>
+                <template slot="title">
+                  select subsample
+                </template>
                 <a-input-number
                   v-model="nsubsample"
                   @change="changesubsample"
@@ -198,10 +154,12 @@
                   :max="25"
                   label="nsubsample"
                 />
-              </a-tooltip>
-              <span style="font-size: 22px; margin: 0 10px"> / </span>
-              <a-tooltip>
-                <template slot="title"> select fps </template>
+              </a-tooltip> -->
+              <!-- <span style="font-size:22px; margin:0 10px;"> / </span> -->
+              <!-- <a-tooltip>
+                <template slot="title">
+                  select fps
+                </template>
                 <a-input-number
                   v-model="fps"
                   @change="changefps"
@@ -209,22 +167,22 @@
                   :max="30"
                   label="fps"
                 />
-              </a-tooltip>
+              </a-tooltip> -->
             </div>
-
             <!-- draw VMAF -->
             <div ref="vmafdiv">
               <div class="center_middle">
-                <a-spin
+                <!-- <a-spin
                   tip="Loading..."
                   :spinning="loadcanvas"
                   style="margin-bottom: 20px"
                 >
-                </a-spin>
+                </a-spin> -->
+                <div id="vmaf_curve" style="width:1280px; height:720px;"></div>
               </div>
               <canvas
                 ref="vmafline"
-                v-on:dblclick="clickcanvas($event, 0)"
+                v-on:dblclick="clickcanvas($event,0)"
               ></canvas>
             </div>
             <!-- end of draw VMAF -->
@@ -291,7 +249,7 @@
           <!-- end of VMAF -->
 
           <!-- PSNR -->
-          <a-tab-pane key="second" tab="PSNR" force-render>
+          <a-tab-pane key="psnr" tab="PSNR" :forceRender=true>
             <div ref="psnrdiv">
               <div class="center_middle">
                 <a-spin
@@ -310,7 +268,7 @@
           <!-- end of PSNR -->
 
           <!-- SSIM -->
-          <a-tab-pane key="third" tab="SSIM" force-render>
+          <a-tab-pane key="ssim" tab="SSIM" :forceRender=true>
             <div ref="ssimdiv">
               <div class="center_middle">
                 <a-spin
@@ -328,7 +286,7 @@
           </a-tab-pane>
           <!-- end of SSIM -->
           <!-- MS-SSIM -->
-          <a-tab-pane key="fourth" tab="MS-SSIM" force-render>
+          <a-tab-pane key="ms-ssim" tab="MS-SSIM" :forceRender=true>
             <div ref="msssimdiv">
               <div class="center_middle">
                 <a-spin
@@ -532,8 +490,10 @@
     </div>
   </div>
 </template>
+
 <script>
 import config from "../config";
+import * as echarts from 'echarts'
 export default {
   name: "CompareVideo",
   data() {
@@ -604,6 +564,7 @@ export default {
       partchartssim: [],
       linecolors: [],
       clickedoverall: [],
+      vmafChart:'',
     };
   },
 
@@ -666,10 +627,98 @@ export default {
     window.addEventListener("message", this.handelVideo);
   },
   methods: {
-    refreshTableData() {
+  refreshTableData() {
       console.log("hi");
       this.tabledata = [];
       this.getassetfiles();
+
+    console.log("tabledata:");
+    console.log(this.tabledata);
+
+
+    this.vmafChart = echarts.init(document.getElementById('vmaf_curve'))
+    this.vmafChart.setOption(this.getChartOption('vmaf curve', { data: [], number: 0, len: 0 }))
+    this.vmafChart.on('click', e => {
+      // if (e.componentType === 'series') {
+      //   // this.vmaf = e.data[0]
+      //   console.log(e.data)
+      //   // this.changeCrf(false)
+      // }
+      console.log("vmafChart E:")
+      console.log(e)
+    })
+  },
+    getChartSeries(title, datas, number, len) {
+      var series = []
+      for (let i=0; i<number; i++) {
+        var data = []
+        for (let j=0; j<len; j++) {
+          data.push([ j,(datas[j+i*len]) ])
+        }
+        series.push({
+          name:title[i],
+          type:'line',
+          data:data,
+          showSymbol:false,
+          sampling:'average',
+          showAllSymbol:false,
+        })
+      }
+      return series
+    },
+    getChartOption (title, { data, number, len }) {
+      return {
+        animation: false,
+        title: {
+          text: title
+        },
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: {
+            type: 'cross',
+            snap: true
+          }
+        },
+        toolbox: {
+          trigger: 'axis',
+          feature: {
+            dataZoom: {
+            }
+          }
+        },
+        legend: {
+          data: ['1','2']
+        },
+        xAxis: {
+          type: 'value'
+        },
+        yAxis: {
+          type: 'value'
+        },
+        dataZoom: [
+          {
+            type: 'slider',
+            xAxisIndex: 0,
+            filterMode: 'none'
+          },
+          {
+              type: 'slider',
+              yAxisIndex: 0,
+              filterMode: 'none'
+          },
+          {
+              type: 'inside',
+              xAxisIndex: 0,
+              filterMode: 'none'
+          },
+          {
+              type: 'inside',
+              yAxisIndex: 0,
+              filterMode: 'none'
+          }
+        ],
+        series: this.getChartSeries(['1','2'], data, number, len)
+      }
     },
     openVideoWeb() {
       let videoURL =
@@ -1081,6 +1130,7 @@ export default {
         }
 
         if (this.len > 119) {
+          // vmaf
           if (canvasflag == 0) {
             for (var i = 0; i < this.partchartvmaf.length; i++) {
               this.partchartvmaf[i].destroy();
@@ -1420,12 +1470,12 @@ export default {
         datasets: [],
       };
 
-      let chartvmaf = this.$refs.vmafline;
+      // let chartvmaf = this.$refs.vmafline;
       let chartpsnr = this.$refs.psnrline;
       let chartssim = this.$refs.ssimline;
       let chartmsssim = this.$refs.msssimline;
       let legend = this.$refs.legend;
-      var ctxv = chartvmaf.getContext("2d");
+      // var ctxv = chartvmaf.getContext("2d");
       var ctxp = chartpsnr.getContext("2d");
       var ctxs = chartssim.getContext("2d");
       var ctxms = chartmsssim.getContext("2d");
@@ -1481,7 +1531,7 @@ export default {
           if (this.len < 120) {
             for (var j = 0; j < this.len; j++) {
               objv.data.push(this.vmaf[i * this.len + j]); // push scores to y
-              if (i == 0) datav.labels.push(j);
+              // if (i == 0) datav.labels.push(j);
             }
           } else {
             var extractnum = this.len / 120;
@@ -1509,7 +1559,7 @@ export default {
               //objv.data.push(harmonicmean);
               objv.data.push(val_min);
               if (i == 0) {
-                datav.labels.push(j * extractnum + Math.floor(extractnum / 2));
+                // datav.labels.push(j * extractnum + Math.floor(extractnum / 2));
               }
             }
 
@@ -1523,10 +1573,10 @@ export default {
                 (this.len - 120 * extractnum) / harmonicsum - 1;
               objv.data.push(harmonicmean);
               if (i == 0) {
-                datav.labels.push(
-                  120 * extractnum +
-                    Math.floor((this.len - 120 * extractnum) / 2)
-                );
+                // datav.labels.push(
+                //   120 * extractnum +
+                //     Math.floor((this.len - 120 * extractnum) / 2)
+                // );
                 // for(var k=0;k<datav.labels.length;k++){
                 //   objv.data.push(this.vmaf[i*this.len+datav.labels[k]]);
                 // }
@@ -1535,10 +1585,10 @@ export default {
           }
         } else {
           for (var j = 0; j < this.len; j++) {
-            datav.labels.push(j);
+            // datav.labels.push(j);
           }
         }
-        datav.datasets.push(objv);
+        // datav.datasets.push(objv);
 
         if (this.psnr[i * this.len] != 101) {
           if (this.len < 120) {
@@ -1707,59 +1757,59 @@ export default {
         datams.datasets.push(objms);
       }
       //vmaf
-      if (Math.min.apply(Math, this.vmaf) != 101) {
-        var myLineChart = new Chart(ctxv, {
-          type: "line",
-          data: datav,
-          options: {
-            title: {
-              display: true,
-              text: "Overall",
-              position: "top",
-              fontSize: 18,
-            },
-            onClick: function (e) {
-              var element = this.getElementAtEvent(e);
-              if (element.length != 0)
-                window.clickedIndex = element[0]["_index"];
-            },
-            tooltips: {
-              mode: "index",
-            },
-            legend: {
-              position: "top",
-              labels: {
-                usePointStyle: true,
-              },
-              onClick: function (e, legendItem) {
-                var index = legendItem.datasetIndex;
-                var ci = this.chart;
-                var meta = ci.getDatasetMeta(index);
-                // See controller.isDatasetVisible comment
-                meta.hidden =
-                  meta.hidden === null ? !ci.data.datasets[index].hidden : null;
-                // We hid a dataset ... rerender the chart
-                ci.update();
-              },
-            },
-            scales: {
-              yAxes: [
-                {
-                  ticks: {
-                    min: 0,
-                    max: 105,
-                  },
-                },
-              ],
-            },
-          },
-        });
-        this.charts.push(myLineChart);
-      } else {
-        chartvmaf.style.width = "300px";
-        ctxv.font = "20px Georgia";
-        ctxv.fillText("There are no VMAF data", 30, 70);
-      }
+      // if (Math.min.apply(Math, this.vmaf) != 101) {
+      //   var myLineChart = new Chart(ctxv, {
+      //     type: "line",
+      //     data: datav,
+      //     options: {
+      //       title: {
+      //         display: true,
+      //         text: "Overall",
+      //         position: "top",
+      //         fontSize: 18,
+      //       },
+      //       onClick: function (e) {
+      //         var element = this.getElementAtEvent(e);
+      //         if (element.length != 0)
+      //           window.clickedIndex = element[0]["_index"];
+      //       },
+      //       tooltips: {
+      //         mode: "index",
+      //       },
+      //       legend: {
+      //         position: "top",
+      //         labels: {
+      //           usePointStyle: true,
+      //         },
+      //         onClick: function (e, legendItem) {
+      //           var index = legendItem.datasetIndex;
+      //           var ci = this.chart;
+      //           var meta = ci.getDatasetMeta(index);
+      //           // See controller.isDatasetVisible comment
+      //           meta.hidden =
+      //             meta.hidden === null ? !ci.data.datasets[index].hidden : null;
+      //           // We hid a dataset ... rerender the chart
+      //           ci.update();
+      //         },
+      //       },
+      //       scales: {
+      //         yAxes: [
+      //           {
+      //             ticks: {
+      //               min: 0,
+      //               max: 105,
+      //             },
+      //           },
+      //         ],
+      //       },
+      //     },
+      //   });
+      //   this.charts.push(myLineChart);
+      // } else {
+      //   chartvmaf.style.width = "300px";
+      //   ctxv.font = "20px Georgia";
+      //   ctxv.fillText("There are no VMAF data", 30, 70);
+      // }
       //psnr
       if (Math.min.apply(Math, this.psnr) != 101) {
         var myLineChart = new Chart(ctxp, {
@@ -1985,7 +2035,7 @@ export default {
       // this.clearcanvas();
       this.video1 = "";
       this.video2 = "";
-      console.log("submit!");
+      // console.log("submit!");
       var params = new URLSearchParams();
       if (this.choosefiletab == "byremotedir") {
         if (this.checkedremotenames.length == 0) {
@@ -2041,7 +2091,8 @@ export default {
             this.h_meanlist = this.scores["h_mean"]; //[5];
             this.videoNum = this.v_meanlist.length;
             this.len = this.vmaf.length / this.videoNum;
-            console.log(this.videoNum, this.len);
+            this.vmafChart.setOption(this.getChartOption('vmaf curve', { data: this.vmaf, number: this.videoNum, len: this.len }))
+            console.log("Submit succes! Video number:" + this.videoNum +", len:"+this.len);
             this.drawline();
             this.getvideo();
           }
@@ -2063,29 +2114,53 @@ export default {
 </script>
 
 <style>
-.ant-checkbox-group-item {
-  width: 45%;
-}
-.by_assets_name_checkbox .ant-checkbox-group-item {
-  padding-left: 0;
-  padding-right: 0;
-  width: 45%;
-  border-bottom: none;
-}
-.comparePic_btns {
-  margin-top: 1%;
-  display: flex;
-  justify-content: center;
-}
-.comparePic_btns > button {
-  margin-right: 2%;
-  align-items: center;
-}
-.myviewer {
-  display: flex;
-  justify-content: center;
-}
-</style>
+  .ant-checkbox-group-item {
+    width: 45%;
+  }
+  .by_assets_name_checkbox .ant-checkbox-group-item {
+    padding-left: 0;
+    padding-right: 0;
+    width: 45%;
+    border-bottom: none;
+  }
+  .comparePic_btns {
+    margin-top: 1%;
+    display: flex;
+    justify-content: center;
+  }
+  .comparePic_btns > button {
+    margin-right: 2%;
+    align-items: center;
+  }
+  .myviewer {
+    display: flex;
+    justify-content: center;
+  }
+  .tabs_VPSM {
+    background: #f5f5f5;
+    overflow: hidden;
+    padding: 24px;
+  }
+  .tabs_VPSM > .ant-tabs-card > .ant-tabs-content {
+    margin-top: -16px;
+  }
 
-<style lang="scss">
+  .tabs_VPSM > .ant-tabs-card > .ant-tabs-content > .ant-tabs-tabpane {
+    background: #fff;
+    padding: 16px;
+  }
+
+  .tabs_VPSM > .ant-tabs-card > .ant-tabs-bar {
+    border-color: #fff;
+  }
+
+  .tabs_VPSM > .ant-tabs-card > .ant-tabs-bar .ant-tabs-tab {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .tabs_VPSM > .ant-tabs-card > .ant-tabs-bar .ant-tabs-tab-active {
+    border-color: #fff;
+    background: #fff;
+  }
 </style>
