@@ -387,6 +387,19 @@
           onSubmit();
         "
       >
+        <div class="right_btn">
+          <template>
+            <a-tooltip>
+              <template slot="title"> Refresh Assets </template>
+              <a-button
+                icon="reload"
+                shape="circle"
+                type="primary"
+                @click="refreshTableData"
+              />
+            </a-tooltip>
+          </template>
+        </div>
         <a-tabs default-active-key="byassetid" v-model="choosefiletab">
           <!-- By Asset Name -->
           <a-tab-pane key="byassetid">
@@ -653,6 +666,11 @@ export default {
     window.addEventListener("message", this.handelVideo);
   },
   methods: {
+    refreshTableData() {
+      console.log("hi");
+      this.tabledata = [];
+      this.getassetfiles();
+    },
     openVideoWeb() {
       let videoURL =
         this.compareTwoVideoSrc +
