@@ -136,7 +136,7 @@
       </div>
       <!-- tabs of VMAF,PSNR,SSIM,MS-SSIM -->
       <div class="tabs_VPSM">
-        <a-tabs type="card" v-model="chosencanvas">
+        <a-tabs default-active-key="vmaf" type="card" v-model="chosencanvas">
           <!-- VMAF -->
           <a-tab-pane key="vmaf" tab="VMAF" :forceRender=true>
             <div
@@ -178,7 +178,7 @@
                   style="margin-bottom: 20px"
                 >
                 </a-spin> -->
-                <div id="vmaf_curve" style="width:1280px; height:720px;"></div>
+                <div id="vmaf_curve" style="width:1700px; height:720px;"></div>
               </div>
               <canvas
                 ref="vmafline"
@@ -565,6 +565,8 @@ export default {
       linecolors: [],
       clickedoverall: [],
       vmafChart:'',
+      // TODO: vmaf表格线条超过4条可能会报错。
+      color:["#19CAAD", "#0097E9", "#F4606C", "#D1BA74"],
     };
   },
 
@@ -658,6 +660,11 @@ export default {
         series.push({
           name:title[i],
           type:'line',
+          lineStyle: {
+            normal:{
+              color:this.color[i]
+            }
+          },
           data:data,
           showSymbol:false,
           sampling:'average',
@@ -686,6 +693,7 @@ export default {
             }
           }
         },
+        color:this.color,
         legend: {
           data: ['1','2']
         },
@@ -693,7 +701,9 @@ export default {
           type: 'value'
         },
         yAxis: {
-          type: 'value'
+          type: 'value',
+          max: 105,
+          scale: true,
         },
         dataZoom: [
           {
