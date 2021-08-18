@@ -2,8 +2,15 @@
   <div class="content">
 
     <!-- images -->
-    <div v-show="imgsrcs.length > 0" class="topImages">
-      <viewer class="myviewer" ref="myviewer" :images="imgsrcs">
+    <div
+      v-show="imgsrcs.length > 0"
+      class="topImages"
+    >
+      <viewer
+        class="myviewer"
+        ref="myviewer"
+        :images="imgsrcs"
+      >
         <img
           v-for="(imgsrc, index) in imgsrcs"
           :src="imgsrc"
@@ -27,23 +34,33 @@
           v-model="Videoframeindex"
           v-on:change="changeFrame"
         />
-        <a-button type="primary" icon="search" v-on:click="searchForFrame"
-          >search</a-button
-        >
+        <a-button
+          type="primary"
+          icon="search"
+          v-on:click="searchForFrame"
+        >search</a-button>
       </div>
       <div class="comparePic_btns">
-        <a-button type="primary" icon="step-backward" v-on:click="preFrame"
-          >pre frame</a-button
-        >
-        <a-button type="primary" icon="step-forward" v-on:click="postFrame"
-          >next frame</a-button
-        >
-        <a-button type="primary" icon="fast-backward" v-on:click="presec"
-          >pre sec</a-button
-        >
-        <a-button type="primary" icon="fast-forward" v-on:click="postsec"
-          >next sec</a-button
-        >
+        <a-button
+          type="primary"
+          icon="step-backward"
+          v-on:click="preFrame"
+        >pre frame</a-button>
+        <a-button
+          type="primary"
+          icon="step-forward"
+          v-on:click="postFrame"
+        >next frame</a-button>
+        <a-button
+          type="primary"
+          icon="fast-backward"
+          v-on:click="presec"
+        >pre sec</a-button>
+        <a-button
+          type="primary"
+          icon="fast-forward"
+          v-on:click="postsec"
+        >next sec</a-button>
       </div>
     </div>
     <!-- end of images -->
@@ -118,80 +135,37 @@
 
     <!-- tabs of VMAF,PSNR,SSIM,MS-SSIM -->
     <div class="tabs_VPSM">
-      <a-tabs default-active-key="vmaf" type="card" v-model="chosencanvas">
+      <a-tabs
+        default-active-key="vmaf"
+        type="card"
+        v-model="chosencanvas"
+      >
         <!-- VMAF -->
-        <a-tab-pane key="vmaf" tab="VMAF" :forceRender=true>
+        <a-tab-pane
+          key="vmaf"
+          tab="VMAF"
+          :forceRender=true
+        >
           <!-- draw VMAF -->
           <div ref="vmafdiv">
             <div class="center_middle">
-              <div id="vmaf_curve" style="width:1700px; height:720px;"></div>
+              <div
+                id="vmaf_curve"
+                style="width:1700px; height:720px;"
+              ></div>
             </div>
           </div>
           <!-- end of draw VMAF -->
-          <!-- prev_next btns -->
-          <div class="prev_next_btns" v-if="selectedbutton == true">
-            <!-- previous/next page btn -->
-            <a-button-group>
-              <a-button
-                type="primary"
-                style="
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                "
-                v-on:click="previous(0)"
-              >
-                <a-icon type="caret-left" />previous page
-              </a-button>
-              <a-button
-                type="primary"
-                style="
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                "
-                v-on:click="next(0)"
-              >
-                next page
-                <a-icon type="caret-right" />
-              </a-button>
-            </a-button-group>
-            <!-- end of previous/next page btn -->
 
-            <!-- previous/next frame btn -->
-            <a-button-group style="margin-left: 100px">
-              <a-button
-                type="primary"
-                style="
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                "
-                v-on:click="previouspoint(0)"
-              >
-                <a-icon type="caret-left" />previous frame
-              </a-button>
-              <a-button
-                type="primary"
-                style="
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                "
-                v-on:click="nextpoint(0)"
-              >
-                next frame
-                <a-icon type="caret-right" />
-              </a-button>
-            </a-button-group>
-            <!-- end of previous/next point btn -->
-          </div>
-          <!-- end of prev_next btns -->
         </a-tab-pane>
         <!-- end of VMAF -->
 
         <!-- PSNR -->
-        <a-tab-pane key="psnr" tab="PSNR" :forceRender=true>
+        <a-tab-pane
+          key="psnr"
+          tab="PSNR"
+          :forceRender=true
+        >
           <div ref="psnrdiv">
             <div class="center_middle">
               <a-spin
@@ -210,7 +184,11 @@
         <!-- end of PSNR -->
 
         <!-- SSIM -->
-        <a-tab-pane key="ssim" tab="SSIM" :forceRender=true>
+        <a-tab-pane
+          key="ssim"
+          tab="SSIM"
+          :forceRender=true
+        >
           <div ref="ssimdiv">
             <div class="center_middle">
               <a-spin
@@ -228,7 +206,11 @@
         </a-tab-pane>
         <!-- end of SSIM -->
         <!-- MS-SSIM -->
-        <a-tab-pane key="ms-ssim" tab="MS-SSIM" :forceRender=true>
+        <a-tab-pane
+          key="ms-ssim"
+          tab="MS-SSIM"
+          :forceRender=true
+        >
           <div ref="msssimdiv">
             <div class="center_middle">
               <a-spin
@@ -249,27 +231,27 @@
     </div>
     <!-- end of tabs of VMAF,PSNR,SSIM,MS-SSIM -->
 
-      <div>
-        <canvas
-          v-show="chosencanvas == 'first'"
-          ref="partoflinevmaf"
-          v-on:dblclick="clickselected($event)"
-        ></canvas>
-      </div>
-      <div>
-        <canvas
-          v-show="chosencanvas == 'second'"
-          ref="partoflinepsnr"
-          v-on:dblclick="clickselected($event)"
-        ></canvas>
-      </div>
-      <div>
-        <canvas
-          v-show="chosencanvas == 'third'"
-          ref="partoflinessim"
-          v-on:dblclick="clickselected($event)"
-        ></canvas>
-      </div>
+    <div>
+      <canvas
+        v-show="chosencanvas == 'first'"
+        ref="partoflinevmaf"
+        v-on:dblclick="clickselected($event)"
+      ></canvas>
+    </div>
+    <div>
+      <canvas
+        v-show="chosencanvas == 'second'"
+        ref="partoflinepsnr"
+        v-on:dblclick="clickselected($event)"
+      ></canvas>
+    </div>
+    <div>
+      <canvas
+        v-show="chosencanvas == 'third'"
+        ref="partoflinessim"
+        v-on:dblclick="clickselected($event)"
+      ></canvas>
+    </div>
 
     <!-- end of 3 Compare Videos -->
 
@@ -299,11 +281,17 @@
             </a-tooltip>
           </template>
         </div>
-        <a-tabs default-active-key="byassetid" v-model="choosefiletab">
+        <a-tabs
+          default-active-key="byassetid"
+          v-model="choosefiletab"
+        >
           <!-- By Asset Name -->
           <a-tab-pane key="byassetid">
             <span slot="tab">
-              <a-icon type="smile" style="vertical-align: baseline" />
+              <a-icon
+                type="smile"
+                style="vertical-align: baseline"
+              />
               By Asset Name
             </span>
             <a-table
@@ -315,7 +303,10 @@
                 type: 'radio',
               }"
             >
-              <a-table-column dataIndex="radio" title="Asset Name">
+              <a-table-column
+                dataIndex="radio"
+                title="Asset Name"
+              >
               </a-table-column>
               <a-table-column title="Asset files">
                 <template slot-scope="scope">
@@ -342,7 +333,10 @@
           <!-- By Remote Dir -->
           <a-tab-pane key="byremotedir">
             <span slot="tab">
-              <a-icon type="cloud" style="vertical-align: baseline" />
+              <a-icon
+                type="cloud"
+                style="vertical-align: baseline"
+              />
               By Remote Dir
             </span>
             <div class="center_middle">
@@ -373,7 +367,10 @@
                 :src="choosefilesrc"
               ></iframe>
             </div>
-            <div class="center_middle" style="margin-top: 30px">
+            <div
+              class="center_middle"
+              style="margin-top: 30px"
+            >
               <span class="text_left">Search:</span>
               <a-input
                 placeholder="Filter Score Files"
@@ -382,7 +379,10 @@
                 size="large"
                 style="width: 80%"
               >
-                <a-icon slot="prefix" type="search" />
+                <a-icon
+                  slot="prefix"
+                  type="search"
+                />
               </a-input>
             </div>
             <div class="center_middle">
@@ -407,8 +407,7 @@
                   :disable-transitions="false"
                   type="success"
                   @close="closechosenfiletag(tag)"
-                  >{{ tag }}</a-tag
-                >
+                >{{ tag }}</a-tag>
               </div>
             </div>
 
@@ -434,7 +433,7 @@
 
 <script>
 import config from "../config";
-import * as echarts from 'echarts'
+import * as echarts from "echarts";
 export default {
   name: "CompareVideo",
   data() {
@@ -505,9 +504,9 @@ export default {
       partchartssim: [],
       linecolors: [],
       clickedoverall: [],
-      vmafChart:'',
+      vmafChart: "",
       // TODO: vmaf表格线条超过4条可能会报错。
-      color:["#19CAAD", "#0097E9", "#F4606C", "#D1BA74"],
+      color: ["#19CAAD", "#0097E9", "#F4606C", "#D1BA74"],
     };
   },
 
@@ -568,102 +567,103 @@ export default {
     // console.log("videos");
     // console.log(parent.frames["compareTwoVideo"].position);
     window.addEventListener("message", this.handelVideo);
-    this.vmafChart = echarts.init(document.getElementById('vmaf_curve'))
-    this.vmafChart.setOption(this.getChartOption('vmaf curve', { data: [], number: 0, len: 0 }))
-    this.vmafChart.on('click', e => {
+    this.vmafChart = echarts.init(document.getElementById("vmaf_curve"));
+    this.vmafChart.setOption(
+      this.getChartOption("vmaf curve", { data: [], number: 0, len: 0 })
+    );
+    this.vmafChart.on("click", (e) => {
       // if (e.componentType === 'series') {
       //   // this.vmaf = e.data[0]
       //   console.log(e.data)
       //   // this.changeCrf(false)
       // }
-      console.log("vmafChart E:")
-      console.log(e)
-    })
+      console.log("vmafChart E:");
+      console.log(e);
+    });
   },
   methods: {
     refreshTableData() {
-        this.tabledata = [];
-        this.getassetfiles();
+      this.tabledata = [];
+      this.getassetfiles();
     },
     getChartSeries(title, datas, number, len) {
-      var series = []
-      for (let i=0; i<number; i++) {
-        var data = []
-        for (let j=0; j<len; j++) {
-          data.push([ j,(datas[j+i*len]) ])
+      var series = [];
+      for (let i = 0; i < number; i++) {
+        var data = [];
+        for (let j = 0; j < len; j++) {
+          data.push([j, datas[j + i * len]]);
         }
         series.push({
-          name:title[i],
-          type:'line',
+          name: title[i],
+          type: "line",
           lineStyle: {
-            normal:{
-              color:this.color[i]
-            }
+            normal: {
+              color: this.color[i],
+            },
           },
-          data:data,
-          showSymbol:false,
-          sampling:'average',
-          showAllSymbol:false,
-        })
+          data: data,
+          showSymbol: false,
+          sampling: "average",
+          showAllSymbol: false,
+        });
       }
-      return series
+      return series;
     },
-    getChartOption (title, { data, number, len }) {
+    getChartOption(title, { data, number, len }) {
       return {
         animation: false,
         title: {
-          text: title
+          text: title,
         },
         tooltip: {
-          trigger: 'axis',
+          trigger: "axis",
           axisPointer: {
-            type: 'cross',
-            snap: true
-          }
+            type: "cross",
+            snap: true,
+          },
         },
         toolbox: {
-          trigger: 'axis',
+          trigger: "axis",
           feature: {
-            dataZoom: {
-            }
-          }
+            dataZoom: {},
+          },
         },
-        color:this.color,
+        color: this.color,
         legend: {
-          data: ['1','2']
+          data: ["1", "2"],
         },
         xAxis: {
-          type: 'value'
+          type: "value",
         },
         yAxis: {
-          type: 'value',
+          type: "value",
           max: 105,
           scale: true,
         },
         dataZoom: [
           {
-            type: 'slider',
+            type: "slider",
             xAxisIndex: 0,
-            filterMode: 'none'
+            filterMode: "none",
           },
           {
-              type: 'slider',
-              yAxisIndex: 0,
-              filterMode: 'none'
+            type: "slider",
+            yAxisIndex: 0,
+            filterMode: "none",
           },
           {
-              type: 'inside',
-              xAxisIndex: 0,
-              filterMode: 'none'
+            type: "inside",
+            xAxisIndex: 0,
+            filterMode: "none",
           },
           {
-              type: 'inside',
-              yAxisIndex: 0,
-              filterMode: 'none'
-          }
+            type: "inside",
+            yAxisIndex: 0,
+            filterMode: "none",
+          },
         ],
-        series: this.getChartSeries(['1','2'], data, number, len)
-      }
+        series: this.getChartSeries(["1", "2"], data, number, len),
+      };
     },
     openVideoWeb() {
       let videoURL =
@@ -1982,8 +1982,19 @@ export default {
             this.h_meanlist = this.scores["h_mean"]; //[5];
             this.videoNum = this.v_meanlist.length;
             this.len = this.vmaf.length / this.videoNum;
-            this.vmafChart.setOption(this.getChartOption('vmaf curve', { data: this.vmaf, number: this.videoNum, len: this.len }))
-            console.log("Submit succes! Video number:" + this.videoNum +", len:"+this.len);
+            this.vmafChart.setOption(
+              this.getChartOption("vmaf curve", {
+                data: this.vmaf,
+                number: this.videoNum,
+                len: this.len,
+              })
+            );
+            console.log(
+              "Submit succes! Video number:" +
+                this.videoNum +
+                ", len:" +
+                this.len
+            );
             this.drawline();
             this.getvideo();
           }
@@ -2005,53 +2016,53 @@ export default {
 </script>
 
 <style>
-  .ant-checkbox-group-item {
-    width: 45%;
-  }
-  .by_assets_name_checkbox .ant-checkbox-group-item {
-    padding-left: 0;
-    padding-right: 0;
-    width: 45%;
-    border-bottom: none;
-  }
-  .comparePic_btns {
-    margin-top: 1%;
-    display: flex;
-    justify-content: center;
-  }
-  .comparePic_btns > button {
-    margin-right: 2%;
-    align-items: center;
-  }
-  .myviewer {
-    display: flex;
-    justify-content: center;
-  }
-  .tabs_VPSM {
-    background: #f5f5f5;
-    overflow: hidden;
-    padding: 24px;
-  }
-  .tabs_VPSM > .ant-tabs-card > .ant-tabs-content {
-    margin-top: -16px;
-  }
+.ant-checkbox-group-item {
+  width: 45%;
+}
+.by_assets_name_checkbox .ant-checkbox-group-item {
+  padding-left: 0;
+  padding-right: 0;
+  width: 45%;
+  border-bottom: none;
+}
+.comparePic_btns {
+  margin-top: 1%;
+  display: flex;
+  justify-content: center;
+}
+.comparePic_btns > button {
+  margin-right: 2%;
+  align-items: center;
+}
+.myviewer {
+  display: flex;
+  justify-content: center;
+}
+.tabs_VPSM {
+  background: #f5f5f5;
+  overflow: hidden;
+  padding: 24px;
+}
+.tabs_VPSM > .ant-tabs-card > .ant-tabs-content {
+  margin-top: -16px;
+}
 
-  .tabs_VPSM > .ant-tabs-card > .ant-tabs-content > .ant-tabs-tabpane {
-    background: #fff;
-    padding: 16px;
-  }
+.tabs_VPSM > .ant-tabs-card > .ant-tabs-content > .ant-tabs-tabpane {
+  background: #fff;
+  padding: 16px;
+}
 
-  .tabs_VPSM > .ant-tabs-card > .ant-tabs-bar {
-    border-color: #fff;
-  }
+.tabs_VPSM > .ant-tabs-card > .ant-tabs-bar {
+  border-color: #fff;
+}
 
-  .tabs_VPSM > .ant-tabs-card > .ant-tabs-bar .ant-tabs-tab {
-    border-color: transparent;
-    background: transparent;
-  }
+.tabs_VPSM > .ant-tabs-card > .ant-tabs-bar .ant-tabs-tab {
+  border-color: transparent;
+  background: transparent;
+}
 
-  .tabs_VPSM > .ant-tabs-card > .ant-tabs-bar .ant-tabs-tab-active {
-    border-color: #fff;
-    background: #fff;
-  }
+.tabs_VPSM > .ant-tabs-card > .ant-tabs-bar .ant-tabs-tab-active {
+  border-color: #fff;
+  background: #fff;
+}
 </style>
