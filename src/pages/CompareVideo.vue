@@ -101,7 +101,7 @@
               class="input_number"
               v-show="selectnumber==true"
             >
-              <a-tooltip>
+              <!-- <a-tooltip>
                 <template slot="title">
                   select subsample
                 </template>
@@ -112,9 +112,9 @@
                   :max="25"
                   label="nsubsample"
                 />
-              </a-tooltip>
-              <span style="font-size:22px; margin:0 10px;"> / </span>
-              <a-tooltip>
+              </a-tooltip> -->
+              <!-- <span style="font-size:22px; margin:0 10px;"> / </span> -->
+              <!-- <a-tooltip>
                 <template slot="title">
                   select fps
                 </template>
@@ -125,23 +125,23 @@
                   :max="30"
                   label="fps"
                 />
-              </a-tooltip>
+              </a-tooltip> -->
             </div>
             <!-- draw VMAF -->
             <div ref="vmafdiv">
               <div class="center_middle">
-                <a-spin
+                <!-- <a-spin
                   tip="Loading..."
                   :spinning="loadcanvas"
                   style="margin-bottom:20px;"
                 >
-                </a-spin>
+                </a-spin> -->
                 <div id="vmaf_curve" style="width:1280px; height:720px;"></div>
               </div>
-              <canvas
+              <!-- <canvas
                 ref="vmafline"
                 v-on:dblclick="clickcanvas($event,0)"
-              ></canvas>
+              ></canvas> -->
             </div>
             <!-- end of draw VMAF -->
             <!-- prev_next btns -->
@@ -586,7 +586,10 @@ export default {
         series.push({
           name:title[i],
           type:'line',
-          data:data
+          data:data,
+          showSymbol:false,
+          sampling:'average',
+          showAllSymbol:false,
         })
       }
       return series
@@ -618,7 +621,6 @@ export default {
           type: 'value'
         },
         yAxis: {
-          max: 105,
           type: 'value'
         },
         dataZoom: [
@@ -1338,12 +1340,12 @@ export default {
         datasets: [],
       };
 
-      let chartvmaf = this.$refs.vmafline;
+      // let chartvmaf = this.$refs.vmafline;
       let chartpsnr = this.$refs.psnrline;
       let chartssim = this.$refs.ssimline;
       let chartmsssim = this.$refs.msssimline;
       let legend = this.$refs.legend;
-      var ctxv = chartvmaf.getContext("2d");
+      // var ctxv = chartvmaf.getContext("2d");
       var ctxp = chartpsnr.getContext("2d");
       var ctxs = chartssim.getContext("2d");
       var ctxms = chartmsssim.getContext("2d");
@@ -1625,59 +1627,59 @@ export default {
         datams.datasets.push(objms);
       }
       //vmaf
-      if (Math.min.apply(Math, this.vmaf) != 101) {
-        var myLineChart = new Chart(ctxv, {
-          type: "line",
-          data: datav,
-          options: {
-            title: {
-              display: true,
-              text: "Overall",
-              position: "top",
-              fontSize: 18,
-            },
-            onClick: function (e) {
-              var element = this.getElementAtEvent(e);
-              if (element.length != 0)
-                window.clickedIndex = element[0]["_index"];
-            },
-            tooltips: {
-              mode: "index",
-            },
-            legend: {
-              position: "top",
-              labels: {
-                usePointStyle: true,
-              },
-              onClick: function (e, legendItem) {
-                var index = legendItem.datasetIndex;
-                var ci = this.chart;
-                var meta = ci.getDatasetMeta(index);
-                // See controller.isDatasetVisible comment
-                meta.hidden =
-                  meta.hidden === null ? !ci.data.datasets[index].hidden : null;
-                // We hid a dataset ... rerender the chart
-                ci.update();
-              },
-            },
-            scales: {
-              yAxes: [
-                {
-                  ticks: {
-                    min: 0,
-                    max: 105,
-                  },
-                },
-              ],
-            },
-          },
-        });
-        this.charts.push(myLineChart);
-      } else {
-        chartvmaf.style.width = "300px";
-        ctxv.font = "20px Georgia";
-        ctxv.fillText("There are no VMAF data", 30, 70);
-      }
+      // if (Math.min.apply(Math, this.vmaf) != 101) {
+      //   var myLineChart = new Chart(ctxv, {
+      //     type: "line",
+      //     data: datav,
+      //     options: {
+      //       title: {
+      //         display: true,
+      //         text: "Overall",
+      //         position: "top",
+      //         fontSize: 18,
+      //       },
+      //       onClick: function (e) {
+      //         var element = this.getElementAtEvent(e);
+      //         if (element.length != 0)
+      //           window.clickedIndex = element[0]["_index"];
+      //       },
+      //       tooltips: {
+      //         mode: "index",
+      //       },
+      //       legend: {
+      //         position: "top",
+      //         labels: {
+      //           usePointStyle: true,
+      //         },
+      //         onClick: function (e, legendItem) {
+      //           var index = legendItem.datasetIndex;
+      //           var ci = this.chart;
+      //           var meta = ci.getDatasetMeta(index);
+      //           // See controller.isDatasetVisible comment
+      //           meta.hidden =
+      //             meta.hidden === null ? !ci.data.datasets[index].hidden : null;
+      //           // We hid a dataset ... rerender the chart
+      //           ci.update();
+      //         },
+      //       },
+      //       scales: {
+      //         yAxes: [
+      //           {
+      //             ticks: {
+      //               min: 0,
+      //               max: 105,
+      //             },
+      //           },
+      //         ],
+      //       },
+      //     },
+      //   });
+      //   this.charts.push(myLineChart);
+      // } else {
+      //   chartvmaf.style.width = "300px";
+      //   ctxv.font = "20px Georgia";
+      //   ctxv.fillText("There are no VMAF data", 30, 70);
+      // }
       //psnr
       if (Math.min.apply(Math, this.psnr) != 101) {
         var myLineChart = new Chart(ctxp, {
