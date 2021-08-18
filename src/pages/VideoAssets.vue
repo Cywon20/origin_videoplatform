@@ -407,6 +407,7 @@ export default {
 
     handelIframe: function (msg) {
       // console.log(this.$refs.assetinput);
+      console.log("msg.data");
       this.assetfilefolder = "/large" + msg.data;
       // this.closechooseasset();
     },

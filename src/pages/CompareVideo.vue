@@ -1,6 +1,5 @@
 <template>
   <div class="content">
-
     <!-- <video
       id="example_video"
       width="800"
@@ -17,24 +16,52 @@
     </video> -->
     <!--3 Compare Videos -->
     <!-- images -->
-    <viewer
-      ref="myviewer"
-      :images="imgsrcs"
-    >
-      <div
-        v-show="imgsrcs.length > 0"
-        class="topImages"
-      >
+
+    <div v-show="imgsrcs.length > 0" class="topImages">
+      <viewer class="myviewer" ref="myviewer" :images="imgsrcs">
         <img
-          v-for='(imgsrc,index) in imgsrcs'
-          :src='getImgUrl(imgsrc)'
+          v-for="(imgsrc, index) in imgsrcs"
+          :src="imgsrc"
           :key="imgsrc"
           :alt="imgnames[index]"
-          style="width:160px;height:90px;margin-left:20px"
+          :title="imgnames[index]"
+          style="width: 160px; height: 90px; margin-left: 20px"
           @onerror="frameimgerror"
+        />
+      </viewer>
+      <div class="comparePic_btns inputbox">
+        <a-input
+          addon-before="second:"
+          style="width: 30%"
+          v-model="second"
+          v-on:change="changeSecond"
+        />
+        <a-input
+          addon-before="frame:"
+          style="width: 30%"
+          v-model="Videoframeindex"
+          v-on:change="changeFrame"
+        />
+        <a-button type="primary" icon="search" v-on:click="searchForFrame"
+          >search</a-button
         >
       </div>
-    </viewer>
+      <div class="comparePic_btns">
+        <a-button type="primary" icon="step-backward" v-on:click="preFrame"
+          >pre frame</a-button
+        >
+        <a-button type="primary" icon="step-forward" v-on:click="postFrame"
+          >next frame</a-button
+        >
+        <a-button type="primary" icon="fast-backward" v-on:click="presec"
+          >pre sec</a-button
+        >
+        <a-button type="primary" icon="fast-forward" v-on:click="postsec"
+          >next sec</a-button
+        >
+      </div>
+    </div>
+
     <!-- end of images -->
 
     <!-- btns -->
@@ -42,7 +69,7 @@
       <a-button
         type="primary"
         icon="file-add"
-        style="display: flex; align-items: center;justify-content: center;"
+        style="display: flex; align-items: center; justify-content: center"
         v-on:click="dialogFormVisible = true"
       >
         choose file
@@ -50,7 +77,12 @@
       <a-button
         type="primary"
         icon="zoom-in"
-        style="display: flex; align-items: center;justify-content: center; margin-left:5%"
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-left: 5%;
+        "
         v-on:click="zoominvideo"
       >
         zoom in video
@@ -58,7 +90,12 @@
       <a-button
         type="primary"
         icon="zoom-out"
-        style="display: flex; align-items: center;justify-content: center; margin-left:5%"
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-left: 5%;
+        "
         v-on:click="zoomoutvideo"
       >
         zoom out video
@@ -67,11 +104,15 @@
         v-show="loadVideo"
         type="primary"
         icon="play-square"
-        style="display: flex; align-items: center;justify-content: center; margin-left:5%"
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-left: 5%;
+        "
         v-on:click="openVideoWeb"
       >
         compare in website
-
       </a-button>
     </div>
     <!-- end of btns -->
@@ -126,7 +167,6 @@
       </div> -->
       <!-- end of two videos -->
       <div class="center_middle">
-
         <!-- <a-spin
           tip="Loading..."
           :spinning="!loadVideo"
@@ -142,27 +182,15 @@
           height="562px"
           :src="compareTwoVideoSrc"
         ></iframe>
-
       </div>
       <!-- tabs of VMAF,PSNR,SSIM,MS-SSIM -->
       <div>
-        <a-tabs
-          default-active-key="first"
-          v-model="chosencanvas"
-        >
+        <a-tabs default-active-key="first" v-model="chosencanvas">
           <!-- VMAF -->
-          <a-tab-pane
-            key="first"
-            tab="VMAF"
-          >
-            <div
-              class="input_number"
-              v-show="selectnumber==true"
-            >
+          <a-tab-pane key="first" tab="VMAF">
+            <div class="input_number" v-show="selectnumber == true">
               <a-tooltip>
-                <template slot="title">
-                  select subsample
-                </template>
+                <template slot="title"> select subsample </template>
                 <a-input-number
                   v-model="nsubsample"
                   @change="changesubsample"
@@ -171,11 +199,9 @@
                   label="nsubsample"
                 />
               </a-tooltip>
-              <span style="font-size:22px; margin:0 10px;"> / </span>
+              <span style="font-size: 22px; margin: 0 10px"> / </span>
               <a-tooltip>
-                <template slot="title">
-                  select fps
-                </template>
+                <template slot="title"> select fps </template>
                 <a-input-number
                   v-model="fps"
                   @change="changefps"
@@ -192,127 +218,129 @@
                 <a-spin
                   tip="Loading..."
                   :spinning="loadcanvas"
-                  style="margin-bottom:20px;"
+                  style="margin-bottom: 20px"
                 >
                 </a-spin>
               </div>
               <canvas
                 ref="vmafline"
-                v-on:dblclick="clickcanvas($event,0)"
+                v-on:dblclick="clickcanvas($event, 0)"
               ></canvas>
             </div>
             <!-- end of draw VMAF -->
             <!-- prev_next btns -->
-            <div
-              class="prev_next_btns"
-              v-if="selectedbutton==true"
-            >
+            <div class="prev_next_btns" v-if="selectedbutton == true">
               <!-- previous/next page btn -->
               <a-button-group>
                 <a-button
                   type="primary"
-                  style="display: flex; align-items: center;justify-content: center;"
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
                   v-on:click="previous(0)"
                 >
                   <a-icon type="caret-left" />previous page
                 </a-button>
                 <a-button
                   type="primary"
-                  style="display: flex; align-items: center;justify-content: center;"
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
                   v-on:click="next(0)"
-                > next page
+                >
+                  next page
                   <a-icon type="caret-right" />
                 </a-button>
               </a-button-group>
               <!-- end of previous/next page btn -->
 
               <!-- previous/next frame btn -->
-              <a-button-group style="margin-left:100px;">
+              <a-button-group style="margin-left: 100px">
                 <a-button
                   type="primary"
-                  style="display: flex; align-items: center;justify-content: center;"
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
                   v-on:click="previouspoint(0)"
                 >
                   <a-icon type="caret-left" />previous frame
                 </a-button>
                 <a-button
                   type="primary"
-                  style="display: flex; align-items: center;justify-content: center;"
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
                   v-on:click="nextpoint(0)"
-                > next frame
+                >
+                  next frame
                   <a-icon type="caret-right" />
                 </a-button>
               </a-button-group>
               <!-- end of previous/next point btn -->
             </div>
             <!-- end of prev_next btns -->
-
           </a-tab-pane>
           <!-- end of VMAF -->
 
           <!-- PSNR -->
-          <a-tab-pane
-            key="second"
-            tab="PSNR"
-            force-render
-          >
+          <a-tab-pane key="second" tab="PSNR" force-render>
             <div ref="psnrdiv">
               <div class="center_middle">
                 <a-spin
                   tip="Loading..."
                   :spinning="loadcanvas"
-                  style="margin-bottom:20px;"
+                  style="margin-bottom: 20px"
                 >
                 </a-spin>
               </div>
               <canvas
                 ref="psnrline"
-                v-on:dblclick="clickcanvas($event,1)"
+                v-on:dblclick="clickcanvas($event, 1)"
               ></canvas>
             </div>
           </a-tab-pane>
           <!-- end of PSNR -->
 
           <!-- SSIM -->
-          <a-tab-pane
-            key="third"
-            tab="SSIM"
-            force-render
-          >
+          <a-tab-pane key="third" tab="SSIM" force-render>
             <div ref="ssimdiv">
               <div class="center_middle">
                 <a-spin
                   tip="Loading..."
                   :spinning="loadcanvas"
-                  style="margin-bottom:20px;"
+                  style="margin-bottom: 20px"
                 >
                 </a-spin>
               </div>
               <canvas
                 ref="ssimline"
-                v-on:dblclick="clickcanvas($event,2)"
+                v-on:dblclick="clickcanvas($event, 2)"
               ></canvas>
             </div>
           </a-tab-pane>
           <!-- end of SSIM -->
           <!-- MS-SSIM -->
-          <a-tab-pane
-            key="fourth"
-            tab="MS-SSIM"
-            force-render
-          >
+          <a-tab-pane key="fourth" tab="MS-SSIM" force-render>
             <div ref="msssimdiv">
               <div class="center_middle">
                 <a-spin
                   tip="Loading..."
                   :spinning="loadcanvas"
-                  style="margin-bottom:20px;"
+                  style="margin-bottom: 20px"
                 >
                 </a-spin>
               </div>
               <canvas
                 ref="msssimline"
-                v-on:dblclick="clickcanvas($event,3)"
+                v-on:dblclick="clickcanvas($event, 3)"
               ></canvas>
             </div>
           </a-tab-pane>
@@ -323,21 +351,21 @@
 
       <div>
         <canvas
-          v-show="chosencanvas=='first'"
+          v-show="chosencanvas == 'first'"
           ref="partoflinevmaf"
           v-on:dblclick="clickselected($event)"
         ></canvas>
       </div>
       <div>
         <canvas
-          v-show="chosencanvas=='second'"
+          v-show="chosencanvas == 'second'"
           ref="partoflinepsnr"
           v-on:dblclick="clickselected($event)"
         ></canvas>
       </div>
       <div>
         <canvas
-          v-show="chosencanvas=='third'"
+          v-show="chosencanvas == 'third'"
           ref="partoflinessim"
           v-on:dblclick="clickselected($event)"
         ></canvas>
@@ -354,30 +382,28 @@
         okText="Submit"
         width="70%"
         @cancel="dialogFormVisible = false"
-        @ok="dialogFormVisible = false;onSubmit();"
+        @ok="
+          dialogFormVisible = false;
+          onSubmit();
+        "
       >
-        <a-tabs
-          default-active-key="byassetid"
-          v-model="choosefiletab"
-        >
+        <a-tabs default-active-key="byassetid" v-model="choosefiletab">
           <!-- By Asset Name -->
           <a-tab-pane key="byassetid">
             <span slot="tab">
-              <a-icon
-                type="smile"
-                style="vertical-align: baseline;"
-              />
+              <a-icon type="smile" style="vertical-align: baseline" />
               By Asset Name
             </span>
             <a-table
               :data-source="tabledata"
-              rowKey='id'
-              :rowSelection="{selectedRowKeys: selectedRowKeys, onChange:onSelectChange,type:'radio'}"
+              rowKey="id"
+              :rowSelection="{
+                selectedRowKeys: selectedRowKeys,
+                onChange: onSelectChange,
+                type: 'radio',
+              }"
             >
-              <a-table-column
-                dataIndex="radio"
-                title="Asset Name"
-              >
+              <a-table-column dataIndex="radio" title="Asset Name">
               </a-table-column>
               <a-table-column title="Asset files">
                 <template slot-scope="scope">
@@ -385,7 +411,7 @@
                     <a-checkbox-group
                       :options="scope.files[0]"
                       v-model="checkedassetname[scope.id]"
-                      style="display: flex;flex-wrap: wrap;"
+                      style="display: flex; flex-wrap: wrap"
                       v-on:change="changeassetcheckbox(scope.id)"
                     >
                     </a-checkbox-group>
@@ -404,17 +430,14 @@
           <!-- By Remote Dir -->
           <a-tab-pane key="byremotedir">
             <span slot="tab">
-              <a-icon
-                type="cloud"
-                style="vertical-align: baseline;"
-              />
+              <a-icon type="cloud" style="vertical-align: baseline" />
               By Remote Dir
             </span>
             <div class="center_middle">
               <span class="text_left">Work Dir:</span>
               <a-input-search
                 id="choosefileid"
-                style="width:80%"
+                style="width: 80%"
                 placeholder="search file root"
                 v-on:focus="showchoosefile"
                 v-model="fileroot"
@@ -426,8 +449,8 @@
             </div>
             <div
               class="center_middle"
-              v-show="divfileVisible==true"
-              style="margin-top:20px"
+              v-show="divfileVisible == true"
+              style="margin-top: 20px"
             >
               <iframe
                 id="choosefileiframe"
@@ -438,61 +461,54 @@
                 :src="choosefilesrc"
               ></iframe>
             </div>
-            <div
-              class="center_middle"
-              style="margin-top: 30px;"
-            >
+            <div class="center_middle" style="margin-top: 30px">
               <span class="text_left">Search:</span>
               <a-input
                 placeholder="Filter Score Files"
                 v-model="searchcontent"
                 v-on:input="changesearchcontent"
                 size="large"
-                style="width:80%"
+                style="width: 80%"
               >
-                <a-icon
-                  slot="prefix"
-                  type="search"
-                />
+                <a-icon slot="prefix" type="search" />
               </a-input>
-
             </div>
             <div class="center_middle">
               <a-spin
                 tip="Loading..."
                 :spinning="loadscorefiles"
-                style="margin-top:30px;margin-bottom:20px;"
+                style="margin-top: 30px; margin-bottom: 20px"
               >
               </a-spin>
             </div>
             <div
               class="center_middle"
-              style="margin-top:30px; align-items: baseline;"
+              style="margin-top: 30px; align-items: baseline"
             >
               <span class="text_left">Chosen Files:</span>
-              <div style="width:80%">
+              <div style="width: 80%">
                 <a-tag
-                  style="margin-left:10px;margin-bottom:5px"
+                  style="margin-left: 10px; margin-bottom: 5px"
                   v-for="tag in checkedremotenames"
                   :key="tag"
                   closable
                   :disable-transitions="false"
                   type="success"
                   @close="closechosenfiletag(tag)"
-                >{{tag}}</a-tag>
+                  >{{ tag }}</a-tag
+                >
               </div>
             </div>
 
             <div
               class="center_middle"
-              style="margin-top:30px; align-items: baseline;"
+              style="margin-top: 30px; align-items: baseline"
             >
-
               <span class="text_left">Score Files:</span>
               <a-checkbox-group
                 :options="tablescorefiles"
                 v-model="checkedremotenames"
-                style="width: 80%;display: flex;flex-wrap: wrap; "
+                style="width: 80%; display: flex; flex-wrap: wrap"
               >
               </a-checkbox-group>
             </div>
@@ -511,6 +527,8 @@ export default {
     return {
       compareTwoVideoSrc: "http://18.162.96.177:8022/",
       loadVideo: false,
+      second: 0,
+      Videoframeindex: 0,
       selectedRowKeys: [],
       currentID: -1,
       tabledata: [],
@@ -577,6 +595,8 @@ export default {
   },
 
   mounted: function () {
+    this.Videoframeindex = 0;
+    this.second = 0;
     let parentDomain = window.location.hostname;
     document.domain = parentDomain;
     // this.player1 = videojs("videoa");
@@ -626,9 +646,11 @@ export default {
         }
       }
     };
-
-    console.log("tabledata:");
-    console.log(this.tabledata);
+    // console.log("tabledata:");
+    // console.log(this.tabledata);
+    // console.log("videos");
+    // console.log(parent.frames["compareTwoVideo"].position);
+    window.addEventListener("message", this.handelVideo);
   },
   methods: {
     openVideoWeb() {
@@ -640,6 +662,47 @@ export default {
         escape(this.video2);
 
       window.open(videoURL);
+    },
+    postToFrame: function () {
+      window.frames["compareTwoVideo"].postMessage(
+        this.second,
+        this.compareTwoVideoSrc
+      );
+    },
+    preFrame: function () {
+      this.Videoframeindex--;
+      if (this.Videoframeindex < 0) {
+        this.Videoframeindex = 0;
+        alert("no previous frame");
+      }
+      this.second = this.Videoframeindex / this.fps;
+      this.getimage(this.second);
+      this.postToFrame();
+    },
+    postFrame: function () {
+      this.Videoframeindex++;
+      this.second = this.Videoframeindex / this.fps;
+      this.getimage(this.second);
+      this.postToFrame();
+    },
+    //this.getimage((frameindex * this.nsubsample) / this.fps);
+    presec: function () {
+      this.second--;
+      if (this.second < 0) {
+        this.second = 0;
+        alert("no previous second");
+      }
+      this.Videoframeindex = this.second * this.fps;
+      // this.imgsrcs = [];
+      this.getimage(this.second);
+      this.postToFrame();
+    },
+    postsec: function () {
+      this.second++;
+      this.Videoframeindex = this.second * this.fps;
+      // this.imgsrcs = [];
+      this.getimage(this.second);
+      this.postToFrame();
     },
     onSelectChange(selectedRowKeys) {
       console.log(selectedRowKeys);
@@ -674,7 +737,21 @@ export default {
     changesubsample: function () {
       console.log(this.nsubsample);
     },
-
+    changeSecond: function () {
+      // console.log("second");
+      // console.log(this.second);
+      this.Videoframeindex = this.second * this.fps;
+    },
+    changeFrame: function () {
+      this.second = this.Videoframeindex / this.fps;
+    },
+    searchForFrame: function () {
+      this.getimage(this.second);
+      window.frames["compareTwoVideo"].postMessage(
+        this.second,
+        this.compareTwoVideoSrc
+      );
+    },
     closechoosedir: function () {
       this.fileroot = choosefileiframe.clickconfirm();
       this.filerootstate = "Choose";
@@ -895,7 +972,7 @@ export default {
             );
             _this.imgnames.push(file_name);
           },
-          (response) => {
+          (error) => {
             delete _this.imgloading[img_url];
             _this.$message("get image error");
           }
@@ -920,6 +997,8 @@ export default {
           //etTimeout(function(){},6000);
           // this.imgsrcs[i] = config.hostdev + "/image/" + this.assetradio + '&' + file_name + '&' + frameindex;
         }
+        // console.log("imgsrcs");
+        // console.log(this.imgsrcs);
       }
     },
 
@@ -1285,6 +1364,7 @@ export default {
         escape(this.video2);
       this.compareTwoVideoSrc = videoURL;
       this.loadVideo = true;
+      this.getimage(0);
     },
 
     drawline: function () {
@@ -1876,7 +1956,13 @@ export default {
         }
       );
     },
-
+    handelVideo: function (msg) {
+      console.log("got message");
+      this.second = msg.data;
+      this.Videoframeindex = this.second * this.fps;
+      this.getimage(this.second);
+      // console.log(msg.data);
+    },
     onSubmit() {
       // this.clearcanvas();
       this.video1 = "";
@@ -1950,6 +2036,9 @@ export default {
         }
       );
       this.selectedbutton = true;
+      // this.getimage(0);
+      // console.log("after getting image");
+      // console.log(this.imgsrcs);
     },
   },
 };
@@ -1964,6 +2053,19 @@ export default {
   padding-right: 0;
   width: 45%;
   border-bottom: none;
+}
+.comparePic_btns {
+  margin-top: 1%;
+  display: flex;
+  justify-content: center;
+}
+.comparePic_btns > button {
+  margin-right: 2%;
+  align-items: center;
+}
+.myviewer {
+  display: flex;
+  justify-content: center;
 }
 </style>
 
