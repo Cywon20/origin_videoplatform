@@ -627,17 +627,6 @@ export default {
     // console.log("videos");
     // console.log(parent.frames["compareTwoVideo"].position);
     window.addEventListener("message", this.handelVideo);
-  },
-  methods: {
-  refreshTableData() {
-      console.log("hi");
-      this.tabledata = [];
-      this.getassetfiles();
-
-    console.log("tabledata:");
-    console.log(this.tabledata);
-
-
     this.vmafChart = echarts.init(document.getElementById('vmaf_curve'))
     this.vmafChart.setOption(this.getChartOption('vmaf curve', { data: [], number: 0, len: 0 }))
     this.vmafChart.on('click', e => {
@@ -650,6 +639,11 @@ export default {
       console.log(e)
     })
   },
+  methods: {
+    refreshTableData() {
+        this.tabledata = [];
+        this.getassetfiles();
+    },
     getChartSeries(title, datas, number, len) {
       var series = []
       for (let i=0; i<number; i++) {
